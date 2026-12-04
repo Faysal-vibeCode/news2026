@@ -4,6 +4,8 @@
 
 Recorded the owner's AdSense proposal with master OFF, five responsive placements and consent approval pending. Confirmed the local advertising gates were OFF through a read-only check. [Configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
 
+Reconciled all 65 owner checklist items against the recorded test evidence and reconfirmed the local advertising gates through a read-only check. [Owner checklist](TESTING.md#phase-14-owner-checklist)
+
 Added owner-managed inventory, archived creative protection, campaign and placement controls, five responsive banner positions, exact-copy editorial eligibility, and a bilingual first-party preference. Added structured AdSense preparation, restricted import and inert preview, separately authorized seller and verification output, and disconnected reporting with configuration history. Live use remains gated. [Actual evidence and remaining dependencies](TESTING.md#phase-14-advertising-execution-report)
 
 ## Phase 13.1 final scope audit and handover

@@ -63,6 +63,78 @@ The prompt's 115 test IDs are grouped by common evidence or dependency. The matr
 | P14-T114 | Blocked | Owner authorization, account/site approvals, certified CMP, verified R2 delivery and production host acceptance |
 | P14-T115 | Partial | Phase 14 acceptance open |
 
+### Phase 14 owner checklist
+
+The 65-item checklist records **46 verified, 10 partial and 9 pending**. A checkmark covers the implemented scope with supporting local or isolated evidence. The separate 115-test acceptance matrix above retains its original test IDs and totals.
+
+This checklist review inspected recorded JUnit, Chromium and MySQL evidence. A new read-only check of the development environment showed master OFF, AdSense OFF, all four runtime flags false, zero active placements and zero campaigns. The test suite and browser were not rerun for this documentation audit.
+
+- [x] **1. Phase 13.1 baseline verification.** Recorded pre-change baseline passed 201 tests and 3,052 assertions.
+- [x] **2. Previous phase conditional acceptance.** The Phase 13.1 handover established independent readiness. The subsequent Phase 14 authorization allowed isolated work while outstanding live dependencies stayed open.
+- [x] **3. Existing advertisement schema inspection.** Inspected the existing placements, configurations, permission and public rendering boundaries.
+- [x] **4. Official advertising policy verification.** Reviewed Google's responsive display, placement, invalid traffic, consent and site approval documentation. See the [configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal).
+- [x] **5. Approved network registry.** Direct sponsorship and AdSense preparation are allowlisted. The current owner proposal selects AdSense.
+- [ ] **6. Google AdSense integration.** *Partial.* Structured publisher and unit configuration and inert preview are verified. Approved serving integration, account and site verification remain open.
+- [x] **7. Multi-network architecture.** The registry and eligibility pipeline distinguish direct and AdSense inventory in isolation.
+- [x] **8. Secure ad-code import.** The canonical responsive template import rejects arbitrary markup, script and attributes.
+- [x] **9. Trusted advertisement rendering.** Owned direct templates and the inert AdSense fixture are verified.
+- [x] **10. Advertisement database and ERD.** Isolated rollback and reapply recorded 23 → 22 → 23 migrations and 48 tables. The creative foreign key is restrictive.
+- [x] **11. Centralized admin advertisement management.** Inventory, filters, edits, preview, archive and history were exercised.
+- [x] **12. Global advertisement ON/OFF.** Switch precedence was tested. The local master was read back as OFF during this audit.
+- [x] **13. Network-level ON/OFF.** Provider switch exclusions were tested in the isolated renderer.
+- [x] **14. Placement-level ON/OFF.** Per-placement eligibility and disabled rendering were tested with fixtures.
+- [x] **15. Individual advertisement ON/OFF.** Campaign activation, disablement and archival were tested.
+- [x] **16. Top banner.** Verified in isolated browser rendering below site navigation.
+- [x] **17. Left sidebar banner.** Verified in the wide layout and omitted in narrow layouts.
+- [x] **18. Right sidebar banner.** Verified in the wide layout and omitted in narrow layouts.
+- [x] **19. Bottom banner.** Verified in isolated browser rendering above the footer.
+- [x] **20. Inline advertisement.** Verified between eligible article paragraphs with fixtures.
+- [ ] **21. Policy-compliant interstitial readiness.** *Partial.* Google vignette requirements are documented and the application rejects custom popup inventory. Provider configuration and acceptance remain open.
+- [ ] **22. Supported frequency controls.** *Pending.* Google-managed vignette frequency requires approved scope and account configuration.
+- [x] **23. Direct sponsorship banners.** Synthetic Media Library creatives, sponsor disclosures and sponsored links were verified.
+- [ ] **24. Media and R2 integration.** *Partial.* Managed media selection and reference safety are verified. Live R2/CDN delivery and access verification remain pending.
+- [x] **25. Advertisement scheduling.** Asia/Dhaka input, UTC storage and exact start and end boundaries were tested.
+- [x] **26. Page and category eligibility.** Public routes, category targeting and listing sufficiency were tested.
+- [x] **27. Language eligibility.** English/Bengali targeting and default behavior were tested.
+- [x] **28. Responsive device visibility.** Desktop, tablet and mobile behavior and narrow rail exclusion were tested.
+- [x] **29. Placement conflict prevention.** Priority and deterministic tie-breaking were tested.
+- [x] **30. Consent management.** First-party allow, decline, expiry and withdrawal were verified for the implemented sponsorship flow.
+- [ ] **31. Google-certified CMP integration where required.** *Pending.* Consent policy approval, regional rules, CMP selection and Google signal integration remain open.
+- [ ] **32. Privacy and legal page integration.** *Partial.* Public preferences and the privacy-page link exist. Approved disclosures, consent retention and regional behavior remain pending.
+- [x] **33. Consent cache isolation.** Eligible pages use private, no-store. Isolated consent-state and request exclusion checks passed.
+- [ ] **34. Content monetization eligibility.** *Partial.* Exact-copy approval, holds and insufficient-content exclusions are verified. Owner commercial policy and provider acceptance remain open.
+- [ ] **35. Invalid traffic prevention.** *Partial.* Controlled tests attempted zero external requests and checked duplicate initialization and safe placement. Live provider traffic controls remain unverified.
+- [x] **36. Advertisement labeling.** Sponsor labeling and paid-link markup were verified for direct fixtures. Live Google placement review is tracked under AdSense integration.
+- [x] **37. Ads.txt authorized seller management.** Canonical Google DIRECT output, publisher confirmation and independent gates were tested with an isolated publisher fixture.
+- [ ] **38. Controlled provider script loading.** *Partial.* The deferred local loader was verified. The live Google script path and its CSP and consent checks remain open.
+- [x] **39. Performance optimization.** The combined candidate lookup reduced the consented-direct median from 41 to 21 database queries.
+- [ ] **40. Core Web Vitals benchmarking.** *Partial.* Local LCP and CLS were measured. Field INP and production Core Web Vitals remain unmeasured.
+- [ ] **41. Cloudflare cache compatibility.** *Pending.* Origin cache behavior was verified in isolation. Authorized Cloudflare cache bypass and CDN behavior require host testing.
+- [x] **42. Ad-blocker resilience.** A blocked synthetic creative lost its click target while article content remained readable.
+- [x] **43. CSP security.** Same-origin script policy was verified for the advertising admin and preference routes. Production provider CSP is tracked under script loading.
+- [x] **44. XSS and injection protection.** Escaping, rejected unsafe imports and HTTPS destination validation were tested.
+- [ ] **45. Reporting API authorization.** *Pending.* Approved reporting account, scope and read-only OAuth authorization are outstanding.
+- [ ] **46. Encrypted reporting credentials.** *Pending.* Reporting token storage and lifecycle remain part of the integration backlog.
+- [ ] **47. Accurate advertisement reporting.** *Pending.* The UI exposes audit history and an unavailable provider metrics state. Provider metrics and semantics require an authorized integration.
+- [ ] **48. Report synchronization.** *Pending.* Idempotent synchronization, rate limits and recovery await the approved reporting integration.
+- [x] **49. Authentication and RBAC.** Owner access, editor denial and CSRF rejection were verified.
+- [x] **50. Audit history.** Inventory, control, archive and review actions were recorded and displayed.
+- [x] **51. Shared media protection.** Restricted creative foreign key and usage checks protect active and archived references.
+- [x] **52. Previous AI and social integration compatibility.** The automated regression covered AI, research and social distribution alongside publication and retention safeguards.
+- [ ] **53. All buttons and functions audit.** *Partial.* Core inventory, controls, preview, filtering, archive, review and preference actions passed. Full accessibility, browser and provider-action coverage remains open.
+- [ ] **54. Responsive and accessibility checks.** *Partial.* Thirty-five Chromium geometry checks and explicit form labels are verified. Assistive technology, physical devices and other browsers still need coverage.
+- [x] **55. Automated tests.** Recorded full regression passed 212 tests and 3,324 assertions. The proposal rerun passed 11 tests and 255 assertions.
+- [x] **56. Isolated end-to-end testing.** Recorded Chromium workflows used isolated MySQL, synthetic creatives and a local Laravel server.
+- [x] **57. Real browser testing.** Recorded Chromium 159 run passed eight workflows with zero unexpected errors or external requests.
+- [x] **58. Performance benchmarking.** Recorded 54 local navigations across six scenarios, including mobile, consent denial, slow creative and inert Google fixtures.
+- [ ] **59. Authorized live verification.** *Pending.* Publisher and site approvals, consent, host verification and explicit live authorization remain open.
+- [x] **60. Systematic debugging and bug fixing.** Corrected record authorization order, seeding assertions, responsive form labels, QA rate-limit isolation and candidate query overhead.
+- [x] **61. Full previous phase regression.** Recorded automated regression passed with zero failures, errors or skips.
+- [x] **62. cPanel compatibility planning.** The [cPanel preflight](DEPLOYMENT.md#phase-14-advertising-preflight) documents runtime, backup, migration, cache and activation requirements.
+- [x] **63. Documentation synchronization.** Advertising guide, execution report, roadmap, change record and affected technical documentation are synchronized.
+- [x] **64. Consolidated dependency register.** The [Phase 09–14 register](#u-consolidated-phase-0914-dependency-register) records outstanding approvals and verification.
+- [ ] **65. Final acceptance gate.** *Pending.* Phase 14 remains partially complete while live serving, privacy, reporting and production acceptance are open.
+
 ## Phase 13.1 final scope audit and Phase 14 handover
 
 **Phase 13 remains partially complete.** The later [Phase 14 advertising report](#phase-14-advertising-execution-report) records the independent work authorized after this handover.

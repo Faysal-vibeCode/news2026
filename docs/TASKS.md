@@ -4,6 +4,8 @@
 
 The [owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal) records AdSense, five placements and an OFF master switch. Consent approval and account, site and placement verification are open.
 
+The [65-item owner checklist](TESTING.md#phase-14-owner-checklist) records 46 verified in the implemented scope, 10 partial and 9 pending.
+
 Phase 14 is **PARTIALLY COMPLETE**. The ad inventory, approved banner placements, direct sponsorship preference, exact editorial-copy review, seller and verification preparation, and inert AdSense configuration are implemented. The remaining [acceptance inventory](TESTING.md#phase-14-acceptance-matrix) includes the Google live rendering and certified CMP path, approved reporting, authorized production media and hosting checks. The [Phase 09–14 register](TESTING.md#u-consolidated-phase-0914-dependency-register) remains authoritative. Independently scoped Phase 15 technical SEO is ready for separate authorization when requested.
 
 ## Phase 13.1 final handover
