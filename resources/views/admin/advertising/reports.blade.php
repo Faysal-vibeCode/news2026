@@ -5,7 +5,8 @@
     <h1 class="h4">Advertising reports and history</h1>
     @include('admin.advertising.nav')
     <h2 class="h5">AdSense reporting</h2>
-    <p>Provider reporting is disconnected. Impressions, clicks and earnings are unavailable.</p>
+    <p>{{ $reportingConnected ? 'A reporting account is connected. Open its reports for available results.' : 'Provider reporting is disconnected. Impressions, clicks and earnings are unavailable.' }}</p>
+    <p><a class="btn btn-outline-dark btn-sm" href="{{ route('admin.ads.reporting.index') }}">AdSense accounts and reports</a></p>
     <h2 class="h5">Configuration history</h2>
     <div class="table-responsive">
         <table class="table">

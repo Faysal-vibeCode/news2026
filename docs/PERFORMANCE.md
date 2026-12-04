@@ -1,5 +1,9 @@
 # Performance & Global Delivery
 
+## Phase 14.1 AdSense lab comparison
+
+The existing Direct Banner benchmark remains the comparison baseline. The isolated Google loader verifies one script load per document, duplicate initialization protection and blocked-resource resilience with local fixtures. Ads OFF and denied consent exclude provider initialization. Production CDN behavior, field INP and live provider performance require separate validation. [Phase 14.1 test evidence](TESTING.md#phase-141-adsense-and-reporting-execution-report)
+
 ## Phase 14 advertising measurements
 
 Eligible placements reserve responsive space and lazy-load managed creatives. Ads-off and consent-declined responses avoid ad assets. A failed creative loses its click target while keeping the surrounding layout stable. Local Chromium samples compare master-off, consented direct, declined and inert Google fixtures on homepage, category and article. Use [the recorded sample results](TESTING.md#phase-14-advertising-execution-report) for local regression and [Web Vitals guidance](https://web.dev/articles/vitals) for separate field acceptance.

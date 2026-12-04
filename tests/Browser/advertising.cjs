@@ -3,7 +3,8 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const root = 'storage/app/phase14';
+const phase141 = process.env.ADSENSE_PHASE141 === '1';
+const root = phase141 ? 'storage/app/phase14-1' : 'storage/app/phase14';
 const origin = 'http://127.0.0.1:8014';
 const state = JSON.parse(fs.readFileSync(root + '/fixture-state.json'));
 const result = {scope: 'Isolated MySQL and local Chromium with synthetic advertising', groups: [], geometry: [], console: [], external: [], httpErrors: [], performance: []};
@@ -90,7 +91,7 @@ async function create(page, placement, slot, provider = 'direct') {
         await page.getByLabel('Public HTTPS destination', {exact: true}).fill('https://example.com/qa-sponsor');
         await page.getByLabel('Media Library ID', {exact: true}).fill(String(state.creatives[slot]));
     } else {
-        await page.getByLabel('AdSense unit ID', {exact: true}).fill('1234567890');
+        await page.getByLabel('AdSense unit ID', {exact: true}).fill(slot === 'google-bottom' ? '2345678901' : '1234567890');
         await page.getByLabel('Priority', {exact: true}).fill('20');
     }
     if (slot !== 'inline') {
@@ -166,6 +167,7 @@ async function benchmark(condition, choice, {width = 1440, height = 960, delayMs
             result.performance.push({condition, path, run, width, delayMs, ...measurements, requests: requests.length,
                 databaseQueries: Number(response.headers()['x-phase14-queries']),
                 adScriptRequests: requests.filter(path => path === '/assets/js/advertising.js').length,
+                providerFixtureRequests: requests.filter(path => path === '/__adsense_fixture.js').length,
                 creativeRequests: requests.filter(path => path.startsWith('/storage/qa/phase14-')).length});
             await context.close();
         }
@@ -293,14 +295,44 @@ async function benchmark(condition, choice, {width = 1440, height = 960, delayMs
     assert.match(await admin.locator('pre').innerText(), /adsbygoogle/);
     assert.equal(await admin.locator('ins, script[src*="googlesyndication"]').count(), 0);
     await screenshot(admin, 'admin-google-inert-preview');
+    if (phase141) await create(admin, 'Bottom banner', 'google-bottom', 'adsense');
     await setControls(admin, {'Enable isolated Google display fixtures': true});
     await consent(visitor, 'Allow');
-    await load(visitor, '/');
-    assert.ok(await visitor.getByText('Isolated advertisement fixture', {exact: true}).isVisible());
-    assert.equal(await visitor.locator('ins, script[src*="googlesyndication"]').count(), 0);
+    const adResponse = await load(visitor, '/');
+    assert.ok(await visitor.getByText('Isolated advertisement fixture', {exact: true}).first().isVisible());
+    assert.equal(await visitor.locator('script[src*="googlesyndication"]').count(), 0);
+    if (phase141) {
+        await visitor.waitForFunction(() => window.adsenseFixtureMounts === 2);
+        assert.match(adResponse.headers()['content-security-policy'], /'strict-dynamic'/);
+        assert.match(adResponse.headers()['cache-control'], /no-store/);
+        assert.equal(await visitor.locator('script[src$="/__adsense_fixture.js"]').count(), 1);
+        await visitor.setViewportSize({width: 375, height: 850});
+        await visitor.setViewportSize({width: 1920, height: 900});
+        assert.equal(await visitor.evaluate(() => window.adsenseFixtureMounts), 2);
+        await consent(visitor, 'Decline');
+        await load(visitor, '/');
+        assert.equal(await visitor.locator('script[src$="/__adsense_fixture.js"]').count(), 0);
+        await consent(visitor, 'Allow');
+        await visitor.route('**/__adsense_fixture.js', async route => {
+            await new Promise(resolve => setTimeout(resolve, 350));
+            await route.continue();
+        });
+        await load(visitor, '/');
+        await visitor.waitForFunction(() => window.adsenseFixtureMounts === 2);
+        await visitor.unroute('**/__adsense_fixture.js');
+        await visitor.route('**/__adsense_fixture.js', route => route.abort('blockedbyclient'));
+        await load(visitor, '/');
+        await visitor.waitForFunction(() => document.querySelectorAll('ins[data-google-script]').length === 0);
+        assert.ok(await visitor.getByRole('heading', {level: 1}).isVisible());
+        await visitor.unroute('**/__adsense_fixture.js');
+        await load(visitor, '/');
+    } else {
+        assert.equal(await visitor.locator('ins').count(), 0);
+    }
     await screenshot(visitor, 'public-google-fixture');
     await benchmark('google-inert-fixture', 'Allow');
-    pass('Google preview and isolated display require zero provider script or external requests');
+    pass(phase141 ? 'AdSense one-script loader, nonce, consent, resize, delay and blocked-script fallback'
+        : 'Google preview and isolated display require zero provider script or external requests');
 
     resetLimits();
     await load(admin, googlePath);
@@ -317,6 +349,44 @@ async function benchmark(condition, choice, {width = 1440, height = 960, delayMs
     await load(visitor, article);
     assert.equal(await visitor.locator('[data-ad-slot]').count(), 0);
     pass('Archival, disconnected reporting, audit list and editorial hold');
+    if (phase141) {
+        resetLimits();
+        await load(admin, inventory + '/reporting');
+        const reportingHeading = admin.getByRole('heading', {name: 'AdSense accounts and reports'});
+        assert.ok(await reportingHeading.isVisible());
+        assert.ok(await admin.getByText('Isolated reporting fixture. Metrics on this page are simulated.').isVisible());
+        await admin.getByLabel('Authorize a read-only AdSense reporting account').check();
+        await admin.getByRole('button', {name: 'Connect reporting account'}).focus();
+        assert.ok(await admin.getByRole('button', {name: 'Connect reporting account'}).evaluate(button => button === document.activeElement));
+        await Promise.all([admin.waitForNavigation(), admin.keyboard.press('Enter')]);
+        const authorization = new URL(await admin.getByRole('link', {name: 'Continue to Google'}).getAttribute('href'));
+        assert.equal(authorization.origin, 'https://accounts.google.com');
+        assert.equal(authorization.searchParams.get('code_challenge_method'), 'S256');
+        // Exercise the local callback with a deterministic grant without navigating to Google.
+        await load(admin, inventory + '/reporting/callback?state=' + authorization.searchParams.get('state') + '&code=fixture-code');
+        await admin.getByLabel('Verified reporting account').selectOption('accounts/pub-0000000000000000');
+        await submit(admin, 'Select account');
+        const end = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        await admin.getByLabel('Sync start date').fill(end);
+        await admin.getByLabel('Sync end date').fill(end);
+        await submit(admin, 'Synchronize report');
+        assert.match(await admin.locator('main').innerText(), /2 rows returned/);
+        assert.ok(await admin.getByRole('cell', {name: 'USD'}).first().isVisible());
+        assert.ok(await admin.getByRole('cell', {name: 'Unavailable'}).isVisible());
+        await admin.getByLabel('Exact advertisement unit').fill('1234567890');
+        await submit(admin, 'Filter reports');
+        assert.equal(await admin.getByRole('cell', {name: '2345678901'}).count(), 0);
+        await geometry(admin, [320, 375, 768, 1024, 1280, 1440, 1920], 'AdSense reporting');
+        await screenshot(admin, 'admin-adsense-reporting');
+        resetLimits();
+        await admin.getByLabel('Confirm removal of locally stored reporting credentials').check();
+        await admin.getByLabel('Also revoke the AdSense reporting grant with Google').check();
+        await submit(admin, 'Disconnect reporting');
+        assert.match(await admin.locator('main').innerText(), /reporting access disconnected/i);
+        assert.ok(await admin.getByRole('cell', {name: 'USD'}).first().isVisible());
+        assert.doesNotMatch(await admin.content(), /fixture-reporting-(?:access|refresh)/);
+        pass('AdSense reporting keyboard authorization, PKCE callback, selection, sync, filters and disconnect');
+    }
     assert.deepEqual(result.console, []);
     assert.deepEqual(result.httpErrors, []);
     assert.deepEqual(result.external, []);

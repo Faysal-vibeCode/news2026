@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Exceptions\DomainConflictException;
 use App\Http\Controllers\Controller;
 use App\Models\AdConfiguration;
+use App\Models\AdSenseConnection;
 use App\Models\Article;
 use App\Models\AuditLog;
 use App\Models\Category;
@@ -19,6 +20,7 @@ use App\Support\PublicMediaPresenter;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -287,9 +289,11 @@ final class AdvertisingController extends Controller
         return to_route('admin.ads.review', ['article_id' => $article])->with('status', 'Article advertising review saved.');
     }
 
-    public function reports()
+    public function reports(Request $request)
     {
         return view('admin.advertising.reports', [
+            'reportingConnected' => Schema::hasTable('adsense_connections')
+                && AdSenseConnection::where('owner_id', $request->user()->id)->where('state', 'connected')->exists(),
             'entries' => AuditLog::whereIn('action', ['ads.created', 'ads.updated', 'ads.archived', 'ads.controls_updated', 'ads.article_reviewed'])->latest('id')->paginate(20),
         ]);
     }

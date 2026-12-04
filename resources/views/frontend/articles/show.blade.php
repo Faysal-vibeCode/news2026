@@ -76,7 +76,7 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
     </ul>
     @endif
         @if (! empty($article['json_ld']))
-    <script type="application/ld+json">{!! $article['json_ld'] !!}</script>
+    <script type="application/ld+json" @if ($nonce = request()->attributes->get('advertising.csp_nonce')) nonce="{{ $nonce }}" @endif>{!! $article['json_ld'] !!}</script>
     @endif
 </article>
 @if (count($related) > 0)

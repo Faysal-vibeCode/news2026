@@ -1,5 +1,9 @@
 # Public Frontend & Editable Page Contract
 
+## Phase 14.1 AdSense runtime
+
+Approved Google slots reuse the existing banner surfaces and editorial eligibility. One asynchronous loader is shared across eligible units, with viewport, consent and duplicate checks before initialization. The isolated loader uses a loopback fixture. Consent-dependent HTML remains private and no-store. [Serving conditions](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
+
 ## Advertising surfaces
 
 The existing layouts expose top, left and right rails, in-article and bottom banner surfaces under request-level eligibility. Consent-off or runtime-off pages omit ad slots and the local ad asset. Rails require at least 1,440 CSS pixels. The English/Bengali preference sits in the footer on enabled public pages and is directly accessible. [Placement details](ADS_MANAGEMENT.md#inventory-and-controls)

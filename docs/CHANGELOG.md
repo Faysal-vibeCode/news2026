@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 14.1 AdSense and reporting (2026-12-05)
+
+Added the gated AdSense display loader, consent boundary and public nonce policy, plus read-only OAuth, encrypted tokens, validated report rows, manual synchronization and admin reporting. Isolated migration lifecycle checks preserved an existing ad configuration. Live operations and development migrations remain gated. [Verification report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
+
 ## Phase 14 advertising (2026-12-05)
 
 Recorded the owner's AdSense proposal with master OFF, five responsive placements and consent approval pending. Confirmed the local advertising gates were OFF through a read-only check. [Configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)

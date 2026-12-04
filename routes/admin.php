@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdvertisingController;
+use App\Http\Controllers\Admin\AdSenseReportingController;
 use App\Http\Controllers\Admin\AiEngineController;
 use App\Http\Controllers\Admin\ArticleCmsController;
 use App\Http\Controllers\Admin\Auth\LoginController;
@@ -61,6 +62,17 @@ Route::prefix('admin')
             ->name('logout');
 
         Route::middleware(['auth', 'authenticate.session', 'admin.active'])->group(function (): void {
+            Route::prefix('ads/reporting')->name('ads.reporting.')->middleware('can:ads.manage')->controller(AdSenseReportingController::class)->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/authorize', 'authorize')->name('authorize');
+                Route::get('/callback', 'callback')->middleware('throttle:admin-sensitive')->name('callback');
+                Route::middleware('throttle:admin-sensitive')->group(function (): void {
+                    Route::post('/connect', 'connect')->name('connect');
+                    Route::post('/select', 'select')->name('select');
+                    Route::post('/sync', 'sync')->name('sync');
+                    Route::post('/disconnect', 'disconnect')->name('disconnect');
+                });
+            });
             Route::prefix('ads')->name('ads.')->middleware('can:ads.manage')->controller(AdvertisingController::class)->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::get('/create', 'form')->name('create');

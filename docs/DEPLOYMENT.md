@@ -1,5 +1,11 @@
 # cPanel Production Deployment Runbook
 
+## Phase 14.1 data and activation preflight
+
+Confirm the owner-approved local database target and a verified backup and restore plan before applying the pending `000119_extend_advertising_inventory` migration. Before the approved local change, confirm `APP_ENV=local` and the active MySQL connection points to `news_app_dev`. Review `migrate --pretend` for each exact migration path. Apply the approved migrations in order, first `000119` and then `000120_create_adsense_reporting_tables`. Verify columns, indexes, foreign keys, retained records and local regression. Deployment and database changes on production remain separately authorized.
+
+Keep `ADSENSE_SERVING_ENABLED`, `ADSENSE_CSP_REVIEWED` and `ADSENSE_REPORTING_ENABLED` false. Live readiness requires approved publisher and origin, verified placements, the selected CMP, explicit resource origins checked on the host, and a dedicated Google reporting project and client with the exact registered HTTPS callback. Verify the hosting access log omits callback query parameters and the production cache store shares reporting locks across web workers. [Provider requirements](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
+
 ## Phase 14 advertising preflight
 
 Confirm PHP 8.5 DOM support and apply the additive migration on an authorized host after backup verification and before ad administration writes. Keep all four `ADS_*` environment switches false until their individual gates are approved. Verify Cloudflare bypass for consent-dependent HTML, independent origin publication of `/ads.txt`, approved Media Library/CDN delivery and regional CMP behavior. Back up advertising configuration and article review state before a schema rollback on a populated host. Google serving and OAuth reporting need further implementation and authorization before production verification. [Activation boundaries](ADS_MANAGEMENT.md#reporting-and-production-acceptance)

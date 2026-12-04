@@ -90,7 +90,7 @@ HTML;
             && trim((string) $media->alt_text) !== '';
     }
 
-    private function googleScript(string $publisher): string
+    public function googleScript(string $publisher): string
     {
         return self::GOOGLE_SCRIPT.'?client='.$publisher;
     }

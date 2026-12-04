@@ -22,6 +22,10 @@ class AttachSecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', false);
         if ($request->routeIs('admin.ads.*', 'ads.preferences*')) {
             $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+            $response->headers->set('Referrer-Policy', 'no-referrer');
+        } elseif ($request->attributes->has('advertising.csp')) {
+            $response->headers->set('Content-Security-Policy', $request->attributes->get('advertising.csp'));
+            $response->headers->set('Cache-Control', 'private, no-store');
         }
 
         return $response;

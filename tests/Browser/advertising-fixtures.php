@@ -29,7 +29,8 @@ if (! $app->environment('testing') || DB::connection()->getDatabaseName() !== 'n
     throw new RuntimeException('Isolated MySQL QA only.');
 }
 
-$directory = storage_path('app/phase14');
+$phase141 = getenv('ADSENSE_PHASE141') === '1';
+$directory = storage_path($phase141 ? 'app/phase14-1' : 'app/phase14');
 $path = $directory.'/fixture-state.json';
 if (! is_dir($directory)) {
     mkdir($directory, 0700, true);
@@ -41,6 +42,87 @@ function evidence(array $state): void
 }
 
 $command = $argv[1] ?? 'inspect';
+if ($command === 'legacy-schema141' && $phase141) {
+    if (is_file($path) || DB::table('adsense_connections')->exists() || DB::table('ad_configurations')->exists()) {
+        throw new RuntimeException('Legacy lifecycle requires an unused advertising fixture database.');
+    }
+    $inventory = ['--path' => ['database/migrations/2026_12_05_000119_extend_advertising_inventory.php'], '--force' => true];
+    $reporting = ['--path' => ['database/migrations/2026_12_05_000120_create_adsense_reporting_tables.php'], '--force' => true];
+    $probe = $configuration = null;
+    try {
+        foreach ([$reporting, $inventory] as $options) {
+            if (Artisan::call('migrate:rollback', $options + ['--step' => 1]) !== 0) {
+                throw new RuntimeException('Legacy migration QA setup failed.');
+            }
+        }
+        $columns = Schema::getColumnListing('ad_configurations');
+        if (in_array('creative_media_id', $columns, true) || DB::table('migrations')->count() !== 22) {
+            throw new RuntimeException('Expected isolated pre-Phase-14 schema was not restored.');
+        }
+        $probe = DB::table('ad_placements')->insertGetId([
+            'placement_key' => 'phase14-1-legacy-probe', 'placement_type' => 'banner', 'is_active' => false,
+        ]);
+        $configuration = DB::table('ad_configurations')->insertGetId([
+            'ad_placement_id' => $probe, 'slot_identifier' => 'legacy-fixture', 'provider_key' => 'legacy', 'is_active' => true,
+        ]);
+        $projection = fn () => (array) DB::table('ad_configurations')->select($columns)->find($configuration);
+        $before = $projection();
+        if (Artisan::call('migrate', $inventory) !== 0 || $projection() !== $before
+            || ! Schema::hasIndex('ad_configurations', 'ad_eligibility_index') || ! Schema::hasColumn('articles', 'advertising_review_hash')) {
+            throw new RuntimeException('Legacy migration did not preserve the populated fixture.');
+        }
+        evidence([
+            'database' => DB::connection()->getDatabaseName(), 'applied_inventory_migration' => DB::table('migrations')->count(),
+            'tables' => count(Schema::getTables()), 'legacy_configuration_preserved' => true,
+            'creative_foreign_keys' => Schema::getForeignKeys('ad_configurations'),
+        ]);
+    } finally {
+        if ($configuration !== null) {
+            DB::table('ad_configurations')->where('id', $configuration)->delete();
+            DB::table('ad_placements')->where('id', $probe)->delete();
+        }
+        Artisan::call('migrate', $inventory);
+        Artisan::call('migrate', $reporting);
+    }
+    exit;
+}
+if ($command === 'schema141' && $phase141) {
+    if (is_file($path) || DB::table('adsense_connections')->exists()) {
+        throw new RuntimeException('Schema lifecycle requires an unused reporting fixture database.');
+    }
+    $options = ['--path' => ['database/migrations/2026_12_05_000120_create_adsense_reporting_tables.php'], '--force' => true];
+    $probe = DB::table('ad_placements')->insertGetId([
+        'placement_key' => 'phase14-1-additive-probe', 'placement_type' => 'banner', 'is_active' => false,
+    ]);
+    $configuration = DB::table('ad_configurations')->insertGetId([
+        'ad_placement_id' => $probe, 'name' => 'Additive migration preservation fixture', 'provider_key' => 'direct',
+    ]);
+    try {
+        $before = DB::table('ad_configurations')->find($configuration);
+        $migrations = [DB::table('migrations')->count()];
+        $tables = [count(Schema::getTables())];
+        if (Artisan::call('migrate:rollback', $options + ['--step' => 1]) !== 0 || Schema::hasTable('adsense_connections')) {
+            throw new RuntimeException('Reporting migration rollback failed.');
+        }
+        $migrations[] = DB::table('migrations')->count();
+        $tables[] = count(Schema::getTables());
+        if (Artisan::call('migrate', $options) !== 0 || ! Schema::hasTable('adsense_report_rows')
+            || DB::table('ad_configurations')->find($configuration) != $before) {
+            throw new RuntimeException('Reporting migration reapply or existing record preservation failed.');
+        }
+        $migrations[] = DB::table('migrations')->count();
+        $tables[] = count(Schema::getTables());
+        evidence([
+            'database' => DB::connection()->getDatabaseName(), 'migrations' => $migrations, 'tables' => $tables,
+            'retained_existing_ad_configuration' => true, 'report_index' => Schema::hasIndex('adsense_report_rows', 'adsense_report_identity'),
+            'report_foreign_keys' => Schema::getForeignKeys('adsense_report_rows'),
+        ]);
+    } finally {
+        DB::table('ad_configurations')->where('id', $configuration)->delete();
+        DB::table('ad_placements')->where('id', $probe)->delete();
+    }
+    exit;
+}
 if ($command === 'schema') {
     if (is_file($path) || AdConfiguration::exists()) {
         throw new RuntimeException('Schema QA requires an empty isolated advertisement inventory.');
@@ -137,8 +219,15 @@ if ($command === 'cache') {
     app('cache')->store('file')->clear();
     evidence(['isolated_rate_limit_cache_reset' => true]);
 } elseif ($command === 'cleanup') {
-    DB::transaction(function () use ($state): void {
+    DB::transaction(function () use ($state, $phase141): void {
         $actors = [$state['owner_id'], $state['editor_id']];
+        if ($phase141) {
+            $connections = DB::table('adsense_connections')->whereIn('owner_id', $actors)->pluck('id');
+            DB::table('adsense_report_rows')->whereIn('connection_id', $connections)->delete();
+            DB::table('adsense_report_runs')->whereIn('connection_id', $connections)->delete();
+            DB::table('adsense_oauth_attempts')->whereIn('owner_id', $actors)->delete();
+            DB::table('adsense_connections')->whereIn('id', $connections)->delete();
+        }
         AdConfiguration::whereIn('updated_by', $actors)->delete();
         AuditLog::whereIn('actor_id', $actors)->delete();
         Setting::where('key', AdSettings::KEY)->whereIn('updated_by', $actors)->delete();
@@ -161,7 +250,12 @@ if ($command === 'cache') {
         'remaining_fixture_articles' => Article::whereIn('id', $state['article_ids'])->count(),
         'remaining_fixture_users' => User::whereIn('id', [$state['owner_id'], $state['editor_id']])->count(),
         'active_placements' => AdPlacement::where('is_active', true)->count(),
-    ]);
+    ] + ($phase141 ? [
+        'remaining_reporting_connections' => DB::table('adsense_connections')->count(),
+        'remaining_reporting_rows' => DB::table('adsense_report_rows')->count(),
+        'remaining_reporting_runs' => DB::table('adsense_report_runs')->count(),
+        'remaining_reporting_oauth_attempts' => DB::table('adsense_oauth_attempts')->count(),
+    ] : []));
 } else {
     throw new InvalidArgumentException('Unknown isolated fixture command.');
 }

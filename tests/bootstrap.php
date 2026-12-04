@@ -42,3 +42,11 @@ foreach (['ADS_DIRECT_SERVING_ENABLED', 'ADS_SELLER_PUBLICATION_ENABLED', 'ADS_S
     $_ENV[$adsFlag] = $_SERVER[$adsFlag] = 'false';
     putenv($adsFlag.'=false');
 }
+foreach (['ADSENSE_SERVING_ENABLED', 'ADSENSE_REPORTING_ENABLED', 'ADSENSE_CSP_REVIEWED'] as $adsenseFlag) {
+    $_ENV[$adsenseFlag] = $_SERVER[$adsenseFlag] = 'false';
+    putenv($adsenseFlag.'=false');
+}
+foreach (['ADSENSE_REPORTING_CLIENT_ID', 'ADSENSE_REPORTING_CLIENT_SECRET', 'ADSENSE_REPORTING_REDIRECT_URI'] as $adsenseSecret) {
+    $_ENV[$adsenseSecret] = $_SERVER[$adsenseSecret] = '';
+    putenv($adsenseSecret.'=');
+}

@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 14.1 AdSense boundaries
+
+The existing ad candidate pipeline supplies either an isolated fixture or a reviewed Google display template. The serving contract binds the verified publisher, HTTPS site, placements, consent decision and nonce-based CSP. The reporting service shares existing Laravel authentication, cache locks and audit logging, with a separate Google OAuth transport and durable reporting tables. [Serving and reporting design](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
+
 ## Phase 14 advertising boundary
 
 AdSettings reads private configuration. AdRegistry accepts only reviewed provider, placement and format combinations. AdDelivery resolves one request's eligible templates and uses managed image presentation. Editorial review binds ad eligibility to an article fingerprint independently of publishing authority. Public rendering has no dependency on AI, publication-event dispatch, social OAuth or the scheduler. [Advertising interfaces](ADS_MANAGEMENT.md)

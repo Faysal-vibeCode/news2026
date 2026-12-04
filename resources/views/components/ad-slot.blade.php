@@ -10,7 +10,13 @@
     @foreach ($options as $versions)
         @php($unit = $versions->first())
         <template data-ad-template data-ad-devices="{{ $versions->keys()->implode(' ') }}" data-ad-end="{{ $unit['end'] }}">
-            @if ($unit['fixture'])
+            @if (! empty($unit['google']))
+                @if ($unit['fixture'])<p class="ad-fixture">{{ $labels['fixture'] }}</p>@endif
+                <ins class="adsbygoogle" style="display:block"
+                     data-ad-client="{{ $unit['publisher'] }}" data-ad-slot="{{ $unit['unit'] }}"
+                     data-ad-format="auto" data-full-width-responsive="true"
+                     data-google-script="{{ $unit['script'] }}" @if ($unit['fixture']) data-google-fixture @endif></ins>
+            @elseif ($unit['fixture'])
                 <div class="ad-fixture">{{ $labels['fixture'] }}</div>
             @else
                 <p>{{ $labels['sponsor'] }} {{ $unit['sponsor'] }}</p>

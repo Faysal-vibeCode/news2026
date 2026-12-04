@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 14.1 provider and OAuth controls
+
+Google rendering requires an authorized origin, publisher, placement, CMP decision and explicit CSP configuration. The public nonce policy is scoped to eligible pages. Reporting uses administrator- and session-bound hashed state, single-use attempts, optional S256 PKCE enabled by default, scope validation, encrypted tokens, owner-scoped reports and credential-free audit history. The reporting client uses fixed TLS endpoints with redirects disabled. [Security boundaries](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
+
 ## Advertising controls
 
 Advertising authorization precedes campaign and article lookup. Admin and preference routes apply CSRF, write throttles and same-origin script CSP. AdSense code is imported as validated identifiers, with raw input excluded from flashed forms and audit logs. Creative URLs originate from approved media and sponsor destinations are browser-only links. Consent-dependent HTML is private and no-store. Google consent, provider CSP and reporting credentials require a separate live integration review. [Security and consent detail](ADS_MANAGEMENT.md#media-and-code-safety)

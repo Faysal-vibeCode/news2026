@@ -1,5 +1,17 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 14.1 AdSense reporting
+
+```mermaid
+erDiagram
+    USERS ||--o| ADSENSE_CONNECTIONS : "unique owner"
+    USERS ||--o{ ADSENSE_OAUTH_ATTEMPTS : "initiates"
+    ADSENSE_CONNECTIONS ||--o{ ADSENSE_REPORT_ROWS : "retains measurements"
+    ADSENSE_CONNECTIONS ||--o{ ADSENSE_REPORT_RUNS : "records synchronization"
+```
+
+The report tables use restrictive connection foreign keys. Disconnection clears credentials while retaining historic rows and runs.
+
 ## Phase 14 advertising
 
 ```mermaid

@@ -10,7 +10,7 @@ final class AdDelivery
 {
     public const COOKIE = 'advertising_preference';
 
-    public function __construct(private AdSettings $settings, private AdRegistry $registry) {}
+    public function __construct(private AdSettings $settings, private AdRegistry $registry, private AdSenseServing $serving) {}
 
     public function forRequest(Request $request): array
     {
@@ -33,8 +33,11 @@ final class AdDelivery
         if ($settings['direct'] === true && $this->settings->permitted('direct_serving')) {
             $providers[] = 'direct';
         }
-        // AdSense fixtures never emit executable provider code or request Google.
-        if ($settings['adsense'] === true && $this->settings->isolated()) {
+        $publisher = $this->settings->publisher($settings);
+        $isolated = $this->settings->isolated();
+        $google = $settings['adsense'] === true && $publisher !== null
+            && ($isolated || $this->serving->allowed($request, $publisher));
+        if ($google) {
             $providers[] = 'adsense';
         }
         if ($providers === []) {
@@ -50,8 +53,13 @@ final class AdDelivery
             if ($key === 'in_content_banner' && ! isset($context['inline'])) {
                 continue;
             }
+            $eligibleProviders = $isolated || in_array($key, config('advertising.adsense_placements', []), true)
+                ? $providers : array_diff($providers, ['adsense']);
+            if ($eligibleProviders === []) {
+                continue;
+            }
             $query = AdConfiguration::where('ad_placement_id', $id)->where('is_active', true)
-                ->whereNull('archived_at')->whereNotNull('name')->whereIn('provider_key', $providers)
+                ->whereNull('archived_at')->whereNotNull('name')->whereIn('provider_key', $eligibleProviders)
                 ->whereNull('frequency_cap_minutes')
                 ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
                 ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $now))
@@ -89,7 +97,7 @@ final class AdDelivery
                 continue;
             }
             if (! array_key_exists($candidate->id, $views)) {
-                $views[$candidate->id] = $this->viewData($candidate, $settings);
+                $views[$candidate->id] = $this->viewData($candidate, $settings, $request, $isolated);
             }
             if ($views[$candidate->id] !== null) {
                 $units[$key][$device] = $views[$candidate->id];
@@ -105,7 +113,7 @@ final class AdDelivery
 
         return $settings['master'] === true && (
             ($settings['direct'] === true && $this->settings->permitted('direct_serving'))
-            || ($settings['adsense'] === true && $this->settings->isolated())
+            || ($settings['adsense'] === true && ($this->settings->isolated() || $this->serving->configured($request)))
         );
     }
 
@@ -118,7 +126,7 @@ final class AdDelivery
         return $match[1] === $choice && (int) $match[2] > now()->getTimestamp();
     }
 
-    private function viewData(AdConfiguration $candidate, array $settings): ?array
+    private function viewData(AdConfiguration $candidate, array $settings, Request $request, bool $isolated): ?array
     {
         $config = $candidate->safe_config_json ?? [];
         if ($candidate->provider_key === 'adsense') {
@@ -128,7 +136,18 @@ final class AdDelivery
                 return null;
             }
 
-            return ['fixture' => true, 'id' => $candidate->id, 'end' => $candidate->ends_at?->getTimestamp()];
+            $unit = ['id' => $candidate->id, 'end' => $candidate->ends_at?->getTimestamp(), 'fixture' => $isolated];
+            if ($isolated && ! config('advertising.adsense_loader_fixture')) {
+                return $unit;
+            }
+            if (! $this->serving->preparePolicy($request)) {
+                return null;
+            }
+
+            return $unit + [
+                'google' => true, 'publisher' => $publisher, 'unit' => $candidate->slot_identifier,
+                'script' => $isolated ? '/__adsense_fixture.js' : $this->registry->googleScript($publisher),
+            ];
         }
         $media = $candidate->creative;
         if (! $this->registry->eligibleCreative($media) || ! $this->registry->safeDestination($config['destination'] ?? null)

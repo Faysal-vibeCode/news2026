@@ -4,6 +4,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\AdSenseReportingFixtures;
 
 require dirname(__DIR__).'/bootstrap.php';
 
@@ -24,6 +25,13 @@ foreach ([
 $root = dirname(__DIR__, 2);
 $public = realpath($root.'/public');
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
+$phase141 = getenv('ADSENSE_PHASE141') === '1';
+if ($phase141 && $path === '/__adsense_fixture.js') {
+    header('Content-Type: application/javascript');
+    header('X-Content-Type-Options: nosniff');
+    echo 'window.adsbygoogle = {push() { window.adsenseFixtureMounts = (window.adsenseFixtureMounts ?? 0) + 1; }};';
+    exit;
+}
 $file = realpath($public.$path);
 if ($path !== '/' && $file && str_starts_with($file, $public.DIRECTORY_SEPARATOR) && is_file($file)) {
     return false;
@@ -44,7 +52,16 @@ $app->afterBootstrapping(LoadConfiguration::class, function ($application): void
     $cachePath = storage_path('framework/cache/phase14');
     $application['config']->set(['cache.stores.file.path' => $cachePath, 'cache.stores.file.lock_path' => $cachePath]);
 });
-$app->booted(function () use (&$queries) {
+$app->booted(function () use (&$queries, $phase141) {
+    if ($phase141) {
+        config([
+            'advertising.adsense_loader_fixture' => true,
+            'advertising.adsense_resource_origins' => [
+                'frame' => ['https://fixture.example.com'], 'img' => ['https://fixture.example.com'], 'connect' => ['https://fixture.example.com'],
+            ],
+        ]);
+        AdSenseReportingFixtures::install(callback: 'http://127.0.0.1:8014/admin/ads/reporting/callback');
+    }
     DB::listen(static function () use (&$queries): void {
         $queries++;
     });

@@ -1,5 +1,9 @@
 # API & Integration Contracts
 
+## Phase 14.1 AdSense reporting routes
+
+`/admin/ads/reporting` exposes the authorized report list. CSRF-protected POSTs start authorization, select the account, synchronize and disconnect. The session-bound GET callback consumes the OAuth attempt once. Google endpoints are fixed and use the `adsense.readonly` scope. Public serving has separate gates. [Authorization and report semantics](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
+
 ## Phase 14 advertising routes
 
 Session and CSRF protected `/admin/ads` routes cover inventory, controls, preview, archive, eligibility review and history under `ads.manage`. `GET/POST /advertising-preferences` reads and saves this browser's first-party preference. `GET /ads.txt` returns a single plain-text authorized record or an empty 404. AdSense reporting has no connected live route. [Provider contracts](ADS_MANAGEMENT.md)

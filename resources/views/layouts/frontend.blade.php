@@ -40,7 +40,7 @@ $adSettings = app(\App\Services\Advertising\AdSettings::class);
 <link rel="stylesheet" href="{{ asset('assets/css/advertising.css') }}">
 @endpush
 @push('scripts')
-<script defer src="{{ asset('assets/js/advertising.js') }}"></script>
+<script defer @if ($nonce = request()->attributes->get('advertising.csp_nonce')) nonce="{{ $nonce }}" @endif src="{{ asset('assets/js/advertising.js') }}"></script>
 @endpush
 @endif
 

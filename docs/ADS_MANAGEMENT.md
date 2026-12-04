@@ -1,5 +1,17 @@
 # Advertising Management
 
+## Phase 14.1 serving and reporting
+
+The public renderer uses the existing campaign registry and editorial eligibility checks. The Google template accepts only validated publisher and unit IDs and the canonical HTTPS loader. One script promise is shared per document. An eligible unit mounts at most once, and viewport checks occur before the unit initializes. The isolated browser substitutes a loopback script that records initialization without contacting Google. Loader errors remove the unusable unit. [Responsive display behavior](https://support.google.com/adsense/answer/9183362)
+
+Live eligibility requires the master, provider and campaign switches, the exact authorized HTTPS origin and publisher, approved placements, a verified CMP decision and reviewed CSP configuration. The included CMP contract denies serving until a selected adapter supplies the decision. Public pages with eligible Google slots get a per-response script nonce, strict-dynamic and explicit reviewed frame, image and connection origins. The site keeps eligible consent-dependent HTML private and no-store. Administrative CSP stays same-origin. Verify actual resource hosts and policy on the authorized host before enabling the live gate. [AdSense CSP guide](https://support.google.com/adsense/answer/16283098) · [Google consent requirements](https://support.google.com/adsense/answer/13554116)
+
+AdSense accounts and reports uses a dedicated read-only Google OAuth client. The flow binds a single-use state to the initiating administrator and session. PKCE S256 is enabled by default and the approved live client still needs verification. Account selection is limited to returned accounts. Tokens are encrypted and kept outside the reporting UI and audit payloads. A reporting grant may be disconnected locally or revoked through the separately enabled provider connection. Use a dedicated Google Cloud project for live reporting because Google revocation can invalidate other grants for that project. [Google web OAuth and revocation](https://developers.google.com/identity/protocols/oauth2/web-server) · [Account discovery](https://developers.google.com/adsense/management/reference/rest/v2/accounts/list)
+
+Manual synchronization covers at most 31 calendar days and 1,000 rows. Reports group by date and ad unit in the selected account's reporting timezone. Impressions, clicks and estimated earnings retain explicit zero and missing values. Currency comes from the provider header. Valid rows are upserted under an administrator-specific lock and failed runs preserve history. Rate limits defer the next attempt. Scheduled reporting and finalized earnings remain outside the implemented contract. [Report generation](https://developers.google.com/adsense/management/reference/rest/v2/accounts.reports/generate) · [Dimensions](https://developers.google.com/adsense/management/reference/rest/v2/Dimension) · [Metrics](https://developers.google.com/adsense/management/reference/rest/v2/Metric) · [Limits](https://developers.google.com/adsense/management/appendix/limits)
+
+Google-managed vignettes remain off and require separate approval. The proposal's actual CMP, regional rules, sponsor policy, disclosures, consent retention, sensitive-content policy and reporting scope require owner decisions. [Google vignette guidance](https://support.google.com/adsense/answer/16531962)
+
 ## Owner configuration proposal
 
 Recorded 2026-12-05. The requested master switch is **OFF**. Google AdSense is the selected provider for this proposal. Consent approval remains pending.
@@ -29,7 +41,7 @@ Google documents the responsive snippet, allowed changes, site review, placement
 
 ## Inventory and controls
 
-Use **Advertising** in the existing administration navigation with `ads.manage`. Inventory supports provider, placement and status filters, pagination, creation, editing, preview and confirmed archival. Archive disables the campaign and retains its creative reference and audit history. The reports page shows configuration activity and a disconnected provider state.
+Use **Advertising** in the existing administration navigation with `ads.manage`. Inventory supports provider, placement and status filters, pagination, creation, editing, preview and confirmed archival. Archive disables the campaign and retains its creative reference and audit history. The reports page shows configuration activity and links to the provider reporting status.
 
 | Placement | Surface |
 |---|---|
@@ -53,7 +65,7 @@ Direct images must be ready, public, rights-cleared JPEG, PNG or WebP with alt t
 
 English and Bengali preference controls use a CSRF-protected POST. An encrypted, HttpOnly, SameSite=Lax first-party cookie holds an allow or decline value with expiry for up to 180 days. The ad preference starts unset. Consent-dependent pages use `private, no-store`, and ad-bearing pages refresh if restored from browser back-forward cache. CSS reserves space for eligible slots. Deferred local JavaScript mounts eligible templates and removes the unusable link on image failure. Production CMP choice, regional behavior, privacy disclosure, retention period and Cloudflare cache bypass remain approval items.
 
-The local preference controls direct banners. The application emits neither Google consent signals nor executable AdSense code. Google requires a certified CMP integrated with the IAB transparency framework for the regions and uses it defines. Confirm the rules for the approved account and deployment before any Google serving. [Google CMP requirements](https://support.google.com/adsense/answer/13554116)
+The local preference controls direct banners. Phase 14.1 leaves the Google consent contract in its default denial state. Google requires a certified CMP integrated with the IAB transparency framework for the regions and uses it defines. Confirm the rules for the approved account and deployment before any Google serving. [Google CMP requirements](https://support.google.com/adsense/answer/13554116)
 
 ## Seller record and site verification
 
@@ -61,6 +73,6 @@ Save the actual `ca-pub-` publisher under Controls before adding AdSense units. 
 
 ## Reporting and production acceptance
 
-Configuration history uses the existing audit log. Provider metrics remain unavailable until an authorized reporting integration exists. The backlog includes a read-only OAuth client and callbacks, encrypted token lifecycle with redaction, bounded date ranges, account and currency validation, explicit missing and zero values, estimated earnings labels, and idempotent synchronization with recovery. Google publishes the `adsense.readonly` scope and report method. Reporting access requires its own authorization. [AdSense report generation](https://developers.google.com/adsense/management/reference/rest/v2/accounts.reports/generate)
+Configuration history uses the existing audit log. Phase 14.1 adds isolated verification of the read-only reporting integration. Actual account connection, authorized live synchronization and production acceptance remain separate. [Phase 14.1 execution report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
 
 Keep `ADS_DIRECT_SERVING_ENABLED`, `ADS_SELLER_PUBLICATION_ENABLED`, `ADS_SITE_VERIFICATION_ENABLED` and `ADS_ISOLATED_FIXTURES` false in ordinary environments. Isolated fixture mode also requires the precise `news_app_test` database and a local or testing environment. Cloudflare and cPanel acceptance, live serving, provider reporting and production Core Web Vitals are tracked in [the Phase 14 report](TESTING.md#phase-14-advertising-execution-report).

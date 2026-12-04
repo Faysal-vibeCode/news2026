@@ -1,5 +1,9 @@
 # Admin Backend & CMS
 
+## Phase 14.1 reporting administration
+
+The existing advertising report screen links to account status, authorized account selection, manual synchronization, date and unit filters, recent runs and disconnection. The report table shows provider estimates, currency, timezone and unavailable values alongside explicit zeros. Live account controls stay gated. [Reporting design](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
+
 ## Advertising administration
 
 The existing admin navigation exposes inventory, filters, create/edit, preview, archive, controls, article eligibility and history to `ads.manage`. Campaign and settings updates use optimistic versions and transactions, while archive retains its media relationship. Separate authorization controls govern approved publisher documents. [Advertising operations](ADS_MANAGEMENT.md#inventory-and-controls)

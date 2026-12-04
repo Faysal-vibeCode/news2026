@@ -317,6 +317,64 @@ final class AdvertisingTest extends TestCase
             ->assertSee('Direct campaign 1')->assertDontSee('Direct campaign 21')->assertDontSee('Google campaign');
     }
 
+    public function test_local_adsense_loader_fixture_uses_nonce_and_never_emits_google_url(): void
+    {
+        config([
+            'advertising.isolated' => true,
+            'advertising.adsense_loader_fixture' => true,
+            'advertising.adsense_resource_origins' => [
+                'frame' => ['https://fixture.example.com'],
+                'img' => ['https://fixture.example.com'],
+                'connect' => ['https://fixture.example.com'],
+            ],
+        ]);
+        [$article, $slug] = $this->article();
+        $this->approve($article);
+        $this->actingAs($this->owner);
+        $this->put('/admin/ads/controls', $this->controls([
+            'master' => 1, 'adsense' => 1, 'publisher' => self::PUBLISHER,
+        ]))->assertRedirect();
+        $this->post('/admin/ads', $this->google())->assertRedirect();
+        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false);
+        $this->withCookie(AdDelivery::COOKIE, 'allow.'.now()->addDay()->timestamp);
+        $response = $this->get('/news/'.$slug)->assertOk()->assertSee('data-google-script="/__adsense_fixture.js"', false)
+            ->assertDontSee('googlesyndication.com/pagead/js', false);
+        $policy = $response->headers->get('Content-Security-Policy');
+        $this->assertMatchesRegularExpression("/script-src 'nonce-[^']+' 'strict-dynamic'/", $policy);
+        preg_match("/'nonce-([^']+)'/", $policy, $match);
+        $response->assertSee('nonce="'.$match[1].'"', false);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        config(['advertising.adsense_resource_origins.frame' => ['https://*.example.com']]);
+        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false);
+        Http::assertNothingSent();
+    }
+
+    public function test_adsense_approved_host_still_requires_selected_cmp_and_exact_publisher(): void
+    {
+        $this->app->instance('env', 'production');
+        config([
+            'advertising.adsense_serving' => true,
+            'advertising.adsense_origin' => 'https://news.example.com',
+            'advertising.adsense_publisher' => self::PUBLISHER,
+            'advertising.adsense_csp_reviewed' => true,
+            'advertising.adsense_resource_origins' => [
+                'frame' => ['https://fixture.example.com'],
+                'img' => ['https://fixture.example.com'],
+                'connect' => ['https://fixture.example.com'],
+            ],
+        ]);
+        try {
+            $serving = app(\App\Services\Advertising\AdSenseServing::class);
+            $request = \Illuminate\Http\Request::create('https://news.example.com/');
+            $this->assertTrue($serving->configured($request));
+            $this->assertFalse($serving->allowed($request, self::PUBLISHER));
+            $this->assertFalse($serving->configured(\Illuminate\Http\Request::create('https://other.example.com/')));
+            $this->assertFalse($serving->configured(\Illuminate\Http\Request::create('http://news.example.com/')));
+        } finally {
+            $this->app->instance('env', 'testing');
+        }
+    }
+
     private function controls(array $overrides = []): array
     {
         return array_replace([

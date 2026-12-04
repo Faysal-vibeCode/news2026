@@ -1,5 +1,11 @@
 # Database Design & Data Dictionary
 
+## Phase 14.1 AdSense reporting
+
+Migration `2026_12_05_000120_create_adsense_reporting_tables` adds `adsense_connections`, `adsense_oauth_attempts`, `adsense_report_rows` and `adsense_report_runs`. An administrator owns one connection. Encrypted credentials and hashed state are separate from provider rows and synchronization history. The unique report identity includes connection, account, date, ad unit, currency and reporting timezone. [Reporting ERD](ERD.md#phase-141-adsense-reporting)
+
+Development remained at 22 migrations and 48 tables. The earlier `000119_extend_advertising_inventory` and new reporting migration are pending there. The isolated environment reapplied `000120` and returned to 24 migrations and 52 tables, retaining the populated ad configuration probe.
+
 ## Phase 14 advertising (2026-12-05)
 
 Migration `2026_12_05_000119_extend_advertising_inventory` adds campaign name, optional restrictive `creative_media_id`, priority, archive timestamp and optimistic version to `ad_configurations`. It adds a placement/activity/archive/priority eligibility index, an article advertising review hash, and inactive left/right placements. The global `advertising.controls` settings row holds private versioned switches and publisher authorization. MySQL retained 48 tables through the scoped rollback and reapply. [Advertising relationships](ERD.md#phase-14-advertising)

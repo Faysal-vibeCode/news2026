@@ -9,9 +9,10 @@
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
     @stack('styles')
-    <script defer src="{{ asset('assets/vendor/jquery/jquery.min.js') }}"></script>
-    <script defer src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
-    <script defer src="{{ asset('assets/js/app.js') }}"></script>
+    @php($adCspNonce = request()->attributes->get('advertising.csp_nonce'))
+    <script defer @if ($adCspNonce) nonce="{{ $adCspNonce }}" @endif src="{{ asset('assets/vendor/jquery/jquery.min.js') }}"></script>
+    <script defer @if ($adCspNonce) nonce="{{ $adCspNonce }}" @endif src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <script defer @if ($adCspNonce) nonce="{{ $adCspNonce }}" @endif src="{{ asset('assets/js/app.js') }}"></script>
     @stack('scripts')
 </head>
 <body>

@@ -34,7 +34,7 @@ class SharePublicSite
         view()->share('publicDirection', $bundle['locale']['direction'] ?? 'ltr');
 
         $ads = app(AdSettings::class);
-        if (! $ads->permitted('direct_serving') && ! $ads->permitted('site_verification')) {
+        if (! $ads->permitted('direct_serving') && ! $ads->permitted('site_verification') && ! config('advertising.adsense_serving')) {
             return $next($request);
         }
 
