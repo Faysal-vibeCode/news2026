@@ -1,5 +1,21 @@
 # Advertising Management
 
+## Owner configuration proposal
+
+Recorded 2026-12-05. The requested master switch is **OFF**. Google AdSense is the selected provider for this proposal. Consent approval remains pending.
+
+| Requested placement | Eligible device scope |
+|---|---|
+| Top Banner | Desktop, tablet and mobile with sufficient container space |
+| Left Sidebar | Wide desktop only, with sufficient space beside the content |
+| Right Sidebar | Wide desktop only, with sufficient space beside the content |
+| Bottom Banner | Desktop, tablet and mobile with sufficient container space |
+| Inline Advertisement | Desktop, tablet and mobile on eligible articles |
+
+Omit side banners before initialization where space is insufficient. The existing isolated layout uses a minimum viewport width of 1,440 CSS pixels for sidebars. The proposed inline location still requires verification of the corresponding AdSense format and its placement rules. [Responsive display specifications](https://support.google.com/adsense/answer/9183362) · [Placement policies](https://support.google.com/adsense/answer/1346295)
+
+Live activation requires separate owner authorization and verification of the network integration, format and available space for each placement, regional consent and applicable CMP, publisher account, and site ownership and approval. Use inert fixtures for QA. Artificial impressions and clicks are prohibited. [Consent requirements](https://support.google.com/adsense/answer/13554116) · [Publisher and site approval](https://support.google.com/adsense/answer/7584263) · [Invalid traffic policy](https://support.google.com/adsense/answer/16737)
+
 ## Approved providers and formats
 
 | Provider or format | Phase 14 implementation | External acceptance |
