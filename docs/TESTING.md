@@ -6,6 +6,8 @@
 
 The [owner configuration proposal](SOCIAL_AUTOMATION.md#owner-configuration-proposal-2026-12-05) records activation OFF with Facebook Pages and Telegram channels as proposed destinations. Live account, delivery and production acceptance remain pending.
 
+See the [54-item checklist audit](#owners-54-item-phase-13-checklist-2026-12-05) for the verified scope and open items.
+
 ### A. Phase summary
 
 Workspace E:\news new. Laravel 13.45.0, PHP 8.5.13 and MySQL 8.4.9. Fresh baseline was 171 tests and 2,761 assertions. Phase 12 remains 44/52 passed within its isolated scope. The Phase 13 implementation covers the first-publication consumer, Facebook Pages, X, Telegram and the existing public footer. The complete platform backlog, live delivery and production acceptance remain open. All live transport, R2, live AI, source retrieval, production automation and D09 operations were outside this isolated execution.
@@ -195,6 +197,67 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 | Automated, browser, schema, code and dependencies | Recorded targeted/full suite, browser, migration and Composer evidence | Pass in isolated scope | Track stated scope limits |
 | Live capability, permissions, post and media approval | Isolated provider fixtures only | Pending external verification | Reviewed apps, consent, entitlement and separately authorized live tests |
 | Production start, owner schedules and recoverability | Runtime plan only | Pending production verification and owner activation | Verify cPanel/runtime, backups, provider access, windows, limits and activation |
+
+#### Owner's 54-item Phase 13 checklist (2026-12-05)
+
+**43 verified within the implemented and isolated scope, 5 partial, 5 pending, and 1 not applicable.** Evidence was cross-checked against the original JUnit, Chromium, scheduler, concurrency and schema artifacts for the implementation in commit 03abc17. This review uses that recorded run.
+
+| # | Requirement | Status | Evidence or outstanding work |
+|---|---|---|---|
+| 1 | Phase 12.2 baseline verification | Verified | Pre-change JUnit artifact records 171 tests, 2,761 assertions and zero failures. |
+| 2 | Conditional independent execution | Verified | The owner authorized independent development and isolated testing with live dependencies open. |
+| 3 | Approved platform capability matrix | Verified | The provider matrix cites official contracts. The owner proposal selects Facebook Pages and Telegram for future activation. X is an implemented fixture contract outside that proposal. |
+| 4 | Existing publication-event integration | Verified | The CMS writes its existing unique first-publication event for the exact approved revision and enqueues after commit. |
+| 5 | Social provider registry | Verified | The registry resolves Facebook Pages, Telegram and X. Unsupported providers have no adapter route. |
+| 6 | Provider-specific adapters | Verified | The three implemented adapters passed their supported operation contracts in fixtures. Other candidate platforms are outside the verified adapter scope. |
+| 7 | Social account management | Verified | Browser exercised confirmation, opt-in, permission recheck, refresh and disconnect operations. |
+| 8 | Secure OAuth authorization | Verified | Facebook and X flows stage provider choices and require explicit confirmation with posting initially disabled. |
+| 9 | PKCE and callback security | Verified | X uses S256 PKCE. Tests reject expired, replayed, wrong-provider and changed-session callbacks. |
+| 10 | Encrypted token management | Verified | Tests checked stored ciphertext, hidden attributes and credential masking. |
+| 11 | Token refresh and expiration | Verified | X rotation uses a lease. Invalid or expired non-refreshable grants block delivery. |
+| 12 | Account disconnection and revocation | Partial | Local disconnect clears grants. Remote revocation is implemented for X. Facebook and Telegram require provider-side action. |
+| 13 | Authorized destination verification | Verified | Fixtures validate Facebook Page authority, X identity and Telegram channel posting permission. Actual account verification is tracked in item 49. |
+| 14 | Global social automation switch | Verified | Browser verified default OFF and isolated opt-in. Development evidence records the master switch OFF. |
+| 15 | Platform and destination switches | Verified | Platform selection and per-destination opt-in block historical sends through separate event watermarks. |
+| 16 | Automatic publication-event fan-out | Verified | The after-commit consumer and scheduler generate bounded per-destination jobs for eligible first-publication events. |
+| 17 | Platform-specific post formatting | Verified | Adapters use approved revision content and the locale-qualified public URL. Oversized text fields are omitted whole. |
+| 18 | Post template validation | Pending | The owner's template is documented. Configurable template rendering and validation are pending. |
+| 19 | Multilingual distribution | Verified | The Bengali fixture used the verified translation and locale-qualified article link. |
+| 20 | Media and R2 integration | Partial | Telegram photo payload and media eligibility passed in fixtures. Live R2/CDN and provider fetch remain pending. |
+| 21 | Unique delivery identities | Verified | The database enforces unique event, event/destination and delivery/attempt identities. |
+| 22 | Duplicate-post prevention | Verified | Event replays produced zero extra deliveries. Account watermarks and unknown-state safeguards blocked repeat sends in tested scenarios. |
+| 23 | Concurrent worker protection | Verified | Two PHP processes racing one delivery produced one fixture provider request. |
+| 24 | Queue processing | Verified | Actual Laravel database workers ran the isolated delivery jobs with zero failed social jobs. |
+| 25 | Scheduler integration | Verified | An actual scheduled invocation recovered one pending event and queued three deliveries. |
+| 26 | Accurate delivery status | Verified | Tests distinguish confirmed receipts, skipped and rejected sends, rate-limit waits and unknown outcomes. |
+| 27 | Delivery history | Verified | The browser verified filtering, attempt history and safe receipt links. |
+| 28 | Safe retries | Verified | Confirmed 429 schedules bounded retries. Ambiguous send attempts do not resend automatically. |
+| 29 | Unknown-outcome reconciliation | Verified | Interrupted sends stay unknown pending evidence. X known-ID reconciliation checks author, text, URL and time. |
+| 30 | Rate-limit and cost control | Partial | Attempt bounds, UTC day caps, concurrency and disabled Telegram paid broadcasts are implemented. Live quota and cost exposure remain unverified. |
+| 31 | Authorized analytics | Pending | Local delivery records are available. Provider analytics and their scopes remain pending. |
+| 32 | Footer social links | Verified | Browser saved and rendered a provider profile link. Regression checks reject unsupported and legacy secret-bearing URLs. |
+| 33 | Public article sharing | Pending | The Phase 13 implementation has no public article share control. |
+| 34 | Social metadata | Verified | The browser verified the public canonical link and article Open Graph metadata. |
+| 35 | Correction and withdrawal compatibility | Verified | Tests blocked queued sends for withdrawn or superseded revisions and verified that corrections create no new first-publication event. |
+| 36 | Seven-day retention compatibility | Partial | Queued sends require an eligible public revision. D09 execution and remote-post lifecycle await owner policy and retention verification. |
+| 37 | SSRF and transport security | Verified | Fixed allowlisted HTTPS hosts, public DNS checks, pinned cURL resolution, request bounds and blocked redirects are in code. Isolated transport rejects stray requests. |
+| 38 | Webhook security where applicable | N/A | The three implemented operations require no inbound webhook. |
+| 39 | Authentication and RBAC | Verified | Browser tests verified administrator session, CSRF and denial of social read/write to an editor without the permission. |
+| 40 | Secret redaction and audit logging | Verified | Credentials stay encrypted and hidden. Audit events and persisted delivery records use safe categories and receipt fields. |
+| 41 | All buttons and functions verification | Partial | Ten browser workflow groups cover the core controls. The artifacts do not establish exhaustive browser coverage of every action and error path. |
+| 42 | Responsive administration testing | Verified | Five screens at 13 widths passed 65 geometry checks with one main heading and no horizontal overflow. |
+| 43 | Provider contract testing | Verified | Fixtures exercise supported Meta, Telegram and X authorization, publish and receipt contracts. |
+| 44 | Automated testing | Verified | 16 social tests and 143 assertions. The full suite has 187 tests, 2,921 assertions and zero failures, errors or skips. |
+| 45 | Actual scheduler and queue testing | Verified | The scheduler recovered one event and queued three deliveries. Three initial database worker runs completed them. |
+| 46 | Concurrency testing | Verified | Parallel workers produced one request for the same delivery. X refresh concurrency is guarded by a lease and tested. |
+| 47 | End-to-end distribution testing | Verified | Approved CMS publication reached three fixture provider receipts through actual isolated scheduler and queue processing. |
+| 48 | Real browser testing | Verified | Chromium 159.0.8154.6 ran ten localhost workflow groups with zero console errors and zero failing page responses. |
+| 49 | Separately authorized live API testing | Pending | Actual consent, app permissions, billing and real posting require separate approval. The scope used fixtures. |
+| 50 | Systematic debugging and bug fixing | Verified | Section R records observed defects, corrections and successful retests. |
+| 51 | Complete previous phase regression | Verified | The full post-change suite passed 187 tests and 2,921 assertions. Source code matches the tested implementation commit. |
+| 52 | Database and ERD verification | Verified | Isolated rollback and reapply restored 21 migrations and 48 tables. Unique keys, indexes and foreign key rules were checked against the ERD. |
+| 53 | Documentation synchronization | Verified | The Phase 13 report, social guide, dependency register, ERD and owner proposal capture implementation scope and remaining gates. |
+| 54 | Final acceptance gate | Pending | Phase 13 is partially complete. Live account, delivery, media and hosting verification and other open checklist items remain. |
 
 ### W. Phase 14 readiness
 
