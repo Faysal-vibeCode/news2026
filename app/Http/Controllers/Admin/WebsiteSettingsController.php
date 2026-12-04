@@ -1,0 +1,214 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\Settings\DeleteNavigationItemRequest;
+use App\Http\Requests\Admin\Settings\SaveNavigationItemRequest;
+use App\Http\Requests\Admin\Settings\UpdateBrandingRequest;
+use App\Http\Requests\Admin\Settings\UpdateFooterRequest;
+use App\Http\Requests\Admin\Settings\UpdateHomepageRequest;
+use App\Http\Requests\Admin\Settings\UpdateSeoRequest;
+use App\Models\Category;
+use App\Models\Locale;
+use App\Models\NavigationItem;
+use App\Services\AdminWebsiteSettingsService;
+use App\Services\PublicContentResolverService;
+use App\Support\PublicNavigation;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Authorized global website settings. News, media upload, AI, social accounts, and ads stay closed.
+ */
+class WebsiteSettingsController extends Controller
+{
+    public function __construct(
+        private readonly AdminWebsiteSettingsService $settings,
+        private readonly PublicContentResolverService $content
+    ) {}
+
+    public function branding(): View
+    {
+        $logoId = $this->settings->mediaId('site.logo_media_id');
+        $faviconId = $this->settings->mediaId('site.favicon_media_id');
+
+        return view('admin.settings.branding', [
+            'brandName' => $this->settings->text('site.brand_name'),
+            'tagline' => $this->settings->text('site.tagline'),
+            'copyright' => $this->settings->text('site.copyright_text'),
+            'logoId' => $logoId,
+            'faviconId' => $faviconId,
+            'logoChoices' => $this->settings->mediaChoices($logoId),
+            'faviconChoices' => $this->settings->mediaChoices($faviconId),
+            'logoHidden' => $logoId !== null && ! $this->settings->mediaIsEligible($logoId),
+            'faviconHidden' => $faviconId !== null && ! $this->settings->mediaIsEligible($faviconId),
+        ]);
+    }
+
+    public function updateBranding(UpdateBrandingRequest $request): RedirectResponse
+    {
+        $this->settings->saveBranding($request->validated(), $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.branding')
+            ->with('status', 'Branding settings saved.');
+    }
+
+    public function navigation(Request $request): View
+    {
+        return view('admin.settings.navigation', $this->navigationView($request));
+    }
+
+    public function storeNavigation(SaveNavigationItemRequest $request): RedirectResponse
+    {
+        $this->settings->storeNavigation($request->validated(), $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.navigation')
+            ->with('status', 'Navigation item saved.');
+    }
+
+    public function editNavigation(Request $request, NavigationItem $navigationItem): View
+    {
+        return view('admin.settings.navigation', $this->navigationView($request, $navigationItem));
+    }
+
+    public function updateNavigation(SaveNavigationItemRequest $request, NavigationItem $navigationItem): RedirectResponse
+    {
+        $this->settings->updateNavigation($navigationItem, $request->validated(), $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.navigation')
+            ->with('status', 'Navigation item saved.');
+    }
+
+    public function destroyNavigation(DeleteNavigationItemRequest $request, NavigationItem $navigationItem): RedirectResponse
+    {
+        $this->settings->deleteNavigation($navigationItem, $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.navigation')
+            ->with('status', 'Navigation item deleted.');
+    }
+
+    public function homepage(): View
+    {
+        $keys = [
+            'site.hero_heading',
+            'site.hero_supporting_text',
+            'site.search_label',
+            'site.search_placeholder',
+            'site.search_button_label',
+        ];
+        foreach (AdminWebsiteSettingsService::SECTION_KEYS as $key) {
+            $keys[] = 'site.section.'.$key.'.visible';
+            if (in_array($key, AdminWebsiteSettingsService::TITLE_KEYS, true)) {
+                $keys[] = 'site.section.'.$key.'.title';
+            }
+            if (in_array($key, AdminWebsiteSettingsService::SEE_ALL_KEYS, true)) {
+                $keys[] = 'site.section.'.$key.'.see_all';
+            }
+        }
+
+        $stored = $this->settings->storedSettings($keys);
+        $chrome = $this->content->homeChrome((string) app()->getLocale(), $stored);
+        $sections = [];
+        foreach (AdminWebsiteSettingsService::SECTION_KEYS as $key) {
+            $titleKey = 'site.section.'.$key.'.title';
+            $seeAllKey = 'site.section.'.$key.'.see_all';
+            $sections[$key] = [
+                'visible' => (bool) ($chrome['sections'][$key]['visible'] ?? true),
+                'title' => array_key_exists($titleKey, $stored)
+                    ? $this->settings->text($titleKey)
+                    : ($chrome['sections'][$key]['title'] ?? null),
+                'see_all' => array_key_exists($seeAllKey, $stored)
+                    ? $this->settings->text($seeAllKey)
+                    : ($chrome['sections'][$key]['see_all'] ?? null),
+            ];
+        }
+
+        return view('admin.settings.homepage', [
+            'heroHeading' => $this->settings->text('site.hero_heading'),
+            'heroSupporting' => $this->settings->text('site.hero_supporting_text'),
+            'searchLabel' => $this->settings->text('site.search_label'),
+            'searchPlaceholder' => $this->settings->text('site.search_placeholder'),
+            'searchButton' => $this->settings->text('site.search_button_label'),
+            'sections' => $sections,
+        ]);
+    }
+
+    public function updateHomepage(UpdateHomepageRequest $request): RedirectResponse
+    {
+        $this->settings->saveHomepage($request->validated(), $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.homepage')
+            ->with('status', 'Homepage settings saved.');
+    }
+
+    public function footer(): View
+    {
+        return view('admin.settings.footer', [
+            'email' => $this->settings->text('site.public_email'),
+            'phone' => $this->settings->text('site.public_phone'),
+            'address' => $this->settings->text('site.public_address'),
+            'copyright' => $this->settings->text('site.copyright_text'),
+        ]);
+    }
+
+    public function updateFooter(UpdateFooterRequest $request): RedirectResponse
+    {
+        $this->settings->saveFooter($request->validated(), $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.footer')
+            ->with('status', 'Footer settings saved.');
+    }
+
+    public function seo(): View
+    {
+        return view('admin.settings.seo', [
+            'brandName' => $this->settings->text('site.brand_name'),
+            'metaTitle' => $this->settings->text('site.default_meta_title'),
+            'metaDescription' => $this->settings->text('site.default_meta_description'),
+            'socialTitle' => $this->settings->text('site.social_share_title'),
+            'socialDescription' => $this->settings->text('site.social_share_description'),
+            'socialImageId' => $this->settings->mediaId('site.default_social_media_id'),
+            'socialImageChoices' => $this->settings->mediaChoices($this->settings->mediaId('site.default_social_media_id')),
+        ]);
+    }
+
+    public function updateSeo(UpdateSeoRequest $request): RedirectResponse
+    {
+        $this->settings->saveSeo($request->validated(), $request->user()?->id);
+
+        return redirect()
+            ->route('admin.settings.seo')
+            ->with('status', 'SEO settings saved.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function navigationView(Request $request, ?NavigationItem $editing = null): array
+    {
+        return [
+            'items' => $this->settings->navigationPage($request->query()),
+            'editing' => $editing,
+            'destination' => $editing !== null
+                ? $this->settings->inferDestination($editing)
+                : ['type' => 'route', 'route_key' => 'home', 'category_slug' => null, 'external_url' => null],
+            'locales' => Locale::query()->where('is_active', true)->orderBy('code')->get(['code', 'name']),
+            'categories' => Category::query()->active()->get(['id', 'slug', 'default_name']),
+            'routeOptions' => PublicNavigation::routeOptions(),
+            'filters' => [
+                'q' => mb_substr(trim((string) $request->query('q', '')), 0, 80),
+                'group' => (string) $request->query('group', ''),
+                'status' => (string) $request->query('status', 'any'),
+                'sort' => (string) $request->query('sort', 'sort_order'),
+            ],
+        ];
+    }
+}

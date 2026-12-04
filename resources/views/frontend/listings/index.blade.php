@@ -1,0 +1,23 @@
+@extends('layouts.frontend')
+
+@section('title', $meta['title'] ?? config('app.name'))
+
+@section('main')
+@include('partials.category-pills')
+<section class="page-section">
+    <h1>{{ $heading }}</h1>
+    @if (! empty($introHtml))<div class="page-body">{!! $introHtml !!}</div>@endif
+    @if (count($cards) > 0)
+    <div class="card-grid">
+        @foreach ($cards as $card)
+        @include('partials.article-card', ['card' => $card, 'titleTag' => 'h2'])
+        @endforeach
+    </div>
+    @if ($articles->hasPages())
+    {{ $articles->links('pagination::bootstrap-5') }}
+    @endif
+    @else
+    <p class="empty-state">{{ $emptyMessage }}</p>
+    @endif
+</section>
+@endsection

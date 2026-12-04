@@ -1,0 +1,76 @@
+# cPanel Production Deployment Runbook
+
+## Phase 12 current implementation (2026-12-05)
+
+No cPanel cron, permanent worker, production deployment, resource, DNS, paid service or destructive job was activated. Existing global queue remains sync; actual .env/APP_KEY unchanged. Automation configuration defaults OFF; source/AI live flags remain false. New env example only AUTOMATION_QUEUE_CONNECTION=sync. Production queue plans must preserve per-queue timeout/visibility separation: automation300/360, AI110/180, research150/210; use a shared cache for scheduler/unique locks and supervisor/cron only after authorized host verification.
+
+Future authorized host commands would use php artisan schedule:run once/minute and explicit queue workers for automation_database/research_database/ai_database, with their own --queue and --timeout values. Current Windows isolated execution proves command/queue integration, not cPanel cron persistence, process supervision, hard-timeout enforcement or production release readiness. Production automated publication and destructive seven-day retention require separate policy/activation acceptance; no flag or UI shortcut in this phase approves them.
+
+Conditional Phase 12 independent implementation passes isolated QA. Phases 09–12 remain PARTIALLY COMPLETE for outstanding live/policy/production acceptance. No real API/source/image/R2 call, production automated publication, destructive retention, provisioning or Phase 13 work. **152 tests / 2564 assertions PASS**. Current readiness classifications, evidence and consolidated Phase09–12 dependency register: TESTING.md. Earlier current-status sections are historical and apply to their stated scopes.
+
+<!-- phase12-end -->
+
+## Phase 10 implementation status (2026-12-04)
+
+No live requests or production deployment occurred. Credentials must be configured through authorized encrypted DB settings with the existing protected APP_KEY; blank edit preserves credentials. Keep AI_LIVE_REQUESTS_ENABLED=false until explicit provider/model/privacy/billing authorization and minimal live probes. There is no implicit environment API-key source. Do not deploy tests/Browser/ai-server.php as a production router; it is isolated QA only.
+
+AI_QUEUE_CONNECTION=sync is the current local/default path. For approved background operation choose ai_database, then operate the native worker e.g. php artisan queue:work ai_database --queue=ai --tries=1 --timeout=110 (host PHP/path/process policy must be verified). Connection retry_after is 180 seconds, beyond the job timeout; credentials are never queued. No cron/worker was activated here. Failed/uncertain runs must be inspected before an explicit new request; automatic HTTP/job retries/fallback are off.
+
+Verify actual cPanel PHP >=8.4.1 for the current lock, cURL/DNS/cURL resolve support, OpenSSL/outbound TLS, MySQL, encrypted data/key recovery, max request/memory time and worker lifecycle. Live R2/custom domain and AI image/provider scope remain pending. Account privacy, quotas/models/costs and remote operations require actual owner configuration; no credits/account upgrade was purchased. Phase 22 retains full production deployment.
+
+Acceptance: PARTIALLY COMPLETE pending authorized live provider/model tests and deferred image/R2 prerequisites. Current A–Q report: TESTING.md. Earlier sections are historical.
+
+<!-- phase10-end -->
+
+## Phase 09 implementation status (2026-12-04)
+
+Phase 09 is implemented locally; live R2/CDN and cPanel acceptance remain pending. Production deployment is Phase 22. Do not copy the isolated Browser media-server.php router into the public document root. Do not run QA fixtures against development/production databases.
+
+Required environment names (no actual values committed): R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (private), R2_PUBLIC_BUCKET (separate), R2_REGION=auto, R2_ENDPOINT (actual account/jurisdiction endpoint), R2_PUBLIC_URL (approved HTTPS custom domain), R2_USE_PATH_STYLE_ENDPOINT=false, R2_PRIVATE_BUCKET_CONFIRMED=false, R2_VERIFICATION_ENABLED=false. The application's default filesystem stays unchanged. Current real .env has no configured R2 namespace; no live connection operation was attempted.
+
+Owner actions: approve existing isolated private/public buckets or authorize provisioning separately; supply bucket-scoped S3 object credentials with least required permissions; confirm private bucket public access is disabled; configure/verify the public custom domain, TLS and cache policy. Do not enable paid resources/DNS changes through this runbook without approval. Set private confirmation only after inspecting account access. Enable verification only for the authorized environment; use /admin/media/storage Test Connection to create/read/SHA256-check/delete only fresh connection-tests UUID objects in both buckets. Inspect actual status/time/operation results and confirm cleanup. This proves S3 operations, not global CDN access. Separately request an approved public image over its custom domain and record HTTP status, Content-Type, Cache-Control, CF-Cache-Status and repeat behavior; verify private draft access is denied. Disable verification afterward if desired.
+
+Deploy composer.lock dependencies; require Fileinfo, GD with actual JPEG/PNG/WebP and optional AVIF codecs, EXIF for orientation, cURL/OpenSSL and outbound HTTPS. Verify PHP/SAPI upload/post/memory/execution limits and private temp/recovery directory permissions. Local CLI reports 20M upload, 32M post, 512M memory, unlimited CLI time; application maximum remains 2048 KiB/8M pixels/160 MiB processing budget. These values do not establish cPanel behavior. Apply the additive migration after backup; config:cache on the host; do not cache testing configuration. Validate credentials never enter logs/screenshots. Keep recovery reports private and review known cleanup findings; never run a blanket bucket cleanup. Retention D09 and urgent provider cache-purge procedures need owner approval.
+
+The locked symfony/filesystem 8.2.0 dependency requires PHP >=8.4.1 (verified from composer.lock); provision a compatible production PHP version and run check-platform-reqs on cPanel. Laravel-level version support alone does not satisfy this lock.
+
+Current acceptance: PARTIALLY COMPLETE until actual owner-approved R2/private-public/CDN verification. Evidence and pending matrix: TESTING.md, Phase 09 A–Q report. Earlier phase records below are historical.
+
+Status: host not inspected; deployment conditional. Do not deploy or change DNS without owner authorization. Verify actual cPanel access and server constraints first.
+
+## Preflight
+- Domain/subdomain, SSL, cPanel document root support, SSH/Terminal or approved deployment alternative, PHP web and CLI 8.3–8.5 compatible version, required extensions, Composer 2, database engine/version/permissions, disk/memory/CPU, outbound HTTPS to APIs and R2, cron and process lifetime.
+- Approved database engine/credentials, R2 bucket and custom media domain, AI/social/ad credentials, publisher/legal details, staging environment, backup destination and restore rehearsal. Confirm queue worker mechanism and host limits. Do not assume VPS privileges, Redis or Supervisor.
+
+## Deployment sequence (adapt paths after inspection)
+1. Record release revision, backup DB and necessary files/config securely, verify backup restoration in staging. Prepare rollback plan, maintenance window and owner approval.
+2. Upload versioned Laravel release and built minified frontend assets. Document root must point to `<app>/public`; if host cannot isolate public root securely, stop. Do not expose .env or copy private app directories into public_html indiscriminately.
+3. Install locked production dependencies: `composer install --no-dev --prefer-dist --optimize-autoloader`; verify with `composer check-platform-reqs`. Use host-supported PHP binary. Build assets locally if production build tools unavailable.
+4. Create production .env outside public root. Set APP_ENV=production, APP_DEBUG=false, APP_URL=https://approved-domain, protected APP_KEY, approved DB/cache/session/queue, R2 configuration and secret references. Generate key only for new install; never replace existing key casually. Set least-privilege writable storage/cache paths, no 777. Use config files for env access.
+5. Verify connectivity; review pending migrations and backup; run `php artisan migrate --force` only after approval. Use safe forward migrations and compatibility plan. Never run migrate:fresh on production.
+6. Run supported optimization commands (`php artisan config:cache`, `route:cache`, `view:cache` or `optimize` as compatible), verify route/config results. Restart workers after release; verify queue and scheduler.
+7. Configure domain DNS, Cloudflare SSL Full (strict) after valid origin certificate, CDN and cache bypass rules. R2 custom domain for public media; no production r2.dev dependency. Validate HTTPS redirects, cache headers and private paths.
+8. Set cron using actual PHP and app paths, e.g. `* * * * * cd /absolute/app && /absolute/php artisan schedule:run` (example only). Confirm host supports minute cadence. Use persistent worker if supported; otherwise controlled nonoverlapping bounded queue batches with measured backlog and timeout < retry_after. Never launch unlimited cron workers. Monitor scheduler timestamps, failed jobs and queue lag.
+9. Smoke test public pages, admin auth/editor, DB, media, cache, sitemap, policies, scheduler and approved test integrations. Do not activate live AI/social/ads before explicit approval and permissions. Verify backups and operational monitoring. Search Console/sitemaps and provider activation require owner account access.
+
+## Rollback and operations
+If critical failure, pause publication/dispatch, preserve logs and outbox/delivery state, restore prior compatible release and config, restart workers and purge affected public cache. Database rollback must follow migration-specific plan; restore only with owner approval and awareness of new data loss; avoid replaying already delivered posts. Run smoke tests again. Define backup schedule, retention, restore drills, alert channels and RPO/RTO with owner (pending). Monitor errors, disk, DB, queue backlog, failed jobs, cron, API quota, media and crawl issues. Do not claim zero downtime or deployment success without actual evidence.
+
+## References
+https://laravel.com/docs/13.x/deployment
+https://laravel.com/docs/13.x/scheduling
+https://laravel.com/docs/13.x/queues
+https://developers.cloudflare.com/r2/buckets/public-buckets/
+https://docs.cpanel.net/
+
+## Phase 01 production compatibility status (2026-12-04)
+- **cPanel host verification (`D03`):** **NOT VERIFIED** — production host access, PHP `8.3–8.5` web/CLI parity, extensions, Composer availability, MySQL server version, outbound HTTPS to R2/APIs, and minute-cron vs queue worker limits remain pending until host inspection / Phase 22.
+- **Asset deployability note:** Phase 01 serves pinned minified Bootstrap `5.3.9` and jQuery `3.8.0` from `public/assets/vendor/` with minimal CSS/JS in `public/assets/`, avoiding any Node.js runtime requirement on cPanel production.
+
+## Phase 02 database deployment compatibility notes (2026-12-04)
+- All migrations enforce `InnoDB`, `utf8mb4`, and `utf8mb4_unicode_ci` with indexed key prefixes <= `190` chars (`760` bytes) for broad MySQL 5.7/8.0/8.4 and MariaDB 10.3+ cPanel compatibility.
+- Production migrations require an explicit pre-migration database backup (`mysqldump` or cPanel backup), `php artisan migrate --pretend` review, and authorized `php artisan migrate --force` (never `migrate:fresh` or `db:wipe` on production). Note MySQL DDL statements perform implicit commits and are not wrapped in single rollback transactions.
+
+## Phase 04 production authentication & session deployment dependencies (2026-12-04)
+- Set `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, and `APP_DEBUG=false` over HTTPS on cPanel production (local HTTP dev keeps `SESSION_SECURE_COOKIE=` empty).
+- Configure Cloudflare cache bypass rules for `/admin*` (alongside server `Cache-Control: no-store, no-cache, must-revalidate, private`), verify `TrustProxies` before trusting reverse-proxy IP headers for `admin-login` throttling, and provision the production `owner` via CLI `php artisan app:provision-admin`. Keep `AUTH_ADMIN_RECOVERY_ENABLED=false` until verified production SMTP transport (`D03`) is configured.

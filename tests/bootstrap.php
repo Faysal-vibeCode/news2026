@@ -1,0 +1,32 @@
+<?php
+
+require __DIR__.'/../vendor/autoload.php';
+
+// The execution host can inject workspace .env values as real process env vars.
+// PHPUnit <env> entries and Laravel's immutable Dotenv cannot override those,
+// which would silently run the suite against the development database. Force
+// the isolated, gitignored test environment before any application boot.
+if (is_file(__DIR__.'/../.env.testing')) {
+    Dotenv\Dotenv::createMutable(__DIR__.'/..', '.env.testing')->load();
+}
+
+foreach (['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'XAI_API_KEY', 'PERPLEXITY_API_KEY'] as $aiKey) {
+    $_ENV[$aiKey] = $_SERVER[$aiKey] = '';
+    putenv($aiKey.'=');
+}
+$_ENV['AI_LIVE_REQUESTS_ENABLED'] = $_SERVER['AI_LIVE_REQUESTS_ENABLED'] = 'false';
+putenv('AI_LIVE_REQUESTS_ENABLED=false');
+$_ENV['RESEARCH_RETRIEVAL_ENABLED'] = $_SERVER['RESEARCH_RETRIEVAL_ENABLED'] = 'false';
+putenv('RESEARCH_RETRIEVAL_ENABLED=false');
+$_ENV['AUTOMATION_QUEUE_CONNECTION'] = $_SERVER['AUTOMATION_QUEUE_CONNECTION'] = 'sync';
+putenv('AUTOMATION_QUEUE_CONNECTION=sync');
+
+// PHPUnit and local QA must never inherit production object-storage credentials.
+foreach (['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_BUCKET', 'R2_ENDPOINT', 'R2_PUBLIC_URL'] as $storageKey) {
+    $_ENV[$storageKey] = $_SERVER[$storageKey] = '';
+    putenv($storageKey.'=');
+}
+foreach (['R2_PRIVATE_BUCKET_CONFIRMED', 'R2_VERIFICATION_ENABLED'] as $storageKey) {
+    $_ENV[$storageKey] = $_SERVER[$storageKey] = 'false';
+    putenv($storageKey.'=false');
+}

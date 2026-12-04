@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Http\Requests\Admin\Media;
+
+use App\Support\CmsContent;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateMediaRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()->can('media.manage');
+    }
+
+    public function rules(): array
+    {
+        return ['version' => ['required', 'integer', 'min:1'], 'alt_text' => CmsContent::plainRules(255), 'caption' => CmsContent::plainRules(3000), 'attribution' => CmsContent::plainRules(255), 'rights_source' => CmsContent::plainRules(255), 'rights_status' => ['required', Rule::in(['pending', 'cleared', 'restricted'])], 'disk' => ['prohibited'], 'storage_key' => ['prohibited'], 'visibility' => ['prohibited'], 'variants_json' => ['prohibited'], 'processing_status' => ['prohibited']];
+    }
+}

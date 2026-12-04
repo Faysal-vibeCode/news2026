@@ -1,0 +1,106 @@
+# Security, Privacy & Trust Boundaries
+
+## Phase 12 current implementation (2026-12-05)
+
+Automation configuration requires ai.manage + settings.manage; draft creation additionally requires Article-create, approved mode requires articles.publish, and publication rechecks the exact article policy. Principal roles/status and human verification/approval permissions are revalidated. CSRF, no-cache admin sessions, optimistic versions, allowlisted modes/timezones/active scope IDs and existing write throttles remain. No API key, live-enable flag, arbitrary cron expression, shell command, custom endpoint, deletion-enable or review-bypass input is accepted.
+
+Master OFF and linked child-job guards stop new remote stages, while preserving uncertain in-flight outcomes. Source/provider encryption, quotas, endpoint/SSRF protection, fingerprints and one-attempt contracts are unchanged. Unique automation jobs use a shared cache key and DB run-state locks; no duplicate expensive operation is inferred from queue delivery. Publication is hard restricted to an isolated test-only gate in this phase. Destructive retention has no executor; config flags remain false, and protected deletion review only creates an audited policy_hold. Audit/snapshot/operational histories exclude credentials/raw upstream exceptions. Fully killed workers may need reconciliation; configuration timeout checks are not proof of OS kill behavior.
+
+Conditional Phase 12 independent implementation passes isolated QA. Phases 09–12 remain PARTIALLY COMPLETE for outstanding live/policy/production acceptance. No real API/source/image/R2 call, production automated publication, destructive retention, provisioning or Phase 13 work. **152 tests / 2564 assertions PASS**. Current readiness classifications, evidence and consolidated Phase09–12 dependency register: TESTING.md. Earlier current-status sections are historical and apply to their stated scopes.
+
+<!-- phase12-end -->
+
+## Phase 11 current implementation (2026-12-04)
+
+Public source retrieval has a separate RESEARCH_RETRIEVAL_ENABLED flag default false. No source is pre-approved in development. Each approved feed must be HTTPS, no user-info/common credential query keys/control bytes/private-IP literal/custom port/dot segments, exact registry host; tracking parameters/fragments normalize without fetching. All A/AAAA answers must pass public-address validation. TLS verifies the original host while cURL pins a validated IP; proxies, cookies and redirects are disabled. Shared/transition/documentation/private/reserved IP ranges are rejected. DNS is validated and pinned separately for robots/feed requests, preventing a second uncontrolled DNS resolution. Tests inspect pinned options using synthetic DNS/HTTP; live network acceptance is not implied.
+
+Robots is fetched first (404 means no file); applicable Disallow wins conservatively, crawl-delay/request-rate require manual handling and block this retriever. 403/429, redirects, bad MIME, oversized responses or failed robots access fail closed with no retry. Limits: 64KiB robots, 512KiB feed, 15-second requests, four feeds, 30 entries per feed, 6,000 XML elements; UTF-8 only, DTD/entities prohibited, external resolution/substitution off, LIBXML_NONET, no executable HTML. Plain summaries strip script/style/iframe/object/svg/form content. Article/enclosure URLs are never followed.
+
+Inputs/source text/model replies remain untrusted. Exact same-request quotation/ID checks, strict JSON, advisory-only AI verdicts and manual CMS controls prevent unsupported output from obtaining automatic verified/published state. Review payloads exclude internal rights/approval notes and audit metadata; at most eight linked excerpts / 49,152 JSON bytes. No universal prompt-injection/semantic truth or zero-retention guarantee is claimed. Source approval is administrative attestation, not automated legal compliance. Permissions reuse ai.manage; drafting also requires existing Article create permission. HTML state conflicts now render escaped 409 pages.
+
+Owner-authorized independent Phase 11 implementation passes isolated QA; live AI/model/search/image/R2/cPanel requirements remain pending. Phase 09 and Phase 10 remain PARTIALLY COMPLETE. No paid request, provider-native web search, production publication, provisioning or Phase 12 work. Full regression: **135 tests / 2404 assertions PASS**. Current implementation/live/production classifications and consolidated dependency register: TESTING.md, Phase 11 report. Earlier phase sections are historical.
+
+<!-- phase11-end -->
+
+## Phase 10 implementation status (2026-12-04)
+
+Provider keys use the existing Laravel encrypted:array cast, are hidden from serialization, excluded from old-input flashes, never rendered/decrypted into password inputs, and resolved only at execution. APP_KEY was not changed; encrypted data requires secure key backup/rotation planning. DB configuration is the only key source; no environment-key fallback or consumer-session authentication exists. AI_LIVE_REQUESTS_ENABLED defaults false; isolated test transport additionally requires local/testing and exactly news_app_test.
+
+Only the exact five approved HTTPS endpoint bases are accepted. Custom/self-hosted endpoints, user info, alternate paths/ports and unknown providers are rejected. Real calls resolve public A/AAAA addresses, reject private/reserved/mapped destinations, pin a validated IP through cURL, retain TLS hostname verification, disable proxies/redirects, bound connect/request/body size and normalize errors without original exception chains. No source/image URL importing occurs. No model gets a tool, application secret or executable operation. Schema/length/language/category/source IDs/URLs are validated, generated body is plaintext escaped into existing CMS paragraphs, and permission/version checks are enforced server-side.
+
+Daily reservations/concurrency lock the provider row, request tokens deduplicate and run locks prevent repeated worker execution. Timeout/worker failure preserves uncertainty, consumes reservation and never silently retries. Account privacy/retention and provider invoices are unverified; store=false is not a zero-retention assertion. HTTP mocks test application behavior, not DNS-rebinding behavior against a live vendor.
+
+Acceptance: PARTIALLY COMPLETE pending authorized live provider/model tests and deferred image/R2 prerequisites. Current A–Q report: TESTING.md. Earlier sections are historical.
+
+<!-- phase10-end -->
+
+## Phase 09 implementation status (2026-12-04)
+
+Phase 09 uses environment-managed R2 S3 credentials, not a Cloudflare global/REST API token. .env was not changed; .env.example contains blank placeholders only. Explicit key/secret/bucket/endpoint requirements prevent accidental SDK credential-chain discovery. Endpoint must be the HTTPS R2 account endpoint; no user-info/query/fragment/custom port or arbitrary host. Tests clear inherited R2/AWS storage configuration and use news_app_test. No secret is rendered or embedded in frontend assets.
+
+Uploads accept real JPEG/PNG/WebP/AVIF only: Fileinfo + extension + image header + real decode, max 2048 KiB, max 8M pixels/8000 dimension and memory budget before decode. Executable/double extensions, SVG, corrupt images and submitted paths are rejected. Re-encoding strips EXIF/GPS and appended payloads. JPEG orientation is corrected; transparency and aspect ratio are preserved. Server-generated UUID keys contain no user filename or personal data. No raw original is public.
+
+Privacy is a bucket boundary, never an ACL or an unguessable key. Owner must confirm the private bucket has no public custom domain/r2.dev access; public derivatives use a different bucket and approved HTTPS custom domain. Private previews stream through authenticated authorization with private/no-store; no signed-URL feature was added. Public release requires explicit rights review and alt text. Existing and retained content/settings/ad references block deletion; optimistic versions/locks and in-progress state protect concurrent association/deletion. Replacement preserves previous URLs. Public cached copies may survive object deletion until expiry/provider purge; urgent takedown needs an authorized Cloudflare purge. No blanket bucket deletion or automatic retention exists.
+
+Object writes verify size and downloaded SHA256 (ETag is not assumed to be MD5). Known-new-object compensation runs after storage/DB failure. Failed compensation writes a private cleanup ledger, surfaced by report-only reconciliation. Remote unknown-orphan discovery remains an operator/live-environment dependency. Full image codec security/virus scanning and worldwide private-boundary testing are not claimed.
+
+Current acceptance: PARTIALLY COMPLETE until actual owner-approved R2/private-public/CDN verification. Evidence and pending matrix: TESTING.md, Phase 09 A–Q report. Earlier phase records below are historical.
+
+## Phase 08 CMS security (2026-12-04)
+Every CMS route uses existing authentication, password session pinning, fresh account eligibility, Gates/Policies and private-cache middleware. Form Requests allowlist data and prohibit ordinary article publication/verification timestamps and page template/mandatory flags. Services reauthorize under row locks and compare current revision tokens; stale writes fail with 409. Multi-row revision/source/publication/audit changes use transactions. Category deletion is blocked when referenced; published content is retained. Review/publish checks validate media rights/accessibility and alt text. HTTPS source URLs are stored as attribution; no network fetch occurs, so source entry cannot initiate SSRF.
+
+The former regex-only rich-text sanitizer was replaced with a DOM parser and explicit tag/attribute reconstruction. Event/style/unknown attributes do not survive; script/form/iframe/SVG/MathML containers are discarded. Links permit validated HTTP(S) or safe relative paths only, rejecting encoded/control-character/unsafe-scheme variants. Sanitization occurs before save and again before public render. Blade still escapes plain fields. Preview bodies come from authorized stored revisions; internal source evidence/review reports stay out of public presentation. Private/API responses now also send `X-Robots-Tag: noindex, nofollow`. CMS writes use a 30/min actor/IP limit; editorial actions retain 10/min. Real browser-session CSRF rejection returned 419. No credential, middleware bypass, dependency or role grant was added. Evidence and actual limitations are in `TESTING.md`.
+
+## Security controls
+| Threat | Required control | Verification |
+|---|---|---|
+| Unauthorized admin or object access | Session auth, policies/gates per resource, least privilege | Guest, wrong role, ID tampering tests |
+| Credential theft | Strong password hashing, secure cookies, login rate limit, masked/encrypted provider tokens, rotation | Config/response/log review |
+| CSRF and unsafe methods | CSRF middleware, correct HTTP verbs, same-site cookies | Forged request rejected |
+| XSS / stored injection | Blade escaping, allowlist sanitizer for rich text, safe URLs, JSON-LD escaping, restricted config | Stored/reflected payload tests |
+| SQL injection | Parameter binding, validated filters/sorts, Eloquent | Malicious input and code review |
+| SSRF | Allowlisted/validated HTTPS source fetches, block private/link-local/reserved addresses, validate every redirect and DNS resolution, bounded download | Internal target/redirect/rebinding cases |
+| Unsafe media | MIME/signature/size/dimension validation, safe object keys, reject executable and unsafe SVG, private staging | Malformed and oversized uploads |
+| Prompt injection | Treat external content as data; constrained output; independent evidence and approval | Adversarial source test |
+| Duplicate/unauthorized publishing | State machine, transaction, unique keys, audit log | Concurrency, retry and rollback tests |
+| Private cache leakage | Bypass admin, preview, auth/consent variants; correct cache rules | Cross-user and draft leakage tests |
+
+## Runtime and secrets
+Expose only Laravel public/ as web document root. Keep .env, vendor, storage internals, backups and .git private; APP_DEBUG=false in production. Keep APP_KEY stable and protected; never regenerate during normal deploy. Least-privilege database and R2 credentials; avoid root permissions or 777. Never place AI/social keys in Blade/JS, logs or git. Use HTTPS, Secure/HttpOnly cookies and appropriate SameSite settings. Set compatible CSP (allowlist approved ad origins), HSTS only after verifying HTTPS, nosniff and frame protections. Test headers and external script compatibility. Redact logs and audit sensitive changes.
+
+## Privacy and legal content
+Inventory actual data, cookies, logs, vendors, retention, consent and deletion/correction channels. Do not collect unnecessary personal data. Legal text must reflect actual practices and jurisdiction; owner/legal review before publish. If international consent/privacy obligations apply, implement approved mechanism before nonessential tracking. Legal pages are editable only by authorized roles; changes audited and previewed. No unrestricted page builder, shell access, raw script snippets or secret exposure through admin.
+
+## Incident and regression
+Use dependency audits, least-privilege access review and controlled vulnerability tests on staging. On security defect, reproduce safely, isolate affected path, fix root cause, add regression, rotate compromised credentials as authorized and verify recovery. Do not perform unauthorized attacks on external systems. Critical/high unresolved issues block launch. Reference: https://laravel.com/docs/13.x/deployment
+
+## Phase 01 foundation security verification (2026-12-04)
+- `public/index.php` verified as web document root entry point; `.env`, `composer.json`, `composer.lock`, and `storage/` remain outside `public/`; real-browser and PHPUnit checks confirmed `GET /.env` and `GET /composer.json` return `404`.
+- `.gitignore` excludes `.env`, `/vendor`, `/node_modules`, `/storage/*.key`, and logs while preserving `composer.lock`.
+- Local `.env` uses temporary `APP_DEBUG=true` (`APP_ENV=local`) with generated `APP_KEY`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, and empty S3/R2 secrets in `.env.example`. Production requires `APP_DEBUG=false` and HTTPS cookie flags (Phase 20/22).
+
+## Phase 02 database security verification (2026-12-04)
+- Isolated least-privilege MySQL accounts (`news_dev_user@127.0.0.1` scoped to `news_app_dev`; `news_test_user@127.0.0.1` scoped to `news_app_test`) configured in `.env` and `.env.testing` (both excluded from Git via `.gitignore`); `.env.example` and `phpunit.xml` contain no credentials.
+- Mass-assignment protection (`#[Fillable]` / un-fillable `id` & `User.status`), hidden secret attributes (`User.password`, `remember_token`, `AiProvider.encrypted_credentials`, `SocialAccount.encrypted_credentials`), `encrypted:array` at-rest encryption, and `Setting::toArray()` redaction when `is_sensitive = true` verified via PHPUnit (`P02-T14`, `P02-T15`).
+- `FoundationReferenceSeeder` verified to create zero demo news articles or insecure administrator accounts (`P02-T28`).
+
+## Phase 03 backend security verification (2026-12-04)
+- Global middleware applies UUID `X-Request-ID` correlation (`AssignRequestCorrelationId`, replacing malformed external IDs) and HTTP security headers (`AttachSecurityHeaders`: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`) across all responses including `404`/`405` errors.
+- API responses enforce `Cache-Control: no-store, no-cache, must-revalidate, private` via `PreventPrivateResponseCaching`, rate limiting (`api-public` 60/min, `search` 30/min), input sanitization (`InputSanitizer::normalizeSafeUrl`, `sanitizeBasicRichText`), `SiteConfigurationService` public-only filtering (`is_sensitive = false` and non-secret keys), and recursive redaction in `AuditLogService`. No `/admin/*` or `/api/v1/admin/*` endpoints are exposed prior to Phase 04.
+
+## Phase 04 authentication, RBAC & session security verification (2026-12-04)
+- **Session & CSRF protection:** Enabled `SESSION_DRIVER=database` (dev/example) with `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, `serialization => 'json'`, Laravel 13 `PreventRequestForgery`, `AuthenticateSession` password-hash pinning, `no-store` cache directives + `noindex, nofollow` across all `/admin/*` responses, session ID regeneration on login, session invalidation + CSRF token rotation on `POST /admin/logout`, and open-redirect sanitization (`RedirectTarget::safeAdminPath`).
+- **Credentials, throttling & provisioning:** Enforced `hashed` Bcrypt casting + explicit 72-byte ceiling (`PasswordRules`) preventing silent truncation, strong complexity (`min(12)->letters()->mixedCase()->numbers()`), dual-key login throttling (`email|ip` `5/60s` + IP `20/60s`), `logoutOtherDevices` on password change, non-enumerating generic login/recovery feedback, zero plaintext passwords/hashes/tokens in `audit_logs` or `laravel.log`, and `php artisan app:provision-admin` CLI provisioning rejecting weak defaults (`admin@example.com`, common passwords).
+- **Authorization & access revocation:** Enforced live DB account status (`EnsureActiveAdminAccess`) and live permission-pivot verification (`User::hasPermission`, `Gate`, `UserPolicy`/`ArticlePolicy`/`PagePolicy`/`SettingPolicy`), transactional last-owner lock protection (`AdminAccessControlService`), and deny-by-default roles (`admin`/`editor` unassigned pending `D09`). Password recovery routes remain `404` when `AUTH_ADMIN_RECOVERY_ENABLED=false` (live SMTP pending `D03`); HTTPS `SESSION_SECURE_COOKIE=true` remains required for cPanel production (Phase 22).
+
+## Phase 06 public rendering security (2026-12-04)
+- Blade output stays escaped. Article and page HTML pass `InputSanitizer::sanitizeBasicRichText` before `{!! !!}`. JSON-LD is pre-encoded with `JSON_HEX_TAG`. `P06-T29`–`T32` cover reflected search XSS, rich-text XSS, LIKE wildcard injection, and exclusion of drafts, scheduled items, withdrawn items, and unverified articles.
+- Search uses bound `LIKE` predicates, a 120-character limit, and `throttle:search` (30/min per IP). Locale switch rejects off-site, protocol-relative, `/admin`, `/api`, and `/locale` return targets.
+- Public media URLs are issued only for public visibility, cleared rights, the `public` disk, an image MIME type, and a storage key that exists and does not contain `..`.
+- Guest `GET /admin` still redirects to `/admin/login`. The public error views do not print exception messages. Non-production pages send `noindex, nofollow`. No new public write route was added. Phase 04 session and RBAC tests still pass inside the later full-suite run. Production `APP_DEBUG=false`, CSP, and HSTS remain later-phase work.
+
+## Phase 07 administrative settings security (2026-12-04)
+- Every settings route requires an authenticated, eligible account and `settings.manage`. Hiding the nav link is not the control. A user who can open `/admin` without that permission receives 403 on the settings URLs. An account with no permissions is logged out to `/admin/login`. `admin` and `editor` remain unpermissioned pending `D09`.
+- Forms send CSRF. PHPUnit disables CSRF, so `AdminDashboardTest` instantiates `PreventRequestForgery` with `runningUnitTests` false and checks `PUT /admin/settings/branding`. Markup such as `<script>` is rejected and is not stored. Navigation blocks `javascript:`, protocol-relative URLs, `/admin`, `/api`, and `/locale`. Sort and search columns are allowlisted. Extra request keys are ignored. `is_sensitive` stays false on these writes. Passwords are not rendered.
+- Admin responses send `no-store`, `no-cache`, `must-revalidate`, and `private` (Symfony may reorder them) plus `Pragma: no-cache` and `noindex, nofollow`. They are not in the public sitemap. A browser check confirmed the public homepage does not load `admin-foundation.css`.
+- The browser pass used a temporary owner in `news_app_dev`. That user, its role pivot, its audit rows, and the six section-visibility settings it wrote were deleted before this record. One older `auth.login_failed` audit with no browser email remains. Recovery mail stays disabled (`D03`).

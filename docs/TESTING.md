@@ -1,0 +1,1284 @@
+# Quality Assurance, Validation & Debugging
+
+Current evidence: conditional Phase12 independent implementation passes isolated QA; Phases09–12 remain PARTIAL for live/policy/broader-prior-scope acceptance. Earlier reports are historical.
+
+## Phase 12 Final Execution Report (2026-12-05)
+
+**PHASE 12 INDEPENDENT IMPLEMENTATION — COMPLETED**
+
+**PHASE 12 — PARTIALLY COMPLETE**
+
+| Readiness | Classification | Evidence / limitation |
+|---|---|---|
+| Conditional independent implementation | PASS — ISOLATED IMPLEMENTATION | Full-stack controls, real MySQL, deterministic source/AI fixtures, actual Scheduler/queues/browser |
+| Isolated regression | PASS — ISOLATED IMPLEMENTATION | 152 tests/2564 assertions; 15 browser groups/65 geometry cases |
+| Actual live AI/source/search/image/R2 | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | No real credentials/models/approved sources; live gates remain OFF |
+| Production automated publishing | DEFERRED — EXPLICITLY AUTHORIZED | Not authorized; only an exact isolated-test publication gate exists |
+| Seven-day irreversible retention | BLOCKED — POLICY APPROVAL REQUIRED | Requirement retained; D09 anchor/origin/deletion semantics unresolved, dry-run and protected review only |
+| Production cron/queues/host readiness | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Actual Windows isolated integration is not cPanel acceptance |
+| Phase13 social execution | NOT RUN | No account/post/delivery activation |
+
+### Scope and current workspace
+
+Executed the supplied Phase12 conditional authorization dated by client Asia/Dhaka2026-12-05. This scope explicitly permits independent development while previous live gates remain partial; it does not authorize paid usage, provisioning, production automated publication or destructive valuable-content removal. Historical baseline was re-run: **135 passed/2404 assertions**, 36.23s. Current Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9, separate news_app_dev/news_app_test. Development now **18 applied migrations/45 physical tables** after one additive migration. Existing five approved providers/research/CMS/media/outbox infrastructure reused. No new dependency or framework. Managed pre-change hashes are baseline-hashes.json; no Git checkpoint was available.
+
+Phases09/10/11 stay PARTIALLY COMPLETE. Earlier independent-complete statements concern their explicit conditional scopes. The broader Phase11 checklist's credibility/extraction/breaking/high-risk/adjudication/quality-evaluation gaps remain pending; no claim that missing functionality was solved through credentials or model agreement.
+
+### Implemented architecture and states
+
+Private existing Setting automation.control stores actual configuring actor, enable/version/mode/timezone/daily time, bounded categories/languages/sources/provider/topic and caps, with no credentials. Modes: draft_only and approved_revisions. Unavailable prerequisites produce truthful blocked/waiting states, not fake success. At most3 categories/2 languages/4 sources,1–10 run reservations per UTC day,1–2 active runs. Failed/cancelled reservations remain counted; inherited source/provider/token/concurrency limits remain authoritative.
+
+Draft state flow: queued → researching → waiting_review → explicit authorized resume with exact current research fingerprint → ready_to_generate → generating → draft_ready. Research never manufactures human claims/findings and does not auto-resume solely because AI agrees. Every required evidence/claim/event-date/independence check is the existing ResearchService decision. Publication date freshness is now rechecked at decision time. Changed configuration pauses old runs and requires a new scope; changing only master/version preserves the scope fingerprint. Master OFF stops new stages and linked queued child jobs; already in-flight remote requests may complete. Queued children can resume by the same ID without another reservation.
+
+Recovery distinguishes paused/blocked_dependencies/waiting_activation/needs_reconciliation/stale/failed/cancelled. Unknown AI outcomes never get an automatic expensive retry. Explicit reconciliation accepts only a recorded completed AI child, revalidates research and saves idempotently without another provider call. Failed/processing/unknown children require operator/provider investigation or a fresh explicit request. Hard-killed workers can leave stale state requiring reconciliation; no fake cancellation guarantee. Safe reasons and bounded100 transition history entries are persisted, including worker failures.
+
+### Approved scheduling, public integration and Phase13 contract
+
+Only manually verified, approved, scheduled exact revisions can be collected. The job captures revision ID/full-snapshot SHA256/due time, revalidates current pointer/hash, actor/verification/approval permissions, existing research fingerprints and all existing CMS/source/media guards before publishing. Changed revisions become stale; missing media rights block release. Production automated publication is unavailable: test publication additionally requires local/testing environment, exact news_app_test and config-only allow_test_publication=true. No public UI can enable this gate.
+
+An actual synthetic approved fixture was published under that isolated gate and rendered through existing public article/search queries. Draft-only output stayed draft/pending, AI-assisted and public404. No public design/CSS was changed. Existing publication_events unique article:{id}:publish creates only the first publish event; the tested correction did not repeat initial distribution. Two concurrent PHP job handlers of the same approved correction produced the same one new applied revision, one published transition and the same one initial event. No Facebook/social delivery or Phase13 processing occurred. Phase13 can build on the verified pending-event contract only after its separate authorization/account requirements.
+
+### Scheduler, queues, concurrency and security evidence
+
+news:automation-tick is scheduled every minute with name/withoutOverlapping(6)/onOneServer. Daily draft identity is configuration fingerprint + local calendar date + category/language; current date only after configured time, no missed-day backfill. Approved revisions scan at most100 candidates; each tick advances at most20 runnable IDs. A named daily00:15 UTC retention command is read-only and runs only with master ON. Manual dry-run is safe with master OFF. No permanent cron, supervisor or worker was installed.
+
+| Job | Attempts | Nominal timeout | Database visibility | Contract |
+|---|---|---|---|---|
+| Existing GenerateAiRun |1|110s|180s|ID-only, existing gate/reservations/after-commit |
+| Existing DiscoverResearch |1|150s|210s|ID-only, existing approval/quota/after-commit |
+| AdvanceAutomationRun |1|300s|360s|ID-only, ShouldBeUnique/420s, after-commit, DB state locks |
+
+Default global queue remains sync; actual .env untouched. automation_database is optional; new .env.example entry AUTOMATION_QUEUE_CONNECTION=sync. Shared production cache is required for distributed scheduler/unique locks. Actual isolated schedule:run executed with safe testing environment propagated to its PHP subprocess, reserved1 run, queued one unique credential-free automation job, consumed real database automation/research workers and paused at waiting_review with0 jobs remaining (scheduler-queue.json/scheduler-output.txt). No live source or AI request occurred: workers used explicit Laravel HTTP fakes. Windows timeout configuration/order is verified; OS hard-timeout kill behavior and production cPanel cron supervision are NOT RUN.
+
+Two independent reservation processes yielded one RESERVED and one AUTOMATION CONCURRENCY LIMIT. Separate two-process publication job testing yielded one published transition, same current revision and no repeated initial event (concurrency.json/publication-concurrency.json). DB control/run/article locks and existing event uniqueness complement cache job uniqueness. Security preserves encrypted DB-only keys, write-only inputs, exact provider/SSRF restrictions, source gate, human review, no-cache, active-account RBAC, CSRF, throttles, private configuration and version conflicts. No live-enable/review-bypass/delete/shell/cron expression input is accepted.
+
+### Seven-day retention and protected deletion
+
+The owner's eligible fully AI-generated seven-day removal requirement is retained. Actual expiry anchor and irreversible behavior remain D09 decisions; no anchor was silently approved. RetentionCase records a human origin finding for one exact current revision, requiring an actual completed generation record plus AI-assistance provenance. is_ai_assisted alone is rejected. Later revisions make that classification stale. Manual news/legal pages are excluded.
+
+Read-only preview supports undecided/created_at/published_at/generation_completed_at scenarios,100 classifications/50 candidate articles. A proposed anchor is not policy approval. Synthetic boundary tests cover one second before seven days and exactly seven days; timing eligibility never changes the action from HOLD — POLICY NOT APPROVED. Required source evidence, editorial revisions, publication events, audits and all/shared media are preserved. Shared references use existing MediaUsageService. Protected deletion review records policy_hold and audit reason; it never deletes or expires content. Existing CMS delete now explicitly rejects automation-linked/retention-classified articles before restrictive-FK errors. Destructive retention has no executor and remains disabled; no article/media/page/publication/evidence deletion occurred outside explicitly synthetic QA cleanup.
+
+### Automated and browser verification
+
+Final php artisan test --log-junit storage/app/phase12/phpunit.xml: **152 executed/152 passed/0 failed/0 errors/0 skipped**, **2564 assertions**, JUnit39.646966s. Automation suite **17 tests/145 assertions**. Full previous CMS/media/auth/research/AI/schema/migration rollback/reapply included. Tests isolate news_app_test and prevent stray HTTP. Provider/source responses, model IDs, human editorial identities/findings and news content are explicitly synthetic; none is live factual accuracy evidence.
+
+| Verification | Actual coverage |
+|---|---|
+| Configuration/RBAC/CSRF/versions | OFF defaults, allowlisted mode/time/scope, prohibited bypass/deletion fields, private keys not exposed, unauthorized403, stale409 |
+| Daily scheduling/limits | Local timezone cutoff, one identity/day, repeated scans, capped concurrent/daily reservations, cancelled attempts counted |
+| Research/draft pipeline | Real service reuse, no human-review bypass, fingerprint/freshness invalidation, unverified draft/public404, no duplicate save |
+| Master/recovery | Queued child blocked after OFF, explicit same-child resume, config change pause, safe cancellation, worker history, uncertain no-retry, completed-child reconciliation |
+| Publication | Exact scheduled snapshot, test-only gate, changed revision/media-rights rejection, current editorial authority, first event idempotency/public visibility |
+| Retention | Explicit full-origin classification, assisted/manual exclusion, exact boundary, stale revision, read-only command, shared media/source/editorial/legal/audit protection, protected CMS delete |
+| Actual integration mechanics | Real schedule:run, database --once workers/unique payload, concurrent reservation and publication job handlers |
+
+Actual browser http://127.0.0.1:8012, Chromium159.0.8154.6: **15 workflow groups PASS**, **65 geometry cases**, four admin screens plus public article at320/360/375/390/414/430/768/820/1024/1280/1366/1440/1920px; one h1/no document overflow. Real forms/sessions/MySQL, synthetic source/AI responses and synthetic editorial records. Verified settings, human-review rejection/resume, unpublished draft, master OFF/resume/cancel, isolated approved scan/public/search visibility, explicit origin classification, seven-day preview, shared-media protection disclosure, deletion policy hold, history filtering, CSRF419 and logout. Completed-child reconciliation was feature/API-tested; no claim every negative branch was repeated in browser. Native details avoid additional popup/z-index layers. Full WCAG/pixel-match certification NOT RUN.
+
+Browser console errors0 and unexpected network findings0. Captured screenshots were visually inspected on mobile and desktop: automation-settings-375.png/1440.png, automation-retention-375.png/1440.png, automation-draft-ready.png, automation-approved-publication.png, automation-public-article.png and automation-retention-hold.png. Browser pass preceded only worker-history, protected-delete and inherited AI-token context guard refinements/formatting; final full regression covers those changes. Layout and control wiring were unchanged; the final protected CMS delete rejection was feature-tested.
+
+### Failures, corrections and quality
+
+Initial automation subset:9 passed/3 failed. Two expected-state/HTTP assertions assumed queued callbacks would remain deferred inside test transactions; Laravel executed the permitted after-commit sync callbacks. Tests now explicitly isolate queue timing with Queue::fake and still run actual child services. Retention boundary fixture attempted guarded created_at mass assignment; replaced with explicit synthetic forceFill and a frozen second-precision clock. No application safeguard was weakened to fix tests. Review also corrected missing worker-history recording, explicit protected-delete feedback and rejection of an inherited manual AI token belonging to a different evidence context; API/UI/retention regressions verify both. All final checks pass.
+
+Composer validate --strict/platform requirements/audit and npm audit exit0; no dependency changes/vulnerabilities reported by those audits. Changed PHP syntax/Pint, browser JavaScript syntax, config/routes/views compile and compiled Blade PHP lint pass; runtime caches cleared afterwards. Audits are not a complete penetration/host certification. No unresolved high-severity defect was observed in the implemented isolated scope; the live/policy/broader-prior-scope limits below remain.
+
+QA rows, synthetic pixel and temporary login/state files removed; loopback8012 stopped. Final development counts users/articles/media/settings/providers/AI runs/research/automation/retention/publication events0; pages17/locales2. Automation master, AI/source live gates, publication and destructive retention gates all OFF/false. R2 NOT CONFIGURED. Actual .env/APP_KEY, global queue and design references untouched. Existing local services were not shut down.
+
+### Consolidated Phase09–12 dependency register
+
+| Phase / requirement | Classification | Required action |
+|---|---|---|
+|09 private/public R2 and CDN | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Approved credentials/buckets/domain and actual secure lifecycle/CDN acceptance |
+|10 actual AI keys/models/default/capabilities | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Encrypted DB configuration, approved bounded live probes and real account/model verification |
+|10–12 billing/privacy/budget/fallback | BLOCKED / DEFERRED | Actual pricing/account/privacy/retention/budget decisions; automatic fallback/retry remain off |
+|11 approved public feeds/search and live retrieval | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Actual publisher/permission/ownership approval and separate authorized live tests; no source configured in dev |
+|11 live primary/secondary research | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Actual verified approved models/providers, bounded authorization; AI agreement never establishes facts |
+|11 broader checklist gaps | PENDING IMPLEMENTATION / EVALUATION | Credibility rubric, automatic claim extraction, breaking/high-risk workflows, formal AI-disagreement adjudication and real fact-check quality evaluation |
+|09–11 AI images and private media ingest | DEFERRED — EXPLICITLY AUTHORIZED | Approved image model/rights/cost plus live R2/media acceptance; no generated image claim |
+|12 production automated publishing | DEFERRED — EXPLICITLY AUTHORIZED | Separate activation/editorial policy and live/host acceptance; isolated-only gate currently |
+|12 seven-day policy/D09 | BLOCKED — POLICY APPROVAL REQUIRED | Exact anchor, fully-generated vs assisted criteria, irreversible removal/archive/evidence/audit/event/media handling and public URL behavior |
+|12 destructive retention | DEFERRED — EXPLICITLY AUTHORIZED | No production deletion until policy/backup/recovery/protected-record requirements are approved and tested |
+|09–12 cPanel cron/queues/backup/TLS | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Authorized host runtime/shared-cache/supervision/timeouts/cron/backup/deployment verification |
+|13 distribution | NOT RUN | Separate authorized scope, real accounts/permissions and sandbox delivery evidence |
+
+### File modification report and reproducibility
+
+| Action | File |
+|---|---|
+| CREATED | `app/Console/Commands/AutomationTickCommand.php` |
+| CREATED | `app/Console/Commands/RetentionPreviewCommand.php` |
+| CREATED | `app/Http/Controllers/Admin/AutomationController.php` |
+| CREATED | `app/Http/Requests/Admin/AutomationConfigurationRequest.php` |
+| CREATED | `app/Jobs/AdvanceAutomationRun.php` |
+| CREATED | `app/Models/AutomationRun.php` |
+| CREATED | `app/Models/RetentionCase.php` |
+| CREATED | `app/Services/Automation/AutomationConfiguration.php` |
+| CREATED | `app/Services/Automation/AutomationService.php` |
+| CREATED | `app/Services/Automation/RetentionService.php` |
+| CREATED | `config/automation.php` |
+| CREATED | `database/migrations/2026_12_05_000114_create_automation_tracking.php` |
+| CREATED | `resources/views/admin/automation/index.blade.php` |
+| CREATED | `resources/views/admin/automation/nav.blade.php` |
+| CREATED | `resources/views/admin/automation/retention.blade.php` |
+| CREATED | `resources/views/admin/automation/settings.blade.php` |
+| CREATED | `resources/views/admin/automation/show.blade.php` |
+| CREATED | `tests/Browser/automation-concurrency.cjs` |
+| CREATED | `tests/Browser/automation-fixtures.php` |
+| CREATED | `tests/Browser/automation-publication-concurrency.cjs` |
+| CREATED | `tests/Browser/automation-server.php` |
+| CREATED | `tests/Browser/automation.cjs` |
+| CREATED | `tests/Feature/AutomationTest.php` |
+| MODIFIED | `.env.example` |
+| MODIFIED | `app/Jobs/DiscoverResearch.php` |
+| MODIFIED | `app/Jobs/GenerateAiRun.php` |
+| MODIFIED | `app/Services/ArticleCmsService.php` |
+| MODIFIED | `app/Services/Research/ResearchService.php` |
+| MODIFIED | `config/queue.php` |
+| MODIFIED | `docs/AI_ENGINE.md` |
+| MODIFIED | `docs/API.md` |
+| MODIFIED | `docs/ARCHITECTURE.md` |
+| MODIFIED | `docs/BACKEND.md` |
+| MODIFIED | `docs/CHANGELOG.md` |
+| MODIFIED | `docs/DATABASE.md` |
+| MODIFIED | `docs/DEPLOYMENT.md` |
+| MODIFIED | `docs/EDITORIAL_POLICY.md` |
+| MODIFIED | `docs/ERD.md` |
+| MODIFIED | `docs/FRONTEND.md` |
+| MODIFIED | `docs/SECURITY.md` |
+| MODIFIED | `docs/TASKS.md` |
+| MODIFIED | `docs/TESTING.md` |
+| MODIFIED | `docs/UI_UX.md` |
+| MODIFIED | `README.md` |
+| MODIFIED | `resources/views/layouts/admin.blade.php` |
+| MODIFIED | `routes/admin.php` |
+| MODIFIED | `routes/console.php` |
+| MODIFIED | `tests/bootstrap.php` |
+
+Complete managed changes are SHA256-indexed in file-inventory.json; private QA artifacts/screenshots are listed in artifact-manifest.json. Existing documentation was synchronized without a redundant project document. Reproduce ordinary isolated QA with php artisan test. Synthetic browser/CLI helpers: automation-fixtures.php setup, loopback automation-server.php with existing Playwright via PLAYWRIGHT_MODULE, automation.cjs, scheduler-queue helper, automation-publication-concurrency.cjs, automation-concurrency.cjs, then cleanup. Never expose fixture routers or use them on valuable data.
+
+Official references checked: [Laravel13 Scheduling](https://laravel.com/php/docs/13.x/scheduling), [Laravel13 Queues](https://laravel.com/php/docs/13.x/queues). These support implementation contracts, not cPanel/live-provider acceptance. Phase13 event-consumer execution was not started.
+
+PHASE 12 INDEPENDENT IMPLEMENTATION — COMPLETED
+
+PHASE 12 — PARTIALLY COMPLETE
+
+---
+
+## Phase 11 Final Execution Report (2026-12-04)
+
+**PHASE 11 INDEPENDENT IMPLEMENTATION — COMPLETED**
+
+**PHASE 11 — PARTIALLY COMPLETE**
+
+| Readiness | Classification | Evidence / limit |
+|---|---|---|
+| Independent implementation | PASS — ISOLATED IMPLEMENTATION | Real application/MySQL/browser; deterministic source and AI fixtures |
+| Actual public-source retrieval | NOT RUN | No real source approval configured in development; no application fetch to a public publisher |
+| Live AI authentication/model/research/cross-check | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | No real configured provider/model; AI_LIVE_REQUESTS_ENABLED=false |
+| Paid/provider-native search, AI images and R2/CDN dependencies | DEFERRED — EXPLICITLY AUTHORIZED | Conditional owner scope retains previous live gates |
+| Production/cPanel readiness | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | No deployment/worker/privacy/billing verification |
+| Phase 12 | NOT RUN | Not authorized or started |
+
+### Scope and verified baseline
+
+Executed the owner's supplied conditional authorization and enumerated independent Phase 11 requirements, using existing project governance/docs and Phase 10 code. Current runtime: Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9, dedicated news_app_dev/news_app_test. Fresh pre-change regression: **118 passed / 2189 assertions**, 31.46s. Phase 09 and Phase 10 remain PARTIALLY COMPLETE. No previously missing live gate was relabeled PASS.
+
+The local project MySQL instance stopped after the baseline; connection-refused evidence was investigated and the existing isolated NewsAppMysql84/my.ini instance restarted on loopback3307. No new DB account/instance, external service or resource was provisioned. No Git repository is available; managed pre-change SHA256 snapshot is storage/app/phase11/baseline-hashes.json.
+
+### Implemented workflow and evidence boundaries
+
+1. Admin explicitly reviews publisher identity, public-feed permission and common ownership; creates/updates/disables a source. No seeded real publisher or fabricated rights approval.
+2. SourceUrl enforces HTTPS/exact host; SourceTransport checks robots, resolves all addresses and pins safe public TLS requests, with no redirect/proxy/cookie/credential forwarding. A separate default-off retrieval gate prevents accidental outbound requests.
+3. RSS2/Atom parser retains plain bounded excerpts/title/URL, response and normalized content hashes, approval/publisher/origin provenance, distinct publication/update/retrieval dates and warning flags. It does not fetch linked pages, enclosures or images. XML/HTML is never executable.
+4. Request-local URL duplicates are unique; cross-request URL/title/content hashes and normalized CMS headlines identify candidates. CMS comparison is bounded to the latest500 translations; no fuzzy/semantic completeness guarantee. Same owner/host, copied excerpts and declared syndication cannot provide independent confirmation.
+5. Human reviewers record individual claims, separate event dates, findings and exact quotations linked to evidence from that same request. Contradiction takes precedence; unsupported/missing dates/insufficient independent evidence blocks readiness. Incorrect assessments retire with audit reasons and retained evidence.
+6. Optional primary/secondary advisory contracts reuse the five existing AI integrations. A secondary requires a completed current primary and a different approved provider. Strict JSON rejects fabricated claim/evidence IDs, unsafe notes and unsupported assertions. Source text remains untrusted. AI agreement is never factual verification; requested reviews that are stale/pending/failed/insufficient/contradictory prevent drafting.
+7. Ready evidence can enter the existing AI draft workflow with a research fingerprint. Generation, save and existing CMS publication checklist revalidate the linked research. A separate confirmed save creates only draft/pending AI-assisted content. Existing manual verification/approval, source requirements, media checks and public exclusion remain. No production publication, social event or scheduler activation.
+
+Review payloads include at most eight linked excerpts /49152 JSON bytes and omit internal permission/approval notes/audit metadata. Credentials remain encrypted in existing DB models; new jobs carry only IDs. No model, actual tokens, bill, source truth or live connection has been invented.
+
+### Architecture, database, routes and operations
+
+DiscoveryRegistry, SourceUrl, SourceTransport, FeedParser, DuplicateDetector, ResearchService and ResearchReview provide separate retrieval/normalization/decision/AI contracts. Four new Eloquent models map five new tables; claim-evidence uses a real pivot with exact-quotation/stance. Existing AiRun has a nullable restrictive research_request_id FK. Development now has **17 migrations / 43 physical tables**. No dependency added/upgraded; original public/admin design assets retained.
+
+Fourteen /admin/research routes cover source list/create/update, research list/create/show, claim add/retire, queued cancel, AI review and draft. All reuse authenticated active-admin sessions, ai.manage, CSRF, no-cache and existing write throttles; drafting additionally requires Article-create. Source identity cannot be silently changed. Versions produce proper escaped409 conflict pages. History paginates and filters actual status; computed readiness is fresh, while stored decision records the last assessment.
+
+DiscoverResearch tries1/timeout150; optional research_database queue visibility210/after_commit=true. Actual global and research queue defaults remain sync; no permanent service/cron was started. Actor row and consistently ordered source row locks permit one active research request per actor, including disjoint source sets. Each source has20 reservations/day in UTC, maximum4 sources/request; failed/cancelled attempts retain reservations. Each source makes bounded robots+feed requests; request timeout15s, robots64KiB, feed512KiB, maximum30 feed entries and6000 XML elements. Any source failure prevents partial evidence commit. Killed/stalled processing needs operator reconciliation; no automatic expensive retry.
+
+### Automated/API/database verification
+
+Final php artisan test --log-junit storage/app/phase11/phpunit.xml: **135 executed / 135 passed /0 failed /0 errors /0 skipped**, **2404 assertions**, JUnit 34.604332s. New research suite: **17 tests /191 assertions**. All application HTTP responses are explicitly synthetic fixtures with stray requests prevented. Synthetic DNS/HTTP tests inspect actual public transport options; they are not live DNS-rebinding or public-publisher acceptance.
+
+| Coverage | Classification / result |
+|---|---|
+| Source forms/approval/versions/permissions/unsafe URL variants | PASS — ISOLATED IMPLEMENTATION |
+| RSS2/Atom/Unicode/XXE/DTD/size/HTML injection/date separation | PASS — ISOLATED IMPLEMENTATION |
+| Robots, redirects,429, bad MIME/oversize, TLS/DNS pin/proxy/header controls | PASS — ISOLATED IMPLEMENTATION |
+| URL/story/content/CMS duplicates, common owner/copy/declared syndication | PASS — ISOLATED IMPLEMENTATION |
+| Exact quote/cross-request/fabricated evidence, atomic rollback, event/claim decisions | PASS — ISOLATED IMPLEMENTATION |
+| Contradiction precedence, retirement/version/fingerprint invalidation | PASS — ISOLATED IMPLEMENTATION |
+| Primary/secondary contracts, different provider gate, advisory veto, live gate | PASS — ISOLATED IMPLEMENTATION |
+| Research-to-AI-to-CMS draft/public404, later contradiction/repeat-save guard | PASS — ISOLATED IMPLEMENTATION |
+| Queue replay/cancel/failure/quota/credential-free payload | PASS — ISOLATED IMPLEMENTATION |
+| Full previous authentication/CMS/media/AI/schema/migration regression | PASS — ISOLATED IMPLEMENTATION |
+| Actual source/AI/model/paid-search/image/R2/provider privacy/billing | NOT RUN / external dependencies below |
+
+Two independent PHP processes against real isolated MySQL and disjoint source sets produced **one RESERVED and one RESEARCH ALREADY IN PROGRESS**, no HTTP dispatched (concurrency.json). Browser enqueued a real research_database job, inspected an ID-only payload, consumed --once --tries1 --timeout150 and observed completed evidence with0 jobs remaining. Cancelled job consumption was a no-op. Real migration rollback/reapply is included in the complete suite. No test was changed to call a live API or treat an advisory fixture as truth.
+
+Quality: composer validate --strict, check-platform-reqs, composer audit and npm audit all exit0. Changed PHP syntax/Pint and JavaScript syntax checks pass. Blade/config cache compilation and compiled view syntax are separately checked; runtime caches cleared afterwards. Audit success is not a host penetration test or production certification.
+
+### Real browser and responsive verification
+
+Actual URL http://127.0.0.1:8011; Chromium 159.0.8154.6; real sessions, forms, Laravel, database, queue and persisted CMS, **synthetic feeds/AI only**. **16 workflow groups /65 geometry cases PASS**. Five research screens at320/360/375/390/414/430/768/820/1024/1280/1366/1440/1920px: one h1, no document overflow. Table scrolling stays within keyboard-reachable regions. Native details provide provenance/retirement disclosure without custom popup or z-index stacking. No new modal/popup was needed; full WCAG/pixel-match certification NOT RUN.
+
+Verified guest/login/logout, two real source approval forms/update, retrieval and safe excerpt display, add/remove evidence links/exact quote/event date, primary plus different-provider secondary advisory results, unpublished AI draft saved in real CMS/public404, contradictory evidence drafting lock, claim retirement/stale review invalidation, queue cancellation and database worker, history status/filter, source deactivation and CSRF419. Console errors0, unexpected network findings0. Screenshots were captured and desktop/mobile review screenshots visually inspected: research-review-375.png, research-review-1440.png, research-sources-375.png, research-sources-1440.png, research-contradiction.png, research-cms-draft.png in storage/app/phase11. research-failure.png is intermediate diagnostic evidence, not a final pass.
+
+Browser verification preceded only final internal review-payload privacy allowlisting, credential-query rejection, conservative robots query/encoding matching and formatting; final full API/CMS regression covers that change. No UI behavior changed after the browser pass; the final full regression covers all final security changes. All temporary QA rows and credential/login/state files removed; QA server8011 stopped. Existing local MySQL remains available; no permanent worker added. Final dev counts: users/articles/media/settings/providers/runs/research sources/requests/evidence/claims0; pages17/locales2. Actual .env/APP_KEY untouched; application outbound AI/retrieval flags remain false and R2 NOT CONFIGURED.
+
+### Failed checks, root causes and fixes
+
+| Failed/intermediate check | Root cause | Secure resolution / retest |
+|---|---|---|
+| PHPUnit loader | Helper named run collided with final PHPUnit method | Rename researchRun; full suite PASS |
+| Local DB connection refused | Existing isolated MySQL process was stopped | Restart existing configured instance; current preflight and tests PASS |
+| Migration identifier1059 | Automatic pivot unique name exceeded MySQL64 characters | Explicit short unique name; removed only five verified-empty partial new tables; reapply/rollback PASS |
+| Interleaved test schema errors | Two fixture test commands overlapped after initial failure | Serialized remaining test processes against isolated DB; no production/development reset |
+| Source stale form500 | Existing domain conflict handler handled JSON only | Escaped HTML409 view; version test PASS |
+| Shared-address SSRF case | PHP's filter alone permits shared100.64 range | Explicit shared/transition/documentation exclusions; source and existing AI regression PASS |
+| Queued cancellation null version | New Eloquent record had not reloaded DB defaults | Refresh returned request; version/cancel tests PASS |
+| Repeat Save Draft bypassed changed research | Existing idempotent-return path preceded new research guard | Revalidate before existing-article return; later-contradiction test PASS |
+| Browser contradiction showed insufficiency | Stale advisory check ran before active human contradiction | Contradiction-first decision precedence; final browser PASS |
+| Browser retirement locator timeout | Native details hides button until disclosure | Test opens correct details first; controls unchanged; final browser PASS |
+| Internal notes in potential AI context | Overbroad provenance JSON included approval notes | Allowlist public publisher/origin fields; final privacy assertion/full regression PASS |
+
+Final source review additionally rejects common credential-bearing query parameters and conservatively matches robots query/percent-encoded paths and the bot product/version. These restrictions are covered by the final regression.
+
+No failing check was hidden and no security/editorial requirement was weakened. No unresolved high-severity defect was observed in the implemented isolated scope; external/live/production limitations remain explicit.
+
+### Consolidated outstanding dependency register — Phases09,10,11
+
+| Phase / requirement | Classification | Required configuration/action |
+|---|---|---|
+|09 private/public R2 and CDN/custom domain | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Owner-approved account credentials, isolated private/public buckets, HTTPS domain and actual secure lifecycle/CDN checks |
+|10 real text models/default/capabilities | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Configure encrypted DB keys and exact account-supported models; authorize bounded live probe/default selection; verify actual capabilities |
+|10,11 AI usage, billing and privacy | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Owner-approved pricing/budget/account controls, data/retention terms and actual provider-reported usage; no price or zero-retention assumption |
+|10 approved fallback | DEFERRED — EXPLICITLY AUTHORIZED | Automatic fallback/retry stay off until explicit named strategy approval |
+|10,11 actual AI image generation | DEFERRED — EXPLICITLY AUTHORIZED | Named image provider/model/rights/cost scope plus live private R2 ingest acceptance |
+|11 real public feed acceptance | NOT RUN | Approve actual publisher identity/ownership/terms in registry, authorize/enable retrieval and run bounded real-source checks; current sources0 |
+|11 live primary research and secondary cross-check | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Verified real models, separate approved providers and bounded live authorization; AI agreement still not evidence |
+|11 paid search/provider-native search tools | DEFERRED — EXPLICITLY AUTHORIZED | Actual service/capability/permission/pricing/security approval; no provider search tool enabled |
+|09–11 production cPanel/TLS/queues | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Authorized host inspection, compatible PHP/extensions, queue supervision/timeouts, backup/deployment/live acceptance |
+|11 source credibility/semantic identity/factual certainty | NOT APPLICABLE as an automatic guarantee | Human independent review remains mandatory; bounded exact heuristics are explicitly limited |
+|12 automatic publishing/scheduler | NOT RUN | Separate authorized master scope; never started by this phase |
+
+### File changes and reproducibility
+
+| Action | File |
+|---|---|
+| CREATED | `app/Http/Controllers/Admin/ResearchController.php` |
+| CREATED | `app/Http/Requests/Admin/Research/ClaimRequest.php` |
+| CREATED | `app/Http/Requests/Admin/Research/RunRequest.php` |
+| CREATED | `app/Http/Requests/Admin/Research/SourceRequest.php` |
+| CREATED | `app/Jobs/DiscoverResearch.php` |
+| CREATED | `app/Models/ResearchClaim.php` |
+| CREATED | `app/Models/ResearchEvidence.php` |
+| CREATED | `app/Models/ResearchRequest.php` |
+| CREATED | `app/Models/ResearchSource.php` |
+| CREATED | `app/Services/Research/DiscoveryRegistry.php` |
+| CREATED | `app/Services/Research/DuplicateDetector.php` |
+| CREATED | `app/Services/Research/FeedParser.php` |
+| CREATED | `app/Services/Research/ResearchReview.php` |
+| CREATED | `app/Services/Research/ResearchService.php` |
+| CREATED | `app/Services/Research/SourceTransport.php` |
+| CREATED | `app/Services/Research/SourceUrl.php` |
+| CREATED | `config/research.php` |
+| CREATED | `database/migrations/2026_12_04_000113_create_research_tables.php` |
+| CREATED | `resources/views/admin/research/create.blade.php` |
+| CREATED | `resources/views/admin/research/index.blade.php` |
+| CREATED | `resources/views/admin/research/link.blade.php` |
+| CREATED | `resources/views/admin/research/nav.blade.php` |
+| CREATED | `resources/views/admin/research/show.blade.php` |
+| CREATED | `resources/views/admin/research/source-form.blade.php` |
+| CREATED | `resources/views/admin/research/sources.blade.php` |
+| CREATED | `resources/views/errors/409.blade.php` |
+| CREATED | `tests/Browser/research-concurrency.cjs` |
+| CREATED | `tests/Browser/research-fixtures.php` |
+| CREATED | `tests/Browser/research-http.php` |
+| CREATED | `tests/Browser/research-server.php` |
+| CREATED | `tests/Browser/research.cjs` |
+| CREATED | `tests/Feature/ResearchTest.php` |
+| MODIFIED | `.env.example` |
+| MODIFIED | `app/Models/AiRun.php` |
+| MODIFIED | `app/Services/Ai/AiEngine.php` |
+| MODIFIED | `app/Services/Ai/AiTransport.php` |
+| MODIFIED | `app/Services/ArticleCmsService.php` |
+| MODIFIED | `bootstrap/app.php` |
+| MODIFIED | `config/queue.php` |
+| MODIFIED | `docs/AI_ENGINE.md` |
+| MODIFIED | `docs/API.md` |
+| MODIFIED | `docs/ARCHITECTURE.md` |
+| MODIFIED | `docs/BACKEND.md` |
+| MODIFIED | `docs/CHANGELOG.md` |
+| MODIFIED | `docs/DATABASE.md` |
+| MODIFIED | `docs/EDITORIAL_POLICY.md` |
+| MODIFIED | `docs/ERD.md` |
+| MODIFIED | `docs/SECURITY.md` |
+| MODIFIED | `docs/TASKS.md` |
+| MODIFIED | `docs/TESTING.md` |
+| MODIFIED | `README.md` |
+| MODIFIED | `resources/views/admin/ai/run.blade.php` |
+| MODIFIED | `resources/views/layouts/admin.blade.php` |
+| MODIFIED | `routes/admin.php` |
+| MODIFIED | `tests/bootstrap.php` |
+
+Managed source/doc changes are SHA256-indexed in file-inventory.json; private QA artifacts and screenshots are enumerated in artifact-manifest.json. Source .env, dependency locks and original public design unchanged. Reproduce ordinary isolated QA: php artisan test. Browser helpers: research-fixtures.php setup, loopback research-server.php, existing Playwright via PLAYWRIGHT_MODULE, research.cjs, research-concurrency.cjs, then cleanup. Never expose fixture routers or run these against valuable databases. No new dependency or redundant project document was created; current sections were added to the eleven requested existing docs plus README.
+
+Official technical references consulted: [RSS2 specification](https://www.rssboard.org/rss-specification), [Atom RFC4287](https://www.rfc-editor.org/info/rfc4287/), [PHP XML constants](https://www.php.net/manual/en/libxml.constants.php), [DOMDocument](https://www.php.net/manual/en/class.domdocument.php), [entity-loader security](https://www.php.net/libxml_disable_entity_loader). Existing five-provider adapters follow Phase10's documented contracts; no fresh live provider certification is inferred.
+
+PHASE 11 INDEPENDENT IMPLEMENTATION — COMPLETED
+
+PHASE 11 — PARTIALLY COMPLETE
+
+---
+
+## Phase 10 Final Execution Report (2026-12-04)
+
+**PHASE 10 — PARTIALLY COMPLETE.** Independent text/configuration implementation and isolated QA pass. **LIVE INTEGRATION — BLOCKED: CREDENTIALS NOT CONFIGURED.** No live or paid API request was authorized or executed. AI images/R2-dependent work remains explicitly pending. This report supersedes earlier current-status paragraphs; prior phase reports remain historical.
+
+### A. Phase Summary
+
+Workspace E:\news new; Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9; development database news_app_dev and separate news_app_test. Previous Phase 01–08 implementation and Phase 09 library were revalidated; Phase 09 live R2/CDN remains NOT CONFIGURED. Baseline this phase: 105 passing tests / 1895 assertions. Existing README, project contracts, AI/editorial/schema/security/UI docs and prior reports were inspected. No application rebuild or stack change.
+
+The owner explicitly approved OpenAI, Anthropic, Gemini, xAI and Perplexity text/configuration work while R2/CDN remains pending. This is a conditional scope exception for independent work, not a claim that Phase 09 passed. “Etc” is not interpreted as approving arbitrary unnamed providers/hosts. Actual model selection, privacy/billing and live generation require subsequent real owner configuration/authorization. No Phase 11 work was started.
+
+### B. AI Provider Integration Report
+
+| Provider | Adapter status | Configured | Live verified | Limitation |
+|---|---|---|---|---|
+| OpenAI | Text protocol/discovery/configuration implemented; deterministic fixtures PASS | No real DB credential/model configured | NOT RUN | Model availability/account/capability/billing unverified |
+| Anthropic Claude | Text protocol/discovery/configuration implemented; deterministic fixtures PASS | No real DB credential/model configured | NOT RUN | Model availability/account/capability/billing unverified |
+| Google Gemini | Text protocol/discovery/configuration implemented; deterministic fixtures PASS | No real DB credential/model configured | NOT RUN | Model availability/account/capability/billing unverified |
+| xAI Grok | Text protocol/discovery/configuration implemented; deterministic fixtures PASS | No real DB credential/model configured | NOT RUN | Model availability/account/capability/billing unverified |
+| Perplexity | Text protocol/discovery/configuration implemented; deterministic fixtures PASS | No real DB credential/model configured | NOT RUN | Model availability/account/capability/billing unverified |
+
+ProviderAdapter keeps a common internal result but distinct wire mappings. OpenAI/xAI use Responses; Anthropic Messages uses the documented 2026-10-21 contract; Gemini uses generateContent; Perplexity uses canonical /v1/agent with tools/search disabled. Unknown providers/custom endpoints are rejected. No consumer-session cookies, extra SDK, model marketplace or autonomous tool executor exists.
+
+### C. Model Capability Report
+
+| Provider | Actual configured model | Text | Native structured output | Image | Verified |
+|---|---|---|---|---|---|
+| OpenAI | None | Protocol implemented | Request mapping fixture-tested; model-specific support unverified | Deferred | No live capability verified |
+| Anthropic | None | Protocol implemented | Request mapping fixture-tested; model-specific support unverified | Not implemented | No live capability verified |
+| Gemini | None | Protocol implemented | Request mapping fixture-tested; model-specific support unverified | Deferred | No live capability verified |
+| xAI | None | Protocol implemented | Request mapping fixture-tested; model-specific support unverified | Deferred | No live capability verified |
+| Perplexity | None | Agent text protocol implemented | Native mode rejected; strict local JSON validation used | Not implemented | No live capability verified |
+
+Synthetic model identifiers used by tests are not real-model recommendations or verified account access. Bounded first-page discovery (up to 200 identifiers) and manual owner-controlled entry are implemented; no latest model is guessed or auto-selected. Discovery does not establish capabilities. A minimal valid JSON probe is required before text generation/default assignment; configuration changes invalidate its fingerprint. Test-only verification never becomes CONNECTED in production. Runs distinguish requested model from provider-reported model; no response means reported model is unavailable.
+
+### D. Credential Security Report
+
+| Control | Expected behavior | Actual result | Status |
+|---|---|---|---|
+| At-rest protection | Laravel encryption, no plaintext row | Existing encrypted:array cast verified against MySQL ciphertext | PASS, synthetic key |
+| Browser/serialization | Saved key never returned | Hidden attribute, empty password field, no secret HTML/JSON/flash | PASS |
+| Replacement | Blank preserves; nonempty replaces | Real form + automated encrypted persistence checks | PASS |
+| Credential source | Unambiguous precedence | Encrypted DB only; no implicit environment-key fallback | IMPLEMENTED |
+| Jobs/logs/errors | No key in job payload or provider failure output | Real database job payload inspected; sanitized categories/history | PASS, isolated |
+| Permission/CSRF | Existing administrative controls retained | ai.manage; article-create for generation/save; 403/419 probes | PASS |
+| APP_KEY | Preserve existing key | No key regeneration or .env edit | PRESERVED |
+| Live/account privacy | Actual account settings verified | Credentials and account configuration unavailable | PENDING |
+
+AI_LIVE_REQUESTS_ENABLED defaults false. Provider configuration saves without making a request. Keys are decrypted only for an explicit execution; exceptions are rethrown as safe categories without their original secret-bearing chain. Exact official HTTPS endpoints are required; real transport validates public DNS/IP records, pins a public address for TLS, disables redirect/proxy forwarding and bounds response/time. Custom/self-hosted endpoints remain unapproved. No zero-retention promise follows from store=false; real provider privacy/account review remains pending.
+
+### E. AI Generation Report
+
+| Operation | Provider | Actual model | Result | Verification |
+|---|---|---|---|---|
+| Text connection probe | All five protocol fixtures | synthetic-text-model / synthetic-model-v1, fixture only | Minimal JSON validated; TEST ONLY — VERIFIED | Deterministic HTTP fake + browser |
+| Model discovery | All five protocol fixtures | Not applicable to a generated response | Returned bounded identifiers stored | Fake response + actual UI/MySQL |
+| Draft output normalization | All five | Synthetic fixture model only | Valid unverified result, supplied source references | Automated tests |
+| Manual generation and result review | Browser OpenAI fixture | Synthetic fixture model only | Readable headline/body/claims/unresolved notes/metadata | Chromium actual form flow |
+| Source-free generation | Browser/automated fixture | Synthetic fixture only | insufficient_evidence; article save refused | PASS |
+| Invalid/refused/truncated/unsafe result | Protocol fixtures | Unavailable or fixture-reported | Failed history; no article | PASS |
+| Live text generation | None | None | NOT RUN; no request sent | BLOCKED |
+
+The application sends only bounded supplied material; no source URL is fetched. Native schema is optional per configured model, while local JSON validation is mandatory in every case. Temperature/latest model/tool capabilities are not guessed. Additional editorial preferences cannot remove mandatory policy. Automatic retries/fallback are off; uncertain timeouts require provider-side review before a fresh explicit request.
+
+### F. Editorial and Source-Evidence Report
+
+Mandatory prompt version news-evidence-v1 separates trusted evidence/security/publication rules from untrusted source data and preferences. The model has no tool/search/shell/SQL/credentials/publication capability. Response validation rejects unknown fields, invalid JSON, wrong locale/category/type/length, fabricated source IDs/URLs, HTML/script payloads and incomplete/refused/empty responses. A valid structure still does not establish factual truth; the system does not claim complete semantic fact-checking or universal prompt-injection prevention.
+
+Sources receive server-assigned IDs and retain actual supplied URL/organization/review time/excerpt. Generated claims must reference that supplied set. Unresolved notes and provenance persist in the first existing article revision. AI sources are recorded as secondary/unverified with no invented corroboration note; manual editors must establish primary/official evidence and existing verification/publication gates. Insufficient evidence does not produce an article. English/Bengali Unicode and locale handling passed synthetic tests, not live translation-quality evaluation. No retention deletion, independent news discovery or automated corroboration was activated.
+
+### G. CMS Integration Report
+
+| Operation | Database persistence | Draft status | Public exclusion |
+|---|---|---|---|
+| Generate result | Existing AiRun; encrypted input, validated result/usage | Unverified result, no automatic article | No public endpoint |
+| Save Unpublished Draft | Existing ArticleCmsService, translation/source/revision; run/article link | draft + pending verification; is_ai_assisted and disclosure set | News URL 404; home/search exclude draft |
+| Repeat Save | Row-locked run points to existing article | No duplicate draft | Still unpublished |
+| Manual CMS edit | Existing editor and permissions | Existing editorial lifecycle required | Existing visibility queries preserved |
+| Failed/insufficient result | Safe history only | No article created | No public exposure |
+
+No existing published article is overwritten. Suggested SEO metadata uses the existing translation fields and indexing starts disabled. No direct AI Publish button, publication event or social distribution is created by generation/saving. No sitemap output was newly implemented; no sitemap verification is claimed beyond the existing scope.
+
+### H. AI Image and R2 Integration Report
+
+No AI image was generated, downloaded, stored or associated. Owner confirmation explicitly kept image/R2-dependent work pending while authorizing text/configuration work. The Phase 09 media services remain the required future ingest boundary; no parallel storage system or fabricated R2 URL was introduced. Image-generation request fields are prohibited in this text flow and no nonfunctional Generate Image control is shown. Actual image provider/model approval, provenance/disclosure, output validation and end-to-end private R2 persistence remain pending acceptance. Phase 09 media failure/privacy/regression tests continue in the full suite; they are not evidence of a completed AI-image integration.
+
+### I. Usage and Cost Report
+
+| Metric | Actual value | Measurement source | Limitation |
+|---|---|---|---|
+| Live provider calls during this phase | 0 | Live gate disabled; no keys; isolated Http fakes/stray-request guard | No real model/account result |
+| Actual live tokens/billing | Unavailable | No live API response | Not invented as zero tokens or free usage |
+| Browser fixture usage | 17 input / 29 output counters | Explicit synthetic response | NOT provider-confirmed live usage |
+| Missing usage | null / Not reported | Fixture test and history UI | No inferred token counts |
+| Request/response caps | Eight excerpts, 32KB input; 256KiB response; configurable 256–8000 output cap | Actual config/validators/transport | Some providers charge additional reasoning tokens |
+| Reservation/concurrency | One winner / one DAILY REQUEST LIMIT rejection | Two independent PHP processes + real isolated MySQL | Application limits, not an invoice reservation |
+| Cost estimates/pricing | Not calculated | No owner-approved real model/pricing/budget | No guessed price/free tier or exact-spend guarantee |
+
+Daily provider request count and estimated token reservations lock the provider row. Cancelled/failed attempts retain reservations. Prompt/schema overhead is included, but hidden reasoning/provider behavior can exceed estimated units. Native request-count/output caps and provider-account billing limits must be used together for live cost control. No credits, account upgrades or paid infrastructure were activated.
+
+### J. Automated Test Report
+
+Full php artisan test --log-junit storage/app/phase10/phpunit.xml: **118 executed / 118 passed / 0 failed / 0 errors / 0 skipped**, **2189 assertions**; CLI 27.63s, JUnit 27.514031s. AI suite: **13 tests / 282 assertions**, with prior CMS/media/auth/database tests included. All provider API tests use synthetic responses and prevent stray HTTP calls. No live tests were silently converted to successful mocks.
+
+| Requirement IDs | Actual coverage | Status |
+|---|---|---|
+| T01–T14 | RBAC/config/create/update/encryption/masking/replacement/unknown/disabled provider; exact endpoints/public IP guards/no redirects | PASS, isolated; custom hosts rejected |
+| T15–T19 | Valid minimal probe/error/model gate/discovery/default UI | PASS using fakes; actual model capability pending |
+| T20 | Cross-provider fallback | Disabled by policy; execution NOT APPLICABLE |
+| T21–T37 | Provider mapping, strict schema, malformed/refused/empty/truncated output, timeout/429/quota/no retry, immutable policy, source references/URLs, unresolved claims | PASS, deterministic; no semantic truth guarantee |
+| T38–T43 | Draft persistence/public exclusion/permissions/headline/summary/SEO/Unicode/locale | PASS |
+| T44–T47 | AI image capability/output/R2/private generated image | DEFERRED by owner; live R2/provider scope pending |
+| T48–T50 | Real run state, duplicate request/job execution guard, cancel, credential-free job | PASS; actual database queue --once also completed |
+| T51–T54 | Usage/null handling, request/token/concurrency reservation and independent-process quota | PASS for implemented application limits; exact currency budget unverified |
+| T55–T60 | History permission/secrets/HTML/CSRF/mass assignment/transactions | PASS |
+| T61 | New AI-image storage recovery | DEFERRED; existing media storage recovery regression PASS |
+| T62–T64 | Live connection/text/image | BLOCKED; credentials and live authorization unavailable |
+| T65–T68 | Real browser config/generation/result/CMS/13 widths/buttons | PASS with explicit isolated HTTP fixtures |
+| T69–T70 | Previous CMS/media/full regression | PASS |
+
+An actual ai_database job was enqueued and consumed by queue:work --once --tries=1 --timeout=110 with isolated HTTP fakes: completed, zero remaining AI jobs, credential-free payload. Normal job tries=1; visibility timeout 180 exceeds job timeout 110. No permanent worker/cron was started. Fully killed/stalled processing outcomes require operator reconciliation before repeating; no false cancellation or automatic expensive retry is claimed.
+
+Quality: composer validate --strict, check-platform-reqs, audit and npm audit all exit 0; no dependency added/upgraded. Changed PHP source syntax and Pint checks pass; Blade/config cache compile pass and caches were cleared. Modified JavaScript/browser scripts pass node --check. Prior migration rollback failure and intermediate unit/browser/Pint failures were diagnosed and corrected, not suppressed.
+
+### K. Browser Verification Report
+
+Actual workflow URL http://127.0.0.1:8010; Chromium 159.0.8154.6; actual Laravel forms/sessions/MySQL, isolated PHP HTTP response fixtures (no real AI). **14 workflow groups PASS**, **65 geometry cases** across provider list/configuration, generation form, history and result at 320/360/375/390/414/430/768/820/1024/1280/1366/1440/1920px. One h1 and no document overflow were asserted. Provider tables scroll inside a keyboard-reachable region. Captured desktop/mobile/result screenshots were opened and visually inspected; no redesign or pixel-match certification is claimed.
+
+Verified guest redirect/login, five provider creates and write-only keys, model refresh/probe with TEST ONLY labels, default assignment, credential replacement/reset verification, source add/remove, duplicate request reuse, readable result/usage, Save Unpublished Draft into the real CMS, public 404/search exclusion, insufficient evidence, invalid JSON failure, deactivation and CSRF 419. Console errors 0; unexpected browser network findings 0. APIRequestContext intentional probes are asserted separately. Prerequisite smoke also verified existing port 8000 home at 320/1440, health and guest admin redirect; no temporary owner was created in development.
+
+Actual screenshots: `storage/app/phase10/ai-providers-desktop.png`, `storage/app/phase10/ai-generation-result.png`, `storage/app/phase10/ai-cms-unpublished-draft.png`, `storage/app/phase10/ai-invalid-response.png`, `storage/app/phase10/ai-providers-375.png`, `storage/app/phase10/ai-configuration-375.png`, `storage/app/phase10/ai-providers-1440.png`, `storage/app/phase10/ai-configuration-1440.png`. Earlier ai-failure.png is diagnostic evidence, not a final PASS screenshot. Final UI additionally labels requested vs reported models separately; render/regression tests verify those fields. Evidence: browser-results.json, browser-db-state.json, qa-http.jsonl, concurrency.json, queue.json, cleanup.json, preflight.json, phpunit.xml and quality.json. QA server is stopped and login/state files removed. Browser controls used mocks; no live API/private source was tested.
+
+### L. Bug Fixing Report
+
+| Defect | Root cause | Applied fix | Retest |
+|---|---|---|---|
+| Test loader fatal | Helper name collided with final PHPUnit output method | Rename helper | AI suite loads/passes |
+| Wrong repeated fake response | Laravel fake callbacks accumulated | Single controlled per-host fixture callback | Five protocols/error fixtures PASS |
+| Blade parse error | Adjacent directives/literal text prevented compilation | Separate directives correctly | Actual render and compiled PHP lint PASS |
+| Browser action 409 / generation schema error | Form numeric strings compared/encoded as unnormalized types | Integer version/category normalization; explicit source time replacement | Browser + HTTP/unit regression PASS |
+| MySQL down migration failed | Composite index substituted the implicit FK index | Restore single-column FK index before composite drop | Real rollback/reapply PASS |
+| Requested model looked reported | Pending/model-list runs reused selected identifier | Store requested in encrypted input and reported model only from response | New metadata assertions PASS |
+| Technical result JSON in review flow | Initial view exposed internal schema | Readable copy/claims/unresolved/sources/metadata and usage labels | Final browser result review PASS |
+| Style check after late assertions | New test code needed formatting | Pint on changed sources | Final Pint PASS |
+
+No access/output constraints were weakened to force tests green. Intermediate full run was 113 passed / 1 migration failure before correction; final full suite above supersedes it. No unresolved blocking defect was observed in the implemented text scope; live/provider/host uncertainty remains explicitly pending.
+
+### M. Database and Dependency Report
+
+One additive migration extends existing provider/run tables; **16 applied migrations / 38 physical tables**. Added provider lock version; run actor FK/task/reported model/encrypted request/validated result/token reservation/index. No duplicate article/provider/model table, plaintext credential, binary image or external SDK. Model/capability declarations and discovered identifiers remain in existing settings_json. Native Laravel queue uses existing jobs table.
+
+Dev counts: providers/runs/users/articles/media/settings 0; pages 17; locales 2. QA cleanup: zero fixture users/providers/runs/articles; temporary credentials removed. .env/APP_KEY and installed dependency versions remain unchanged. Composer/npm audits report no vulnerabilities, which is not a complete penetration/host security audit. cPanel PHP/runtime/TLS/worker requirements remain unverified.
+
+### N. File Modification Report
+
+| Action | Managed file |
+|---|---|
+| CREATED | `app/Exceptions/AiOperationException.php` |
+| CREATED | `app/Http/Controllers/Admin/AiEngineController.php` |
+| CREATED | `app/Http/Requests/Admin/Ai/GenerateDraftRequest.php` |
+| CREATED | `app/Http/Requests/Admin/Ai/SaveProviderRequest.php` |
+| CREATED | `app/Jobs/GenerateAiRun.php` |
+| CREATED | `app/Services/Ai/AiEngine.php` |
+| CREATED | `app/Services/Ai/AiTransport.php` |
+| CREATED | `app/Services/Ai/EditorialOutput.php` |
+| CREATED | `app/Services/Ai/ProviderAdapter.php` |
+| CREATED | `app/Services/Ai/ProviderConfiguration.php` |
+| CREATED | `app/Services/Ai/ProviderRegistry.php` |
+| CREATED | `config/ai.php` |
+| CREATED | `database/migrations/2026_12_04_000112_extend_ai_engine_tracking.php` |
+| CREATED | `resources/views/admin/ai/generate.blade.php` |
+| CREATED | `resources/views/admin/ai/history.blade.php` |
+| CREATED | `resources/views/admin/ai/nav.blade.php` |
+| CREATED | `resources/views/admin/ai/provider-edit.blade.php` |
+| CREATED | `resources/views/admin/ai/providers.blade.php` |
+| CREATED | `resources/views/admin/ai/run.blade.php` |
+| CREATED | `resources/views/admin/ai/source.blade.php` |
+| CREATED | `resources/views/admin/ai/usage.blade.php` |
+| CREATED | `tests/Browser/ai-concurrency.cjs` |
+| CREATED | `tests/Browser/ai-fixtures.php` |
+| CREATED | `tests/Browser/ai-server.php` |
+| CREATED | `tests/Browser/ai.cjs` |
+| CREATED | `tests/Feature/AiEngineTest.php` |
+| MODIFIED | `.env.example` |
+| MODIFIED | `app/Models/AiProvider.php` |
+| MODIFIED | `app/Models/AiRun.php` |
+| MODIFIED | `bootstrap/app.php` |
+| MODIFIED | `config/queue.php` |
+| MODIFIED | `docs/AI_ENGINE.md` |
+| MODIFIED | `docs/API.md` |
+| MODIFIED | `docs/ARCHITECTURE.md` |
+| MODIFIED | `docs/BACKEND.md` |
+| MODIFIED | `docs/CHANGELOG.md` |
+| MODIFIED | `docs/DATABASE.md` |
+| MODIFIED | `docs/DEPLOYMENT.md` |
+| MODIFIED | `docs/EDITORIAL_POLICY.md` |
+| MODIFIED | `docs/ERD.md` |
+| MODIFIED | `docs/FRONTEND.md` |
+| MODIFIED | `docs/PERFORMANCE.md` |
+| MODIFIED | `docs/SEARCH_OPTIMIZATION.md` |
+| MODIFIED | `docs/SECURITY.md` |
+| MODIFIED | `docs/SEO.md` |
+| MODIFIED | `docs/TASKS.md` |
+| MODIFIED | `docs/TECH_STACK.md` |
+| MODIFIED | `docs/TESTING.md` |
+| MODIFIED | `docs/UI_UX.md` |
+| MODIFIED | `public/assets/css/admin-foundation.css` |
+| MODIFIED | `public/assets/js/admin-foundation.js` |
+| MODIFIED | `README.md` |
+| MODIFIED | `resources/views/layouts/admin.blade.php` |
+| MODIFIED | `routes/admin.php` |
+| MODIFIED | `tests/bootstrap.php` |
+
+All managed additions/modifications above compare against the pre-Phase 10 SHA256 snapshot. No managed source was renamed/deleted. Normal compiled views/logs/test caches are runtime outputs. Private audit scripts, screenshots, reports and metadata under storage/app/phase10 are enumerated in artifact-manifest.json; secrets are excluded. Exact file hashes are in file-inventory.json. No real credential or production data was committed.
+
+### O. Pending Decisions and Requirements
+
+| Requirement | Why pending | Responsible phase | Required action |
+|---|---|---|---|
+| Actual provider keys/models/account access | None configured; no paid/live call authorized | Phase 10 / owner | Configure encrypted key and approved model; authorize bounded minimal live tests |
+| Actual model capability/privacy/billing | Fixture success is not account/model verification | Phase 10 / owner | Check official model limits/account retention and pricing, then verify actual operation/usage |
+| Live AI images/private R2 chain | Explicitly deferred; R2 still NOT CONFIGURED | Phase 09/10 / owner | Approve image scope/model and complete real private/public media acceptance first |
+| Extra “etc” providers/custom endpoints | No concrete host/protocol approval | Owner / authorized extension | Name provider/host and verify its official API before adding |
+| Fallback/currency budget policy | Privacy transfer/pricing and spending approval absent | Owner / Phase 10 live acceptance | Keep fallback off; establish actual provider-side spend controls |
+| cPanel/worker/key recovery | Host not inspected; no live deployment | D03 / Phase 22 | Verify compatible PHP/cURL/DNS/TLS, queue lifecycle and protected APP_KEY backups |
+| Independent discovery/verification | Assigned future scope | Phase 11 | Separate authorized prompt, authentic source access and evaluation plan |
+
+### P. Final Acceptance Gate
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Approved five-provider architecture/configuration | PASS, isolated | Real DB/UI, provider-specific fixtures, no new framework |
+| Credentials/endpoint/RBAC/output boundaries | PASS for implemented controls | Encryption/flash/secret/IP/redirect/schema/injection tests |
+| Live provider/model availability/capabilities | BLOCKED | No configured credentials or external request |
+| Unpublished CMS integration/public exclusion | PASS, isolated | Existing CMS service/revisions + actual browser/public 404 |
+| Queue/idempotency/request reservations | PASS, isolated | Row locks, database --once worker, two PHP processes |
+| AI image/R2 integration | DEFERRED / NOT ACCEPTED | Owner conditional scope; no generated output/storage claim |
+| Regression/browser/docs | PASS | 118/2189, 14 browser groups, 65 geometry rows, synchronized docs |
+| Full Phase 10 completion | NOT ACCEPTED | Mandatory actual live/provider/image dependencies remain |
+
+### Q. Phase 11 Readiness
+
+The implemented contracts can accept bounded authentic source records and preserve claims, provenance and unresolved information for a later discovery/verification system. They are not an independent fact-checker, real provider certification or automatic publication engine. Actual selected models/account/privacy and media dependencies remain unverified. Phase 11 was not started; there is no claim of complete live readiness. A separately authorized Phase 11 scope must retain the editorial and no-tool boundaries.
+
+Official references checked during implementation: [Laravel HTTP](https://laravel.com/docs/13.x/http-client), [encryption](https://laravel.com/docs/13.x/encryption), [queues](https://laravel.com/docs/13.x/queues); [OpenAI Responses](https://developers.openai.com/api/reference/resources/responses/methods/create), [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs); [Anthropic current Messages](https://platform.claude.com/docs/en/api/http/messages/create), [structured output](https://platform.claude.com/docs/en/build-with-claude/structured-outputs); [Gemini generateContent](https://ai.google.dev/api/generate-content), [models](https://ai.google.dev/api/models); [xAI Responses](https://docs.grok.com/developers/rest-api-reference/inference/responses.md), [models](https://docs.grok.com/developers/rest-api-reference/inference/models.md); [Perplexity Agent](https://docs.perplexity.ai/api-reference/agent-post), [compatibility and model listing](https://docs.perplexity.ai/docs/agent-api/openai-compatibility). These document contracts; they do not verify the owner's account/model/price/privacy settings.
+
+Reproduce isolated tests with php artisan test. Browser helpers use tests/Browser/ai-server.php on port 8010, ai-fixtures.php setup/cleanup, existing Playwright via PLAYWRIGHT_MODULE, ai.cjs and ai-concurrency.cjs. QA is never a production API/provider mode. Do not run fixture helpers against valuable data or expose the test router. No background QA service is left running.
+
+PHASE 10 — PARTIALLY COMPLETE
+
+
+---
+
+## Phase 09 Final Execution Report (2026-12-04)
+
+**Acceptance: PHASE 09 — PARTIALLY COMPLETE.** Implementation and isolated local QA are complete within the authorized scope; actual R2/private-public/CDN acceptance is pending missing owner configuration. Local storage is explicitly LOCAL TEST ONLY and never CONNECTED. Earlier execution records below are retained as history.
+
+### A. Phase Summary
+
+Workspace: E:\news new. Read root README, all 24 docs and available Phase 00–08 reports; revalidated Laravel 13.45.0 / PHP 8.5.13 / MySQL 8.4.9, existing auth/RBAC, Phase 05 design lock, Phase 06 public frontend, Phase 07 settings and Phase 08 CMS. Baseline was 88 tests / 1562 assertions and 14 applied migrations; current development is 15 migrations / 38 tables. Existing real .env/default filesystem and design references were not edited. No unrelated project assumptions, replacement stack, production deployment, paid service, DNS/bucket provisioning or Phase 10 work.
+
+Current development R2 state is **NOT CONFIGURED**. Missing: private S3 access key/secret/bucket/endpoint, separate public bucket and approved HTTPS public domain. Owner account ID and private-public access attestations also need real configuration. The prompt explicitly permits independent implementation/testing while live configuration is unavailable. Existing legal/role/retention/hosting decisions D03/D04/D09 retain their actual pending definitions; Phase 00 historical status is not silently upgraded.
+
+### B. Cloudflare R2 Connection Report
+
+| Operation | Expected result | Actual result | Status |
+|---|---|---|---|
+| Environment/endpoint/bucket availability | Actual owner-approved values | Required values absent; no secrets printed | NOT CONFIGURED |
+| S3 adapter compatibility | Native Laravel/Flysystem S3, no unsupported ACL | SDK MockHandler confirms ACL removed; no network | PASS, isolated |
+| TLS/auth/bucket authorization | Authorized R2 endpoint succeeds | Not attempted without credentials | BLOCKED |
+| Live upload | Fresh connection-tests UUID object | No R2 upload performed | BLOCKED |
+| Retrieval/metadata/checksum | Size plus downloaded SHA256 | Real bytes verified on isolated files; no live HTTP response | LIVE BLOCKED |
+| Live test deletion/cleanup | Only exact newly created probe keys removed | No live test object created; therefore no remote deletion | BLOCKED |
+| Private/public boundary | Different authorized buckets; private public access disabled | Local route/guest denial verified; Cloudflare account access unverified | LIVE BLOCKED |
+| Verification UI | Honest status/time, masked configuration | LOCAL TEST ONLY / NOT CONFIGURED; live probe fails safely when disabled | PASS |
+
+Live verifier is opt-in (R2_VERIFICATION_ENABLED) and additionally protected by media.manage/settings.manage, CSRF, confirmation and rate limiting. It creates small unique harmless probes in each authorized configured bucket, verifies actual size/content, deletes only those probes and confirms absence; records operation outcomes/time and configuration fingerprint in a private existing setting. No live verification timestamp, HTTP status or response body exists for this execution. CONNECTED is conditional on the actual API roundtrip and does not assert custom-domain CDN behavior.
+
+### C. Media Library Report
+
+| Functionality | Implementation | Verification | Status |
+|---|---|---|---|
+| Library/thumbnails/details | Existing admin list, authorized image streams, actual MIME/dimensions/bytes/state | Browser decoded uploads and thumbnails | PASS, local |
+| Upload | Validated file, native decode/re-encode, unique keys, private verified writes and MySQL metadata | JPEG browser flow + four-format automated roundtrips | PASS, isolated |
+| Metadata | Alt/caption/creator/rights-source/status, escaped and bounded | Persist/reload, invalid markup rejection | PASS |
+| Search/filter/pagination | Server-side validated inputs, 15 rows | Filtered record; 15 then 2 rows | PASS |
+| Selection | Same-origin allowlisted modal target and integer ID | Article/page/logo/social selection; cancel/focus | PASS |
+| Public release | Explicit confirmation, alt + cleared rights, separate public bucket | Private draft blocked; release then publication succeeds | PASS, local transport |
+| Replacement | Upload/verify before pointer transaction, stable media ID, fresh URLs, retained versions | Public URL changes, old URL still resolves | PASS, local transport |
+| Usage/deletion | Current and retained revisions/settings/ads checked; confirm only unused | Used delete returns 422; unused exact objects + row removed | PASS |
+| Recovery/reconciliation | New-object compensation, private cleanup journal, missing-object report | Injected storage/DB/delete failure, retry and journal assertions | PASS for known objects; remote inventory pending |
+
+### D. Image Processing Capability Report
+
+| Format | Decode support | Encode support | Actual test result |
+|---|---|---|---|
+| JPEG | YES | YES | Native encode/decode roundtrip PASS; dimensions checked |
+| PNG | YES | YES | Native encode/decode roundtrip PASS; dimensions checked |
+| WEBP | YES | YES | Native encode/decode roundtrip PASS; dimensions checked |
+| AVIF | YES | YES | Native encode/decode roundtrip PASS; dimensions checked |
+
+GD, Fileinfo, EXIF, cURL and OpenSSL are available locally. Actual checks include alpha preservation, JPEG EXIF orientation 6 correction/removal, invalid image/MIME and pixel-budget rejection, aspect ratios and no upscaling. Other EXIF orientations are implemented but not individually exhaustively tested. cPanel codecs and execution limits are still unverified. Animated input is normalized to a static decoded image; animation preservation is not claimed. Only JPEG/PNG/WebP/AVIF image uploads are approved; no document/video/executable management.
+
+### E. Image Optimization Report
+
+Synthetic locally generated 1200×800 JPEG input, 89,371 bytes. These measurements demonstrate real encoding of this fixture; they do not predict photo quality or universal compression. Modern variants are kept only if smaller than the same-size fallback, preserving aspect ratio and never upscaling.
+
+| Media variant | Dimensions | Original bytes | Optimized bytes | Result |
+|---|---|---|---|---|
+| 160px JPG | 160 × 107 | 89,371 | 3,225 | Verified decoded output; 96.4% smaller than input |
+| 160px WEBP | 160 × 107 | 89,371 | 452 | Verified decoded output; 99.5% smaller than input |
+| 160px AVIF | 160 × 107 | 89,371 | 485 | Verified decoded output; 99.5% smaller than input |
+| 320px JPG | 320 × 213 | 89,371 | 7,398 | Verified decoded output; 91.7% smaller than input |
+| 320px WEBP | 320 × 213 | 89,371 | 984 | Verified decoded output; 98.9% smaller than input |
+| 320px AVIF | 320 × 213 | 89,371 | 956 | Verified decoded output; 98.9% smaller than input |
+| 640px JPG | 640 × 427 | 89,371 | 16,592 | Verified decoded output; 81.4% smaller than input |
+| 640px WEBP | 640 × 427 | 89,371 | 2,404 | Verified decoded output; 97.3% smaller than input |
+| 640px AVIF | 640 × 427 | 89,371 | 3,581 | Verified decoded output; 96.0% smaller than input |
+| 960px JPG | 960 × 640 | 89,371 | 31,727 | Verified decoded output; 64.5% smaller than input |
+| 960px WEBP | 960 × 640 | 89,371 | 5,078 | Verified decoded output; 94.3% smaller than input |
+| 960px AVIF | 960 × 640 | 89,371 | 5,701 | Verified decoded output; 93.6% smaller than input |
+| 1200px JPG | 1200 × 800 | 89,371 | 45,098 | Verified decoded output; 49.5% smaller than input |
+| 1200px WEBP | 1200 × 800 | 89,371 | 7,014 | Verified decoded output; 92.2% smaller than input |
+| 1200px AVIF | 1200 × 800 | 89,371 | 8,459 | Verified decoded output; 90.5% smaller than input |
+
+Transparent 600×400 PNG input was 1,919 bytes; fallbacks were 160×107/416 bytes, 320×213/843 bytes and 600×400/1,919 bytes. WebP/AVIF outputs were omitted for that input because they were larger than its corresponding PNG; codec availability is still verified by actual roundtrip tests. Raw uploads are temporary and are not archived; sanitized private masters/variants are retained. Replacement retains previous managed objects pending an approved retention policy.
+
+### F. Database and ERD Report
+
+| Entity / representation | Relationship | Integrity result | Status |
+|---|---|---|---|
+| media existing table | uploaded_by FK, disk/key unique and existing metadata | Five additive fields only; no new table/binary/secret storage | PASS |
+| variants_json / retired_objects_json | Current verified descriptors and retained versions | SHA256/format/size/dimensions, safe generated keys | PASS |
+| upload_key / lock_version / processing_status | Idempotent upload and optimistic lifecycle | UUID replay, stale 409, one-winner independent processes | PASS |
+| Articles/translation/pivot | Existing featured/OG/attachment media references | Current and retained snapshots protect deletion | PASS |
+| PageRevision/PageSection JSON | Per-locale media_id, staged then published | Private draft, strict publish, public render, history guard | PASS |
+| Branding/social settings | Existing value_type=media_id | Guarded association, public URL and deletion protection | PASS |
+| Ads readiness | Existing safe_config_json media IDs | Usage scanner protects existing references; no ad activation | IMPLEMENTED readiness |
+
+Migration 2026_12_04_000111 extends variants_json, retired_objects_json, processing_status, lock_version and upload_key. Dev migrate pretend/apply/status succeeded; test migration lifecycle rollback/reapply passed. Development content counts remain users/articles/categories/settings/navigation/media 0; locales 2, pages 17. Browser fixture cleanup reports zero fixture users/media and zero actual QA private/public objects; temporary login/state files removed. ERD.md and DATABASE.md now describe both SQL and application JSON reference integrity.
+
+### G. CMS and Frontend Integration Report
+
+| Component | Media operation | Storage result | Public rendering |
+|---|---|---|---|
+| Article editor | Private select/save/reload/preview, then public release and editorial publication | Actual local objects; MySQL IDs retained | Picture/srcsets/hero decoded; private draft hidden |
+| Pages | Existing locale revision section media_id; strict publication | Actual local variants | Published page image decoded |
+| Logo/favicon | Browse/select/save existing settings | Public cleared managed reference | Header logo and favicon URLs verified |
+| Default social image | Existing settings architecture, guarded media_id | Public managed image | Home og:image verified |
+| Home/cards/stories | Shared presenter and responsive component | Manifest URLs; no per-render R2 API | Lazy secondary images and visible public article |
+| Advertisements | Media reference compatibility and usage protection | No provider/resource activation | Live ad media remains later-phase scope |
+
+### H. CDN and Cache Report
+
+No custom media domain or Cloudflare cache response was available. **Custom-domain TLS, CF-Cache-Status, repeat HIT/expiry, worldwide performance and real private bucket exposure remain BLOCKED/PENDING.** Public derivatives are configured for Content-Type plus public, max-age=31536000, immutable; private stored objects use private, no-store and previews enforce no-store/noindex/nosniff. Versioned keys avoid replacement cache staleness. Real local image requests returned 200, actual image MIME and immutable cache headers; those headers came from the isolated QA router and are not evidence of R2 metadata or Cloudflare cache HITs. No presigned URLs were implemented; expiry tests are N/A. The owner must verify private bucket access settings; key randomness is never treated as authorization. Urgent removal of previously public cached copies requires an approved provider purge, not an assumed effect of object deletion.
+
+### I. Media Security Report
+
+| Control | Expected behavior | Actual result | Status |
+|---|---|---|---|
+| Auth/RBAC | Guest denied; active admin without media grant forbidden | Browser redirect; authenticated restricted-role JSON 403; upload 403 | PASS |
+| MIME/extension/bytes/decode | Executable/double extension/SVG/spoof/corrupt/oversize rejected | Automated and browser invalid upload checks | PASS |
+| Decoded resource budget | Bound dimensions/pixels/memory before decode | Pixel-limit test; 2 MiB/8M/8000 and budget guards | PASS |
+| XSS/path/object references | Escaped metadata; no submitted trusted paths/disk/visibility | Invalid metadata/path inputs rejected; UUID safe-key validation | PASS |
+| CSRF/confirmation/throttle | Protected writes and explicit sensitive operations | Browser missing token 419; existing limiter regression | PASS |
+| Privacy | Upload starts private; guest cannot stream or use public key route | Actual private/local boundary and private CMS gate | PASS locally; live pending |
+| Storage/DB failure | Preserve existing content and compensate known new objects | Fault injection, retained old object, durable cleanup journal and retry | PASS, isolated |
+| Concurrency/reference safety | One version winner, no referenced deletion | Two PHP/MySQL workers: one SAVED / one CONFLICT; used 422 | PASS |
+| Secret protection | Environment only; safe status/errors | No real R2 values exist; source/UI expose no S3 credentials | PASS for inspected code; live unavailable |
+
+Known cleanup journal failures return a distinct safe unavailable category; no successful cleanup is claimed if the journal cannot be written. Unknown remote orphans and host-level codec/extension vulnerability posture require operational review. No malware scanner or complete penetration test is claimed.
+
+### J. Automated Test Report
+
+Full command php artisan test --log-junit storage/app/phase09/phpunit.xml: **105 executed / 105 passed / 0 failed / 0 errors / 0 skipped**, **1895 assertions**, 26.340531s reported by JUnit. CLI summary reports 26.47s. Existing 88-test regression is included; new media suite has 17 tests. The final full suite includes 17 media tests / 322 assertions, including journal hardening and rejection of a non-R2 production disk. Filesystem fakes are explicitly isolated; native SDK MockHandler performs no network. Browser QA writes real local files and real MySQL data, but neither constitutes a live R2 test. Live P09-T52–T55 are externally blocked, not silently skipped PHPUnit tests.
+
+| Requirement IDs | Coverage / evidence | Status |
+|---|---|---|
+| T01–T15 | Safe config, RBAC, upload, MIME/extensions/decode, size/pixels, UUID keys/collisions | PASS locally |
+| T16–T27 | Four real codec roundtrips, aspect/orientation/no-upscale, manifest/metadata/alt/caption/attribution | PASS |
+| T28–T35 | Browser search/filter/15-row pagination/article/page/branding/home | PASS locally |
+| T36–T44 | Draft privacy, permission/association guards, replacement, shared deletion, arbitrary paths, storage/DB failure | PASS, isolated |
+| T45 | PHP request temp input; no custom public untrusted temp files; fixture credentials/objects cleaned | PASS for observed workflow |
+| T46 | DB missing-object and known failed-cleanup report; no bulk deletion | PARTIAL: unknown remote orphan inventory pending |
+| T47–T51 | Independent workers, XSS/path/CSRF and credential safeguards | PASS, isolated |
+| T52–T55 | Live R2 connect/upload/retrieve/delete/custom domain | BLOCKED: owner configuration absent |
+| T56–T57 | Actual local cache headers/private streams | PASS locally; live R2/CDN boundary pending |
+| T58 | Signed URL expiry | N/A: authenticated streams used |
+| T59–T65 | Picture/srcsets/lazy/eager/fallback/media controls/13 widths | PASS in Chromium, local |
+| T66–T68 | Existing CMS/auth/database full regression | PASS |
+
+Other executed checks: 77 registered routes; 15 migrations Ran; composer validate --strict and check-platform-reqs passed; composer audit and npm audit reported no vulnerabilities; Pint --test passed for changed PHP files; PHP syntax passed for 48 changed/created PHP files; node --check passed for modified JS/browser scripts. Config cache and Blade cache compilation passed, followed by config:clear/view:clear. No framework-wide uncontrolled dependency update occurred. The initial Windows Composer constraint resolved too narrowly, then was corrected to the authorized ^3.0 adapter constraint and locked 3.35.3.
+
+### K. Real Browser Verification Report
+
+Actual URL: http://127.0.0.1:8009. Chromium 159.0.8154.6, Playwright headless, isolated news_app_test + actual local QA objects. **15 workflow groups PASS** in 106.34s. Tested library/upload/details/storage status, article/page editor and private preview, selector iframe/modal, branding/default social settings, public article/home/page, replacement/used denial/unused deletion, filters/pagination/reconciliation/CSRF.
+
+Widths: 320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1366, 1440, 1920. **65 administrative/picker/page geometry rows plus 13 public image widths** passed with no document overflow. Visual inspection then improved the media table to a 740px minimum inside a keyboard-focusable scrolling region; media-responsive.cjs separately rechecked all 13 widths, readable rows and action reachability. Modal selection during opening, cancellation and focus return passed. Deliberate image request failure showed an accessible placeholder; the final run also compares its displayed bounds to the real image. Actual loaded image Content-Type/cache headers were recorded; no unexpected application error/network failures were found. Two console errors and failed requests are the deliberately aborted missing-image probes. Intentional 404/422/419 APIRequestContext probes are asserted separately; no errors were suppressed.
+
+Actual screenshot evidence under storage/app/phase09/: `media-library-desktop.png`, `media-private-article-preview.png`, `media-public-article-desktop.png`, `media-library-375.png`, `media-public-article-375.png`, `media-library-1440.png`, `media-public-article-1440.png`, `media-selector-desktop.png`, `media-missing-image-fallback.png`, `media-storage-local-only.png`. Final readability/action images: media-list-readable-375.png, media-list-actions-375.png, media-list-readable-1440.png, media-list-actions-1440.png. Earlier media-failure.png/public-overflow.png/fallback-debug.png are intermediate diagnostic evidence, not final PASS captures. JSON evidence: browser-results.json, browser-db-state.json, responsive-results.json, concurrency.json, optimization.json, dev-audit.json, cleanup-final.json and phpunit.xml. Browser evidence remains local/private and is not a live-host claim.
+
+### L. Performance Baseline Report
+
+| Metric | Actual measurement | Environment | Status |
+|---|---|---|---|
+| JPEG input processing | 435.12ms; 15 variants | Native GD, synthetic 1200×800/89,371 bytes | MEASURED |
+| PNG input processing | 114.5ms; 3 kept PNG variants | Native GD, synthetic 600×400/1,919 bytes | MEASURED |
+| PHP reported peak allocation | 23068672 bytes | CLI process; excludes some native allocator behavior | MEASURED |
+| Browser chosen article image | 5701 bytes, 960px AVIF | Local 1440px viewport, sizes chooses responsive source | MEASURED |
+| Article TTFB | 54.80ms | One localhost navigation | LAB ONLY |
+| DOMContentLoaded / load | 116.50 / 116.70ms | Same navigation | LAB ONLY |
+| Document transfer / resource count | 7804 bytes / 6 resources | Same navigation | LAB ONLY |
+| Observed LCP candidate / CLS | 120ms / 0 | PerformanceObserver, single local sample | LAB ONLY |
+| Global CDN latency/cache HIT/Core Web Vitals | No approved live media endpoint | Cloudflare/cPanel unavailable | PENDING |
+
+The fixture is a synthetic gradient, not representative photographic quality or field traffic. No guaranteed production LCP/CLS, global loading time, universal savings or Lighthouse audit is claimed. Full performance optimization remains Phase 18. API verification reads happen on writes/probes, not each public render; private/old retained copies consume storage until approved D09 retention.
+
+### M. Bug Fixing Report
+
+| Defect | Root cause | Applied fix | Retest |
+|---|---|---|---|
+| Initial null lock version | Database default not hydrated on create | Refresh inserted model before return | Upload/replay browser and unit PASS |
+| Media detail binding error | Laravel singularized media resource as medium | Explicit resource parameter media | Details/replace/actions PASS |
+| Early modal selection failed to close | Bootstrap ignores hide during opening transition | Defer dismissal until shown; restore opener focus after hidden | Immediate selection/cancel PASS |
+| Focus assertion ran before backdrop completion | Hidden display preceded final hidden event | Wait for actual activeElement; retain explicit focus handling | Browser PASS |
+| Private page image omitted on reload | Page options queried public only | Include ready private options for media-authorized actor | Draft/page tests PASS |
+| Missing managed object accepted for publication | URL generation intentionally avoids remote reads | Check primary object only at strict publication/settings association | Missing-object unit PASS |
+| Public design lost during asset sync | Old foundation source CSS overwrote locked public CSS | Recover exact baseline-hash stylesheet and sync source/public | Actual screenshots + 13 widths PASS |
+| Fast missing-image fallback absent | Error occurred before deferred listener ran | Scan already failed images as well as capture future errors | Real request-abort browser PASS |
+| Placeholder ratio / mobile rows | Intrinsic ratio differed from locked crop; narrow table fragmented words | Shared hero crop rule and readable scroll region | Final bounds and 13-width targeted PASS |
+| New test fixture rejected | Missing required robots_directive; temporary UploadedFile lifetime | Correct synthetic test inputs; retain fake object until reading | Targeted/full suite PASS |
+
+Initial unit/browser failures were investigated and corrected; intermediate full run was 104 passed / 1 failed (fixture robots field), preserved in regression-intermediate-failed.txt. No validation or access control was weakened to make tests pass. Latest final evidence supersedes failed diagnostic captures.
+
+### N. File Modification Report
+
+| Action | Actual managed file |
+|---|---|
+| CREATED | `app/Exceptions/MediaStorageException.php` |
+| CREATED | `app/Http/Controllers/Admin/MediaController.php` |
+| CREATED | `app/Http/Requests/Admin/Media/UpdateMediaRequest.php` |
+| CREATED | `app/Http/Requests/Admin/Media/UploadMediaRequest.php` |
+| CREATED | `app/Services/MediaImageProcessor.php` |
+| CREATED | `app/Services/MediaLibraryService.php` |
+| CREATED | `app/Services/MediaObjectStorage.php` |
+| CREATED | `app/Services/MediaUsageService.php` |
+| CREATED | `app/Services/R2ConnectionService.php` |
+| CREATED | `app/Services/R2FilesystemFactory.php` |
+| CREATED | `config/media.php` |
+| CREATED | `database/migrations/2026_12_04_000111_extend_media_for_managed_storage.php` |
+| CREATED | `resources/views/admin/media/edit.blade.php` |
+| CREATED | `resources/views/admin/media/index.blade.php` |
+| CREATED | `resources/views/admin/media/metadata.blade.php` |
+| CREATED | `resources/views/admin/media/storage.blade.php` |
+| CREATED | `resources/views/admin/media/upload.blade.php` |
+| CREATED | `resources/views/components/cms/media-picker.blade.php` |
+| CREATED | `resources/views/components/media/image.blade.php` |
+| CREATED | `resources/views/layouts/media-picker.blade.php` |
+| CREATED | `tests/Browser/media-benchmark.php` |
+| CREATED | `tests/Browser/media-concurrency.cjs` |
+| CREATED | `tests/Browser/media-fixtures.php` |
+| CREATED | `tests/Browser/media-responsive.cjs` |
+| CREATED | `tests/Browser/media-server.php` |
+| CREATED | `tests/Browser/media.cjs` |
+| CREATED | `tests/Feature/MediaLibraryTest.php` |
+| MODIFIED | `.env.example` |
+| MODIFIED | `app/Http/Controllers/Admin/ArticleCmsController.php` |
+| MODIFIED | `app/Http/Controllers/Admin/PageCmsController.php` |
+| MODIFIED | `app/Http/Controllers/Admin/WebsiteSettingsController.php` |
+| MODIFIED | `app/Http/Controllers/Public/HomeController.php` |
+| MODIFIED | `app/Http/Controllers/Public/PageController.php` |
+| MODIFIED | `app/Http/Requests/Admin/Cms/SavePageRequest.php` |
+| MODIFIED | `app/Http/Requests/Admin/Settings/UpdateSeoRequest.php` |
+| MODIFIED | `app/Models/Media.php` |
+| MODIFIED | `app/Providers/AppServiceProvider.php` |
+| MODIFIED | `app/Services/AdminWebsiteSettingsService.php` |
+| MODIFIED | `app/Services/ArticleCmsService.php` |
+| MODIFIED | `app/Services/PageCmsService.php` |
+| MODIFIED | `app/Services/PublicContentResolverService.php` |
+| MODIFIED | `app/Support/CmsContent.php` |
+| MODIFIED | `app/Support/PublicArticlePresenter.php` |
+| MODIFIED | `app/Support/PublicMediaPresenter.php` |
+| MODIFIED | `app/Support/PublicSitePresenter.php` |
+| MODIFIED | `app/Support/SchemaRules.php` |
+| MODIFIED | `bootstrap/app.php` |
+| MODIFIED | `composer.json` |
+| MODIFIED | `composer.lock` |
+| MODIFIED | `config/filesystems.php` |
+| MODIFIED | `docs/AI_ENGINE.md` |
+| MODIFIED | `docs/API.md` |
+| MODIFIED | `docs/ARCHITECTURE.md` |
+| MODIFIED | `docs/BACKEND.md` |
+| MODIFIED | `docs/CHANGELOG.md` |
+| MODIFIED | `docs/DATABASE.md` |
+| MODIFIED | `docs/DEPLOYMENT.md` |
+| MODIFIED | `docs/ERD.md` |
+| MODIFIED | `docs/FRONTEND.md` |
+| MODIFIED | `docs/PERFORMANCE.md` |
+| MODIFIED | `docs/SECURITY.md` |
+| MODIFIED | `docs/SEO.md` |
+| MODIFIED | `docs/TASKS.md` |
+| MODIFIED | `docs/TECH_STACK.md` |
+| MODIFIED | `docs/TESTING.md` |
+| MODIFIED | `docs/UI_UX.md` |
+| MODIFIED | `public/assets/css/admin-foundation.css` |
+| MODIFIED | `public/assets/css/app.css` |
+| MODIFIED | `public/assets/js/admin-foundation.js` |
+| MODIFIED | `public/assets/js/app.js` |
+| MODIFIED | `README.md` |
+| MODIFIED | `resources/css/app.css` |
+| MODIFIED | `resources/js/app.js` |
+| MODIFIED | `resources/views/admin/cms/articles/edit.blade.php` |
+| MODIFIED | `resources/views/admin/cms/pages/edit.blade.php` |
+| MODIFIED | `resources/views/admin/settings/branding.blade.php` |
+| MODIFIED | `resources/views/admin/settings/seo.blade.php` |
+| MODIFIED | `resources/views/frontend/articles/show.blade.php` |
+| MODIFIED | `resources/views/frontend/pages/show.blade.php` |
+| MODIFIED | `resources/views/layouts/admin.blade.php` |
+| MODIFIED | `resources/views/partials/article-card.blade.php` |
+| MODIFIED | `resources/views/partials/header.blade.php` |
+| MODIFIED | `resources/views/partials/story-list.blade.php` |
+| MODIFIED | `routes/admin.php` |
+| MODIFIED | `tests/bootstrap.php` |
+
+Inventory compares current managed project files with the pre-Phase 09 SHA256 snapshot plus the recorded bootstrap/app.php edit (outside the initial hash scope); no Git repository was available. Every actual added/modified managed source/document file is listed above. No existing managed file was renamed/moved/deleted. A temporary tests/Browser/media-debug.cjs was created for diagnosis and removed before delivery. Normal vendor installs, compiled view/log/test cache runtime files are not maintained source changes. Private QA artifact paths are enumerated in storage/app/phase09/artifact-manifest.json; synthetic object files and temporary login/state files were deleted after verification. No real .env content or credentials are included.
+
+### O. Pending Requirements and Decisions
+
+| Requirement | Reason pending | Responsible phase / owner | Required action |
+|---|---|---|---|
+| Actual account/S3 key/secret/endpoint | Not supplied/configured | Phase 09 / owner | Supply secure environment values and isolated bucket-scoped object permissions |
+| Private/public buckets and privacy settings | No resource creation authorized | Phase 09 / owner | Approve existing separate buckets or separately authorize provisioning; confirm private public access disabled |
+| HTTPS media custom domain and CDN | No approved hostname or DNS/TLS configuration | Phase 09 / owner, production host Phase 22 | Configure approved domain; record real HTTP/content/cache/repeat HIT and private denial |
+| Live roundtrip/cleanup | Credentials/buckets absent | Phase 09 | Enable scoped verification, run actual probe, inspect timestamp/results and cleanup |
+| Unknown remote orphan inventory | No live bucket or approved inventory scope | Phase 09 operator acceptance | Bounded report-only inventory/recovery review; no blanket deletion |
+| D09 retention/backups/access split | Existing owner decision remains pending | Owner / later approved operations | Approve retention/purge/backup policy; old objects remain retained |
+| cPanel PHP codecs/limits/HTTPS | Host not inspected | D03 / Phase 22 | Verify PHP >=8.4.1 for the current lock, real SAPI limits, codecs, credentials/config cache and temp/recovery permissions |
+| Production legal copy and provider settings | Existing D04/D02 dependencies | Owner / relevant later phases | Provide approved copy and explicit provider/cost authorization |
+
+### P. Final Acceptance Gate
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Laravel S3/R2 implementation/config safety | PASS, isolated | Adapter mock, config tests, no secrets |
+| Live authorized R2 connect/upload/read/delete | BLOCKED | NOT CONFIGURED; no actual remote operations |
+| Library/upload/metadata/selection/replace/delete | PASS locally | 17 media tests + actual Chromium workflow |
+| Actual codec/variants/aspect/no-upscale | PASS locally | Four-format roundtrips and measured bytes |
+| CMS/pages/branding/public rendering | PASS locally | MySQL, browser decoded images and publication guards |
+| Cache/private boundaries | PASS locally; LIVE PENDING | Actual local headers and guest denial; owner Cloudflare verification absent |
+| Safe failures/DB/concurrency/references | PASS, isolated | Compensation/journal/fault injection; two real MySQL workers |
+| Previous regression/code integrity/docs | PASS | 105/1895; quality commands; 17 relevant docs synchronized |
+| Full Phase 09 completion | NOT ACCEPTED | Mandatory live storage/CDN prerequisites outstanding |
+
+### Q. Phase 10 Readiness
+
+The existing adapter/service boundaries, isolated tests, manual editorial gates, metadata/rights and private-first pipeline provide implementation readiness for a separately authorized AI-provider phase. Live media-dependent acceptance is not ready until Phase 09 owner configuration is verified. AI provider/model, API credential management, quotas/cost and schedule remain owner decisions; no Phase 10 implementation or provider request was started. No claim of complete live AI readiness or automatic authorization is made.
+
+### Reproduction and authoritative references
+
+Run php artisan test --log-junit storage/app/phase09/phpunit.xml only after browser fixtures are cleaned. Browser scripts require Playwright (local existing npm cache module or PLAYWRIGHT_MODULE); no production Playwright dependency was added. On isolated news_app_test: php tests/Browser/media-fixtures.php setup; php -S 127.0.0.1:8009 -t public tests/Browser/media-server.php; node tests/Browser/media.cjs; node tests/Browser/media-concurrency.cjs; php tests/Browser/media-fixtures.php cleanup. The separate media-responsive.cjs uses setup + pagination fixtures. Never run fixture helpers against valuable data. QA router is outside public/ and is not registered in production routes. Final QA server is stopped.
+
+Official contracts checked during implementation: [Laravel 13 filesystem](https://laravel.com/docs/13.x/filesystem), [validation](https://laravel.com/docs/13.x/validation), [requests](https://laravel.com/docs/13.x/requests); [R2 S3 compatibility](https://developers.cloudflare.com/r2/api/s3/api/), [R2 credentials](https://developers.cloudflare.com/r2/api/tokens/), [public buckets/custom domains](https://developers.cloudflare.com/r2/buckets/public-buckets/), [presigned URL restrictions](https://developers.cloudflare.com/r2/api/s3/presigned-urls/), [R2 caching](https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/), [pricing](https://developers.cloudflare.com/r2/pricing/). R2 ACL behavior was reconciled in the native adapter; installed SDK defaults for optional checksum calculation/validation are set to when_required, while application SHA256 verification remains explicit. No ETag-to-MD5 assumption or pricing guarantee is made.
+
+PHASE 09 — PARTIALLY COMPLETE
+
+
+---
+
+## Phase 08 Final Execution Report (2026-12-04)
+
+### A. Phase Summary
+
+Workspace: `E:\news new`. Previous gates were revalidated before implementation: Laravel 13.45.0 / PHP 8.5.13; MySQL 8.4.9; 14/14 applied migrations; existing authentication/RBAC and isolated `news_app_test`; Phase 05 design lock and Phase 06/07 implementations; baseline **67 passed / 1176 assertions**. Prerequisite Chromium smoke verified the public home and guest admin redirect on port 8000. All 25 project documents and the historical execution records were inspected.
+
+The authorized manual CMS is implemented on the existing stack/schema. There is no production deployment, upload pipeline, live AI/social/ad connection or automatic scheduler/deletion. Actual production legal copy and later integrations remain separate dependencies. No prerequisite exception or new role approval was invented.
+
+### B. CMS Module Inventory
+
+| Module | Implemented operations | Permission | Status |
+|---|---|---|---|
+| News / Blog | List/search/filter/paginate, create/read/edit, stored preview, revision history, safe draft delete | `ArticlePolicy`; manage drafts, publish permission for protected actions | PASS |
+| Editorial / Sources | Attribution/evidence entry, submit, manual verify/reject, approve, publish, correction, withdraw | Existing manage/verify alias and publish grants | PASS |
+| Scheduling readiness | Future UTC schedule, cancel, reject early publish, due manual publish | articles.publish | PASS; automatic execution deferred |
+| Categories | Create/edit/translate/order/show/hide/SEO; delete only when unused | categories.manage → articles.manage | PASS |
+| Public / Legal pages | Create optional pages, draft/edit/preview/publish, FAQ items, metadata, archive optional pages, delete never-published custom drafts | pages.manage / legal.manage alias | PASS |
+| Homepage / Global content | Existing settings plus article story/featured selection and page/listing/search content | Existing settings/content permissions | PASS |
+| Existing media references | Select eligible existing images; enforce rights/accessibility/alt text at review/publication | Existing article/page controls; no media write expansion | PASS; uploads Phase 09 |
+
+### C. Article Lifecycle Report
+
+| Working state | Allowed next operation/state | Authorization | Verification |
+|---|---|---|---|
+| draft / needs_review | Submit → verification_pending | articles.manage | Complete copy, active author/category, eligible image and primary/official source required |
+| verification_pending | Verify → verified; reject → needs_review | articles.verify alias + update policy | Evidence and notes for every source; identified manual reviewer |
+| verified | Approve → approved; reject → needs_review | Publish permission for approval; verify for rejection | Current revision retains manual report |
+| approved | Publish → published; schedule → scheduled; reject → needs_review | articles.publish; verification permission for rejection | Approval, verification and publication checklist rechecked |
+| scheduled | Due manual publish; cancel → approved | articles.publish | Early publish rejected; UTC timestamp retained |
+| published | Stage correction → needs_review; withdraw → withdrawn | Both manage/publish to edit; publish to withdraw | Live copy remains unchanged until the new revision is approved/published |
+| withdrawn | Remains hidden; a saved replacement re-enters review | Existing update/publish policy | Public 404; history and initial event retained |
+
+For never-published content the article state column tracks the workflow. For an already-published article the live state remains published while the existing revision JSON tracks the pending replacement. This prevents draft corrections leaking into public translation rows. Every save invalidates working verification/approval. A substantive correction updates the actual correction notice; minor formatting preserves earlier notices and original publication time.
+
+### D. News Source and Editorial Verification Report
+
+Source entries persist HTTPS URL, publisher, source type, original publication/retrieval dates, evidence excerpt and verification notes. Fragment/host normalization detects duplicate source references while preserving case-sensitive paths. No URL is fetched. Syntax validation is never labeled proof of authenticity. Manual reviewer/approval identities and times are attached to the revision; source evidence stays internal while public attribution renders publisher/link only. Review requires primary/official evidence; responsible editors must record truthful independent corroboration where appropriate. All QA stories/evidence were explicitly synthetic, on `.example.test`, and removed afterward. No authentic news, legal approval or external verification outcome was fabricated.
+
+### E. Database and ERD Report
+
+| Entity | Operation | Relationship integrity | Status |
+|---|---|---|---|
+| articles + translations | Draft persistence; reviewed live copy; news/blog discrimination | Single category/author/media FKs; localized unique slugs | PASS |
+| article_revisions + sources | Immutable snapshots/reports and current evidence | Existing current-revision/source relationships retained | PASS |
+| publication_events | One unique initial publish event inside publication transaction | Article/revision restrictions; corrections do not repeat initial distribution | PASS |
+| categories + translations | Localized CRUD/order/visibility/metadata | Used category deletion blocked; no article cascade | PASS |
+| pages + revisions/translations/sections | Staged public/legal content and bounded section data | Mandatory/history protection, localized slug uniqueness | PASS |
+| audit_logs / users / permissions | Accountable writes and existing grants | No new default admin/editor grant | PASS |
+| Physical schema | No migrations added/changed; 38 tables and 14 applied migrations | Existing MySQL FK/unique/rollback suite passed | PASS |
+
+The forced outbox-write failure test rolled back article state, revision pointer, audit changes and outbox together. Two independent PHP processes targeted the same approved revision: **one published, one received conflict; exactly one event persisted**. Evidence: `storage/app/phase08/concurrency-results.json`. Offset timestamps normalize to UTC. The read-only development audit confirmed users/articles/categories/settings/navigation remain 0, locales 2 and registered pages 17. Development data was not reset.
+
+### F. Global Frontend Editability Report
+
+| Public component | Management interface | Database source | Public update verified |
+|---|---|---|---|
+| Brand/logo/favicon/contact | Phase 07 Branding | settings + existing media | Previous-phase regression PASS |
+| Header/footer/legal/social profile links | Navigation / Footer | navigation_items + settings | Previous-phase regression PASS |
+| Hero/search labels/section visibility | Homepage settings | settings | Previous-phase regression PASS |
+| Stories / featured News | Article editor flags | articles + translations + existing media | Browser + automated PASS |
+| Latest / All News / Blog | Article workflow and page title/intro/empty copy | articles; pages/translations/sections | Browser + automated PASS |
+| Article body/byline/sources/corrections | Article editor and editorial actions | Live article/translations/sources | Browser + automated PASS |
+| Category name/description/visibility/order/SEO | Category editor | categories/translations | Browser + automated PASS |
+| About/Contact/legal/editorial bodies | Page editor | pages/translations/revisions | Automated; custom legal browser workflow PASS |
+| FAQ questions/answers | FAQ page editor | page_sections | Automated public output; browser add/remove controls PASS |
+| Search page title/intro/placeholder/empty copy | Search page editor | pages/translations/page_sections | Automated PASS |
+| Additional approved informational/legal page | Reusable page editor, /pages/{slug} | Existing pages/translations | Desktop/mobile browser PASS |
+| Per-content metadata | Article/category/page editors | Translation metadata fields | Browser + automated PASS |
+
+The approved homepage order and public shell remain fixed. No slider exists in the supplied design, so none was added. Generated detail/category surfaces use their content editor; error/status logic and future RSS/media/AI/social/ad/advanced SEO remain in their assigned phases. No executable customization was exposed.
+
+### G. All Buttons and Functions Audit
+
+| Element | Expected operation | Actual result / evidence | Status |
+|---|---|---|---|
+| Create/Open/Edit/Save Draft | Correct named form routes, persist validated copy | Real browser forms and CMS feature tests | PASS |
+| All eight formatting buttons | Paragraph/heading/bold/italic/lists/quote/link markup | Each button clicked; saved output sanitized and previewed | PASS |
+| Add/Remove source; FAQ item | Unique field rows and stored structured content | Browser add/remove; HTTP validation/public FAQ tests | PASS |
+| Submit/Verify/Reject/Approve | Explicit permission/state checks and accountable records | Browser transitions; negative authorization/evidence tests | PASS |
+| Publish | Atomic verified/approved live copy and single event | Browser public output; rollback and concurrent workers | PASS |
+| Schedule/Cancel schedule | Store future UTC time; block early exposure | Browser schedule/early rejection/cancel; automated due/manual behavior | PASS |
+| Preview/View | Authorized stored revision or actual public content | Browser private preview, noindex/no-store, XSS probe; public links | PASS |
+| Correct/Withdraw/Delete article | Stage correction, retain history, remove eligible draft only | Browser correction/withdraw/delete; permission/history tests | PASS |
+| Category Save/Visibility/Delete | Actual public update; protect associations | Browser save/hide/show/unused delete; used-category deletion rejected | PASS |
+| Page Save/Publish/Review/Archive/Delete Draft | Staged copy, explicit review for legal/editorial, mandatory protection | Browser positive/negative legal workflow and optional draft delete; mandatory tests | PASS |
+| Search/Filter/Reset/Pagination | Bound server queries and working navigation | Browser article search/page 2; enum/sort/date/locale/pagination tests | PASS |
+| Cancel/language/navigation links | Valid named GET destinations and localized edit/read paths | Route/render assertions and localized save/render tests; standard browser navigation | PASS |
+| Confirmation / logout | No destructive GET, verified session/token, sign-out revokes preview | Browser confirmations/logout; forged request 419 | PASS |
+
+No fake upload/publish/connect button, empty link or simulated success handler was introduced. Confirmation remains inline, with no new backdrop, popup or focus-trapping layer.
+
+### H. SEO Metadata Report
+
+Article title/description, same-origin canonical, OG title/description/social-image reference and index preference persist and render through the existing layout. Category translation metadata and page canonical/robots fields are connected. Explicit duplicate slugs fail; generated duplicate-title slugs receive numeric suffixes. Published article/content-type/page URLs and used category URLs stay fixed; no unapproved redirect strategy was invented. Significant correction dates are genuine and initial publication dates are preserved. Pending translations are excluded from public read paths. Unproven same-slug hreflang links were removed rather than advertising missing equivalents. Full reciprocal locale SEO, RSS and sitemaps remain later-phase work; no indexing/ranking claim.
+
+### I. Security Report
+
+| Control | Expected behavior | Actual result | Status |
+|---|---|---|---|
+| Authentication/account eligibility | Reject guest/inactive/revoked access | Existing suite and new route/preview tests | PASS |
+| RBAC/resource authorization | Separate drafting, verification and publication; protect published history | Wrong-permission actions rejected; default admin/editor grants remain 0 | PASS |
+| CSRF | Reject writes without a valid session token | Real browser-session request returned 419 | PASS |
+| Rich-text XSS | Allowlist tags/attributes/URLs; no script/event/style/iframe execution | Encoded, unquoted and malformed payload tests; browser marker stayed undefined | PASS |
+| Input/SQL/mass assignment | Typed bounded allowlists; bind queries; reject privileged status fields | Negative requests, LIKE wildcard/sort tests, schema suite | PASS |
+| Draft/private data | No public draft/pending translation or internal review evidence | Public 404/exclusion tests, isolated preview rendering | PASS |
+| Private caching/indexing | no-store/private plus noindex | Header/meta checks; X-Robots-Tag added | PASS |
+| Concurrency/atomicity | No stale overwrite, duplicate publish or partial write | 409 tests, real workers, forced rollback | PASS |
+| Media/URLs | Existing eligible images/rights/alt, safe canonical/source URL | Request/service checks and existing-media browser decoding | PASS |
+
+No external source fetch, arbitrary PHP/Blade execution, live provider credential or client-side permission bypass was added. Production CSP/TLS/hosting hardening remains its authorized phase.
+
+### J. Responsive Verification
+
+| Viewports | Forms | Lists/navigation | Overflow / imagery | Status |
+|---|---|---|---|---|
+| 320, 360, 375, 390, 414, 430 | Article/category/page creation forms reachable | Button navigation and contained tables | No document overflow | PASS |
+| 768, 820 | Existing Bootstrap columns preserved | Editor/list navigation usable | No document overflow | PASS |
+| 1024, 1280, 1366, 1440, 1920 | Forms and history/list views render | Desktop/tablet structure retained | No document overflow | PASS |
+| Same 13 widths, public home/article/category/page | Published content rendered | Public header/content/footer | No overflow; one H1; images decoded | PASS |
+| Existing page editor 320/375/768/1440/1920 | Actual saved page form checked | Publication controls available | No document overflow | PASS |
+
+Recorded geometry: **78 admin checks + 52 public checks**; five additional existing-page-editor overflow assertions. Sixteen final screenshots (10 CMS workflow, 6 public responsive). The 375px editor and desktop/public captures were opened for visual inspection. Original references' SHA256 hashes remain unchanged. No full WCAG audit, physical-device test, pixel-diff percentage or owner visual sign-off is claimed.
+
+### K. Automated Test Report
+
+Final command: `php artisan test --compact --log-junit storage/app/phase08/phpunit.xml`.
+
+- **88 passed, 1562 assertions, 0 failures, 0 errors, 0 skipped; 19.60 seconds.**
+- Includes **21 new NewsCmsTest methods** and the full 67-test prior-phase regression (authentication/RBAC, MySQL schema/migration lifecycle, public frontend, settings and backend foundation).
+- Required current-scope automated tests blocked: **0**. Live R2, external AI/social/ads, automatic scheduling/deletion, production deploy and Lighthouse: **NOT RUN / outside Phase 08**.
+- Changed PHP paths passed Pint. `composer validate --strict`, `composer check-platform-reqs`, `composer audit --locked` passed; npm audit reported **0 vulnerabilities**. Route and view caches compiled and cleared successfully.
+- Initial integration exposed two old test contracts requiring the new guest redirect and explicit verified translation fixture. New-test failures exposed category token normalization and missing preview header; later test-only failures were a missing import and a missing carried session cookie when following flashed input. These were corrected, not suppressed. Final JUnit records zero failures.
+
+Evidence: `storage/app/phase08/phpunit.xml`, `automated-tests.txt`, `routes.json`.
+
+### L. Real Browser Verification Report
+
+Actual CMS/public QA URL: **http://127.0.0.1:8008**, separate from development smoke URL **http://127.0.0.1:8000**. Engine: real headless **Chromium 159.0.8154.6**, Playwright. QA server force-loads the isolated test DB, uses database sessions/cache, enables real CSRF by running as local rather than testing, and never changes `.env`. Private login fixtures are deleted afterward.
+
+The main browser script passed **17 workflow groups**: guest/login; category validation/create/metadata/visibility; all rich-text controls; source rows; draft/private preview/XSS; review/verify/approve/publish; public home/category/search/stories/latest/all updates; staged correction; responsive forms/lists; legal review failure/success and archive; FAQ row controls; withdrawal; search/pagination; article delete; blog reject/resubmit/schedule/early-publish rejection/cancel/publish; optional page/category deletion; missing-CSRF 419; logout/preview revocation (some related operations share a recorded group).
+
+No uncaught JavaScript exception or failed resource request remained. Main-run console messages: **five expected 404 document probes**, corresponding to hidden category, draft article, archived page, withdrawn article and wrong news URL for a blog. Missing-CSRF 419 was an explicit request assertion. Public responsive run: 52 successful geometry/HTTP/image checks and zero exceptions. Synthetic one-pixel media is deliberately plain and has no reporting significance. The test-only cache was cleared between action batches (five recorded resets) to exercise many independent scenarios without waiting for production rate windows; application middleware was not disabled.
+
+Evidence/scripts:
+- `tests/Browser/cms.cjs`, `public-responsive.cjs`, `server.php`, `fixtures.php`.
+- `storage/app/phase08/browser-results.json`, `public-responsive-results.json`.
+- Screenshots: `category-editor-desktop.png`, `article-private-preview.png`, `published-article-desktop.png`, `article-editor-desktop.png`, `article-editor-{320,375,768,1440}.png`, `page-editor-desktop.png`, `page-editor-mobile.png`, `public-{home,article,page}-{375,1440}.png`.
+
+Firefox/WebKit, physical mobile devices, production host and Lighthouse were not tested. Browser fixtures were removed; `fixture-cleanup.json` confirms zero remaining fixture articles/users.
+
+### M. Bug Fixing Report
+
+| Defect | Root cause | Applied fix | Retest |
+|---|---|---|---|
+| Unsafe rich-text attribute/encoded URL variants | Regex did not reconstruct a strict attribute allowlist | DOM parse/rebuild with safe tag/link allowlist | Adversarial unit payloads and actual browser XSS probe PASS |
+| Create form POST went to /create (405) | Default button.formAction resolved to current document even without an override | Honor formAction only when the submitter has a formaction attribute | Real article/category/page saves and multi-action forms PASS |
+| Category version mismatch | In-memory attribute order/date representation differed from persisted values | Compute token from fresh persisted category/translation rows | Real save/delete and stale-conflict tests PASS |
+| Missing private preview crawler header | Existing no-cache middleware set caching only | Add X-Robots-Tag alongside HTML robots | Preview tests and browser checks PASS |
+| Duplicate source/FAQ names after removed-row validation | Next index used row count on sparse keys | Advance from largest existing numeric key | Stored-form rendering and repeat-control checks PASS |
+| Missing localized verification / article metadata | Public resolver/presenter omitted translation gate and some saved overrides | Require verified localized copy; render canonical/OG metadata | Multilingual/public metadata tests PASS |
+| Incorrect offset time / whitespace publication readiness | Datetime offset could be stripped by SQL formatting; plain trim missed nonbreaking spaces | UTC normalization and Unicode letter/number content check | Dedicated timestamp/empty-body test PASS |
+| QA image returned HTML | Test router rejected Windows public-storage junction target | Permit the existing public-storage root for static files | Actual image decode and 52 public responsive checks PASS |
+| QA fixture boot broke after formatting | Newly shortened class alias appeared below executable code | Move imports before boot | Current setup/worker/cleanup retest PASS |
+
+### N. File Modification Report
+
+The exact source/document inventory below is generated by comparing SHA256 hashes against the pre-implementation snapshot. No source file was renamed, moved or deleted. Dependencies, migrations, original design assets and environment files were not changed. Generated runtime artifacts are listed after the inventory.
+
+| Action | File |
+|---|---|
+| Created | `app/Http/Controllers/Admin/ArticleCmsController.php` |
+| Created | `app/Http/Controllers/Admin/CategoryCmsController.php` |
+| Created | `app/Http/Controllers/Admin/PageCmsController.php` |
+| Modified | `app/Http/Controllers/Public/ArticleController.php` |
+| Modified | `app/Http/Controllers/Public/ListingController.php` |
+| Modified | `app/Http/Controllers/Public/PageController.php` |
+| Modified | `app/Http/Controllers/Public/SearchController.php` |
+| Modified | `app/Http/Middleware/PreventPrivateResponseCaching.php` |
+| Created | `app/Http/Requests/Admin/Cms/ArticleActionRequest.php` |
+| Created | `app/Http/Requests/Admin/Cms/SaveArticleRequest.php` |
+| Created | `app/Http/Requests/Admin/Cms/SaveCategoryRequest.php` |
+| Created | `app/Http/Requests/Admin/Cms/SavePageRequest.php` |
+| Modified | `app/Policies/ArticlePolicy.php` |
+| Modified | `app/Providers/AppServiceProvider.php` |
+| Created | `app/Services/ArticleCmsService.php` |
+| Created | `app/Services/CategoryCmsService.php` |
+| Created | `app/Services/PageCmsService.php` |
+| Modified | `app/Services/PublicContentResolverService.php` |
+| Created | `app/Support/CmsContent.php` |
+| Modified | `app/Support/InputSanitizer.php` |
+| Modified | `app/Support/PublicArticlePresenter.php` |
+| Modified | `app/Support/ReservedRoutes.php` |
+| Modified | `docs/API.md` |
+| Modified | `docs/ARCHITECTURE.md` |
+| Modified | `docs/BACKEND.md` |
+| Modified | `docs/CHANGELOG.md` |
+| Modified | `docs/DATABASE.md` |
+| Modified | `docs/EDITORIAL_POLICY.md` |
+| Modified | `docs/ERD.md` |
+| Modified | `docs/FRONTEND.md` |
+| Modified | `docs/PERFORMANCE.md` |
+| Modified | `docs/SECURITY.md` |
+| Modified | `docs/SEO.md` |
+| Modified | `docs/TASKS.md` |
+| Modified | `docs/TESTING.md` |
+| Modified | `docs/UI_UX.md` |
+| Modified | `public/assets/css/admin-foundation.css` |
+| Modified | `public/assets/js/admin-foundation.js` |
+| Modified | `README.md` |
+| Created | `resources/views/admin/cms/articles/edit.blade.php` |
+| Created | `resources/views/admin/cms/articles/index.blade.php` |
+| Created | `resources/views/admin/cms/articles/source.blade.php` |
+| Created | `resources/views/admin/cms/categories/edit.blade.php` |
+| Created | `resources/views/admin/cms/categories/index.blade.php` |
+| Created | `resources/views/admin/cms/history.blade.php` |
+| Created | `resources/views/admin/cms/pages/edit.blade.php` |
+| Created | `resources/views/admin/cms/pages/faq-item.blade.php` |
+| Created | `resources/views/admin/cms/pages/index.blade.php` |
+| Created | `resources/views/components/cms/check.blade.php` |
+| Created | `resources/views/components/cms/field.blade.php` |
+| Modified | `resources/views/frontend/listings/index.blade.php` |
+| Modified | `resources/views/frontend/search/index.blade.php` |
+| Modified | `resources/views/layouts/admin.blade.php` |
+| Modified | `resources/views/layouts/frontend.blade.php` |
+| Modified | `routes/admin.php` |
+| Modified | `routes/web.php` |
+| Created | `tests/Browser/cms.cjs` |
+| Created | `tests/Browser/fixtures.php` |
+| Created | `tests/Browser/public-responsive.cjs` |
+| Created | `tests/Browser/server.php` |
+| Modified | `tests/Feature/CoreBackendFoundationTest.php` |
+| Created | `tests/Feature/NewsCmsTest.php` |
+
+Runtime evidence root: `storage/app/phase08/`; exact retained runtime filenames and sizes are in `artifact-manifest.json`. This contains the baseline/hash inventory, JUnit/log/route evidence, browser/geometry/concurrency results, cleanup/development audit and screenshots, including two early debug captures. `development-audit.json` is a read-only DB count record; `dev-audit.php` is its local helper. Generated password/login and fixture-state files were deleted after QA; temporary image files were deleted by exact recorded storage key. Artisan generated/cleared compiled view/route caches; PHPUnit updated its disposable result cache and normal application/testing logs were appended. These are runtime artifacts rather than product source changes.
+
+### O. Outstanding Requirements
+
+| Requirement | Why pending | Responsible phase | Required action |
+|---|---|---|---|
+| Actual production legal/contact copy | Publisher identity, jurisdiction and approved practices not supplied (D04) | Owner review / 23 | Supply/review truthful copy, then use the completed editor |
+| Default admin/editor role split and retention policy | D09 remains unapproved | Owner / 22 / authorized automation phase | Approve grants/retention; current deny-by-default roles stay unchanged |
+| Cloudflare R2/media upload/optimization | Intentionally outside this CMS phase | 09 | Authorized prompt plus approved R2/storage configuration |
+| Automatic generation/scheduling/seven-day AI lifecycle | No approved execution/retention activation in this phase | 10–12 | Implement approved origin-specific policy and operational jobs |
+| External social dispatch / ads | No live accounts/providers authorized | 13–14 | Approved provider access and later-phase implementation |
+| Advanced SEO/RSS/sitemap/locale alternates | Assigned later scope | 15–17 | Complete truthful discovery/locale contracts |
+| Field performance/full accessibility/hosting deployment | Local CMS proof does not establish production readiness | 18–23 | Authorized measurement/hardening/host verification and release approval |
+
+No outstanding item above blocks the implemented manual CMS acceptance; none is represented as an activated integration or production legal approval.
+
+### P. Final Acceptance Gate
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Article/news/blog/editor/category/page/legal CRUD scope | PASS | Feature tests and real browser form/actions |
+| Editorial review/evidence/approval/manual publication/corrections/withdrawal | PASS | Positive/negative workflow, preview/public output, history checks |
+| Current-scope global frontend integration and metadata | PASS | Settings regression, CMS public assertions, published browser checks |
+| MySQL integrity/ERD/atomicity/no duplicate architecture | PASS | Existing integrity suite, unchanged 14 migrations/38 tables, rollback/concurrency |
+| Authentication/RBAC/validation/XSS/CSRF/private cache | PASS | Existing security suite plus CMS attacks, live revocation and real CSRF |
+| Locked visual identity and responsive usability | PASS for phase scope | Existing shell, viewed captures, 130 recorded geometry checks; owner launch sign-off still pending |
+| Tests, defect retests, prior regression and documentation | PASS | 88/1562, browser result files, synchronized existing documents |
+| Boundary preserved | PASS | No upload/AI/social/ad activation, destructive automation or deployment |
+
+### Q. Phase 09 Readiness
+
+The verified CMS is ready for authorized Phase 09 media work: it already references the existing Media entity and rejects unavailable/private/uncleared images. Phase 09 must supply validated uploads, metadata/rights management, R2 access and delivery, image processing/optimization, reference protection and provider failure tests. Live R2 compatibility is not claimed. Phase 09 has not been started.
+
+Final cleanup: the isolated QA server on port 8008 was stopped; fixture credentials/state and synthetic media were removed. No new development/production administrator account was left behind. Final syntax verification passed for all 28 changed PHP source/test files (excluding Blade, which also compiled successfully); Pint passed on those same paths.
+
+
+No tests have been executed on an application at this planning stage. The build agent must produce evidence for every applicable gate, never fabricate PASS. Test with disposable fixtures, approved sandbox accounts and a real browser; do not make live social posts, paid AI requests or ad clicks without permission.
+
+## Test matrix
+| ID | Coverage | Required checks |
+|---|---|---|
+| QA01 | Environment/build | PHP/Composer compatibility, dependencies, assets, config, routes, migrations |
+| QA02 | Database/ERD | Foreign keys, uniqueness, nullability, state transitions, concurrent publish, rollback, query plans, backup restore |
+| QA03 | Public routes | HTTP status, published data, all navigation, search/category/pagination, article, stories, blog, FAQ, RSS, legal, errors |
+| QA04 | Page editability | Inventory every public route; admin edit -> preview -> publish -> public DOM/cache/SEO -> restore; invalid and unauthorized cases |
+| QA05 | Admin | Every button/form/link/action, list/filter/pagination, validation, role permissions, error/empty states, no fake success |
+| QA06 | AI/editorial | Evidence, malformed output, false sources, conflicts, duplicate, rights, schedule overlap, timeout, quota, no unsafe auto-publish |
+| QA07 | Social | Post-commit trigger, unique jobs, disabled platform, partial failure, 429, unknown result, retry/reconcile, sandbox proof |
+| QA08 | R2 | Upload, MIME, rights, access control, missing object, replacement, cache, unavailable storage |
+| QA09 | Ads | Enabled/disabled, slot IDs, blocked script/no fill, interstitial dismissal, focus, overlay/z-index, CLS, consent where applicable |
+| QA10 | SEO | Canonical, title/description, schema, hreflang if enabled, XML sitemap/news/RSS, robots, status and crawlability |
+| QA11 | Browser/responsive | Real Chromium plus Firefox/WebKit as available; 320/375/768/1024/1440 px representative widths; actual mobile if available; zoom/reflow, keyboard, contrast |
+| QA12 | Security | Auth, CSRF, IDOR, XSS, SSRF, upload, secrets, rate limits, cache isolation, dependency audit |
+| QA13 | Performance | Cold/warm cache, ads on/off, query profile, web vitals, waterfall, layout stability |
+| QA14 | Operations | Scheduler/worker, restart, backup/restore, deployment smoke, rollback |
+
+## Browser execution protocol
+Start the actual application in an isolated test environment, create deterministic test content, sign in with test credentials and navigate all registered routes. Inspect DOM, visual screenshot, computed layout, console and network. Test real interactions: click, type, submit, invalid input, edit and publish, back/forward, refresh and mobile touch/keyboard where available. Assert persisted DB state and matching public UI; compare reference layouts, no overflow, blink, duplicate overlays or broken images. Test failure/retry with controlled network/provider stubs; inspect HTTP codes and unexpected JS errors. Record browser version, viewport, screenshot/log path and outcome. Automation may use an approved browser tool; manual real-browser checks supplement it. If real browser cannot run, mark NOT RUN and block browser acceptance.
+
+## Systematic debugging cycle
+1. Reproduce on known revision with exact steps and inputs; capture error/log/network evidence safely.
+2. Classify severity and trace UI -> request -> controller -> service -> database/provider -> response; isolate root cause, not symptom.
+3. Apply smallest authorized correction; do not suppress exceptions or bypass validation merely to pass tests.
+4. Add regression test; rerun affected tests, then required prior phase gates. Verify in browser for UI defects.
+5. Record before/after evidence, affected files, result and remaining risks. If fix exceeds scope, document blocker and seek approval.
+
+## Evidence format
+`Test ID | phase | environment | command / browser steps | expected | actual | PASS/FAIL/NOT RUN | evidence | defect/fix | rerun`. Run appropriate Laravel tests (e.g. `php artisan test` once installed), lint/static checks, Composer audit and real browser suite; verify actual commands against environment. Keep secrets out of screenshots/logs. Critical/high defects block phase/launch; medium/low exceptions need explicit owner acceptance. Final audit reruns all applicable QA IDs and previous phase gates, not just latest changes.
+
+## Phase 01 foundation execution record (2026-12-04)
+- `php artisan test` (`tests/Unit/ExampleTest.php`, `tests/Feature/ExampleTest.php`, `tests/Feature/FoundationTest.php`): **9 passed (52 assertions)** covering `P01-T01`–`P01-T10` without requiring an unauthorized SQLite or MySQL database (`phpunit.xml` SQLite override removed).
+- `P01-T11` (Database connectivity): **NOT RUN** (owner explicitly kept `D01` pending until Phase 02).
+- `P01-T12` (Browser smoke test): **PASS** via real Chromium (`158.0.0.0`, Playwright MCP) on `http://127.0.0.1:8000/` at `1440×900` and `375×812` (all 6 local requests `200`, 0 console errors, 0 external CDN calls on `/`, jQuery `3.8.0` & Bootstrap `5.3.9` toggle verified, 0 horizontal overflow; `/up` `200`, `/.env` `404`). Note: Laravel's built-in `vendor` `/up` template still loads upstream CDN assets; public app templates do not.
+
+## Phase 02 database & regression execution record (2026-12-04)
+- Executed against isolated MySQL `8.4.9` (`news_app_test`) via `.env.testing` (no SQLite fallback):
+  - `php artisan test` (`ExampleTest`, `FoundationTest`, `DatabaseIntegrityTest`, `MigrationLifecycleTest`): **22 passed (258 assertions)** covering `P02-T01`–`P02-T29` (MySQL connectivity/isolation, fresh/rollback/reapply migrations, PK/FK integrity, unique constraints, `SchemaRules`, mass assignment, encryption/redaction, global Unicode/UTC, InnoDB transactions, deletion rules, reference seeder idempotency, and Phase 01 regression).
+  - Real Chromium browser regression (`P02-T30`): **PASS** (`1440×900` & `375×812`, `GET /` `200`, 0 console errors, 0 overflow, `/up` `200`, `/.env` `404`, `storage/logs/laravel.log` empty).
+  - Full CLI rollback rehearsal (`php artisan migrate:rollback --env=testing --step=14` + reapply) and MySQL `SHOW TABLE STATUS` (`38/38` `InnoDB` + `utf8mb4_unicode_ci`) + `EXPLAIN` (on empty/synthetic table) verified.
+
+## Phase 03 core backend, API & browser verification record (2026-12-04)
+- Executed against isolated MySQL `8.4.9` (`news_app_test`) via `.env.testing`:
+  - `php artisan test` (`ExampleTest`, `FoundationTest`, `DatabaseIntegrityTest`, `MigrationLifecycleTest`, `CoreBackendFoundationTest`): **29 passed (434 assertions)** covering `P03-T01`–`T26` (route uniqueness, HTTP method enforcement `405`, DI container service resolution, published-only visibility, public/operational setting separation, atomic cache invalidation, `AuditLogService` secret redaction, request validation/sanitization, XSS/URL filtering, reserved route guards, global correlation UUID + security headers even on `404`/`405`, `no-store` API caching, zero exposed `/admin` routes, safe JSON exceptions `404`/`405`/`409`/`422`/`503` without SQL/trace leaks, and `api-public` rate limiting `429`) plus full Phase 01 & 02 regressions.
+  - Code quality & dependency checks: `pint --test` (Phase 03 PHP targets) passed (`exit 0`), `composer validate --strict` passed, `composer check-platform-reqs` passed (`PHP 8.5.13`), `composer audit` found 0 advisories.
+  - Real Chromium browser verification (`P03-T27`, `P03-T28`) on `http://127.0.0.1:8000`: `/` (`1440×900` & `375×812`) returned `200`, `lang="en"`, `dir="ltr"`, `0` console errors, `0` horizontal overflow, all 5 local assets `200`, `"Toggle Foundation Check"` interactive DOM state verified, `/api/v1/system/status` & `?locale=bn` returned `200` JSON with `X-Request-ID` & `no-store`, `?locale=zz` & `?locale=ar` returned `422`, `POST /api/v1/system/status` returned `405`, `/admin` & `/.env` returned `404` with global `nosniff` + `SAMEORIGIN` headers, and `/up` returned `200`. `storage/logs/laravel.log` contained only intentional negative-test exception logs (`testing.ERROR` with `correlation_id`).
+
+## Phase 04 authentication, RBAC & browser execution record (2026-12-04)
+- Executed against isolated MySQL `8.4.9` (`news_app_test` / `news_app_dev`):
+  - `php artisan test` (`ExampleTest`, `FoundationTest`, `DatabaseIntegrityTest`, `MigrationLifecycleTest`, `CoreBackendFoundationTest`, `AuthenticationAndRbacTest`): **36 passed (615 assertions)** covering `P04-T01`–`T39` (login availability, valid/invalid/disabled/ungranted login rejection, generic non-enumerating errors, session regeneration, POST logout invalidation, RBAC permissions/Policies/Gates, privilege escalation & last-owner lock protection, live revocation & mid-session disable termination, stale `AuthenticateSession` password-hash invalidation, `PreventRequestForgery` CSRF verification outside unit-test bypass, dual-key throttling `429` & reset, safe internal redirect validation, Bcrypt 72-byte limit & password change device logout, config-gated password recovery tested locally via `Notification::fake()`, CLI `app:provision-admin`, SQL/XSS sanitization, `role_user` composite PK enforcement, and zero secret leaks in `audit_logs` / `laravel.log`). Phase 03's `GET /admin` assertion was updated from `404` to `302 -> /admin/login` (JSON `401`), while `/admin/pages`, `/admin/articles`, and `/api/v1/admin/settings` remain `404`.
+  - Code quality & dependency checks: `pint --test` passed (`exit 0`), `composer validate --strict` valid, `composer check-platform-reqs` passed (`PHP 8.5.13`), `composer audit` `0` advisories.
+  - Real Chromium browser verification (`P04-T40`) on `http://127.0.0.1:8000`: verified guest redirect `/admin -> /admin/login`, empty submit & disabled-account generic error banner, HttpOnly session cookie exclusion from `document.cookie`, owner login -> `/admin`, `Access & Permissions`, `Password Security`, POST `/admin/logout` + browser Back-button `no-store` protection, scoped-account hidden nav + direct `/admin/security/permissions` `403` enforcement, responsive mobile (`375×812`) & desktop (`1440×900`) checks (`0` overflow, `0` unexpected JS/console errors), public `/` & `/api/v1/system/status` `200`, and zero passwords in `storage/logs/laravel.log`. Ephemeral browser test accounts were deleted after testing (`DEV_USERS=0`).
+  - Live SMTP password reset delivery (`D03`), production HTTPS cookie flags (Phase 22), and final visual reference matching (`D08` Phase 05) remain **NOT RUN / PENDING**.
+
+## Phase 05 design analysis, browser baseline & regression record (2026-12-04)
+- **Design reference gate (`P05-T01`–`T06`, `T27`):** **BLOCKED** — verified `E:\news new\design\` does not exist and zero `.webp` or `.make` files exist in `E:\news new\` (`Frontend-Reference.webp` / `gofullpage-localhost-3000-en-2026-12-01-01_58_16(1).webp` and `News Publishing Dashboard(1).make` missing). Phase 06 & Phase 07 visual implementation remain blocked pending `design/` assets (`D08`).
+- **Non-visual architecture, editability & policy mapping (`P05-T07`–`T23`, `T26`):** **PASS** — synchronized component traceability, 17 seeded public page mappings to Phase 02 DB tables and Phase 04 RBAC permissions, red/white/black button/list admin contract, responsive target widths (`320`–`1920`), WCAG 2.2 AA, Bootstrap 5 stacking, non-intrusive ad slot plan, SEO SSR & asset plans across `UI_UX.md` and `FRONTEND.md`.
+- **Browser baseline (`P05-T24`):** **PASS** via Playwright Chromium on `http://127.0.0.1:8000` at Tablet (`768×1024`: `/` `200`, `/api/v1/system/status` `200`, `/admin -> /admin/login` `200`, all local vendor/custom CSS & JS `200`, `0` console errors, `0` horizontal overflow) and Small Mobile (`320×640`: `0` horizontal overflow on `/admin/login`), complementing Phase 04 `1440×900` & `375×812` captures.
+- **Previous-phase regression (`P05-T25`):** **PASS** — `pint --test` passed (`exit 0`), `composer audit` `0` advisories, and `php artisan test` passed **36 passed (615 assertions)** across Phases 01–04.
+
+## Phase 06 acceptance-gate verification & test-environment isolation fix record (2026-12-04)
+- **Design-reference gate (Phase 06 Sections 04/06; carry-over of `P05-T01`–`T06`, `T27`):** **BLOCKED** — re-verified `E:\news new\design\` does not exist and zero `.webp`/`.make`/image assets exist anywhere in the workspace. No Phase 06 public UI implementation was started; no visual tokens, screenshots or design measurements were fabricated.
+- **Defect discovered (host environment, not application code):** initial `php artisan test` run failed **24 failed / 12 passed (128 assertions)**. Root cause: this execution host injects the workspace `.env` values (`APP_ENV=local`, `DB_DATABASE=news_app_dev`, `SESSION_DRIVER=database`, `CACHE_STORE=file`, etc.) as real process environment variables (confirmed absent from HKCU/HKLM registry, i.e. per-process injection). PHPUnit non-forced `<env>` entries and Laravel's immutable Dotenv cannot override real env vars, so `.env.testing` was masked: the suite booted as `local`, failed the `news_app_test` isolation assertions, and lost the unit-test CSRF bypass (`419` on POST).
+- **Root-cause fix (minimal; no assertion weakened, no secrets in tracked files):** added `tests/bootstrap.php` (requires Composer autoload, then force-loads the gitignored `.env.testing` via `Dotenv::createMutable` when present); `phpunit.xml` now uses that bootstrap and sets `force="true"` on every `<env>` entry. Test assertions and application code unchanged.
+- **Rerun:** `php artisan test` → **36 passed (615 assertions)** against isolated MySQL `8.4.9` `news_app_test` (full Phases 01–04 regression incl. generic login error rendering, CSRF, throttling, RBAC, session pinning, migration rollback/reapply). `pint --test tests/bootstrap.php` passed; `composer validate --strict` valid; `composer check-platform-reqs` passed (PHP `8.5.13`); `composer audit` `0` advisories.
+- **Real Chromium gate smoke (Playwright `1.65.2`, Chromium build `1255`) on `http://127.0.0.1:8000`:** `/` `200` at `1440×900` and `375×812` with `0` horizontal overflow; `/up` `200`; `/.env` `404`; guest `/admin` → `/admin/login` `200`; invalid credentials stayed on the login page with the generic alert “The provided credentials are invalid or your account is not authorized for administrative access.” and no stack-trace/SQL/path leak; `0` page errors, `0` failed requests; the single console error was the intentional `/.env` `404` probe. Server access log confirms all local CSS/JS assets `200`. Evidence: `storage/app/browser-evidence/phase06/` (`gate-smoke.cjs`, `results.json`, 3 screenshots; gitignored).
+- **Phase 06 test matrix (`P06-T01`–`T45`):** **NOT RUN / BLOCKED** — public frontend implementation is blocked pending the `design/` references (`D08`); no public CMS routes exist yet beyond the Phase 01 foundation `/`.
+- **Infrastructure note:** the approved isolated MySQL instance was found stopped and was restarted non-destructively (`"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe" --defaults-file="C:\Users\User\AppData\Local\NewsAppMysql84\my.ini"`); it remains listening on `127.0.0.1:3307`. The temporary `php artisan serve` used for the smoke test was stopped afterwards.
+
+## Phase 05.1 corrective re-audit record (2026-12-04)
+- **Design-availability re-check:** **BLOCKED** — fresh workspace-wide search confirmed `E:\news new\design\` still absent and zero `.webp`/`.make` files present; `P05-T01`–`T06` and `T27` remain owner-dependent (`D08`). No repeated failing checks beyond this single fresh verification.
+- **Previous-phase verification:** Phase 04 login error-rendering, login/logout, RBAC and session security confirmed green; no unresolved previous-phase defect. No separate “Phase 04.1” record exists in the workspace; actual Phase 04 state verified directly.
+- **Automated regression (fresh run):** `php artisan test` → **36 passed (615 assertions)** on isolated MySQL `8.4.9` `news_app_test`; the entry-1.8 forced-env isolation mechanism (`tests/bootstrap.php`, `phpunit.xml force="true"`) verified effective.
+- **Browser regression:** same-session real-Chromium gate-smoke evidence reused (`storage/app/browser-evidence/phase06/`, Playwright `1.65.2`): `/` `200` at `1440×900`/`375×812` (0 overflow), `/up` `200`, `/.env` `404`, guest `/admin` → `/admin/login`, generic login error without diagnostics leak, 0 page errors, 0 failed requests. No application code changed since that run; no duplicate browser execution performed.
+- **Phase 05 classification:** `P05-T07`–`T26` **PASS** (20 requirements); `P05-T01`–`T06`, `T27` **BLOCKED** (7 requirements, root cause: design assets never supplied).
+
+## Phase 05.2 D08 final resolution & design-gate PASS (2026-12-04)
+- **Design-reference gate (`P05-T01`–`T06`, `T27`):** **PASS** — owner-supplied assets present at `E:\news new\design\`:
+  - Frontend: `gofullpage-localhost-3000-en-2026-12-01-01_58_16.png` (PNG 1920×2737, SHA256 `4CE18150…B53258`).
+  - Admin: `News Publishing Dashboard.make` (ZIP OK, 9 entries, SHA256 `A9EE4F7E…B8EA6B`); static exports under `storage/app/design-inspection/` (admin screen 2560×2160, thumbnail 400×353).
+- **Inspection evidence:** integrity (magic bytes + hashes), System.Drawing dimensions/pixel samples, WinRT OCR region text; locks recorded in `docs/UI_UX.md` Phase 05.2. Prototype navy/blue accents overridden by approved red/white/black admin contract. Demo content excluded from implementation.
+- **Targeted regression:** `php artisan test --filter=AuthenticationAndRbacTest` → **7 passed (168 assertions)**. Prior full suite **36 passed (615 assertions)** and Chromium gate-smoke evidence remain authoritative; no unnecessary full re-run.
+- **Phase 05 classification (final):** all mandatory Phase 05 requirements **PASS** (27/27). `D08` **RESOLVED**. Phase 06 public UI implementation remains **NOT RUN** pending owner authorization (design gate cleared).
+
+## Phase 06 public frontend execution record (2026-12-04)
+This section supersedes the “NOT RUN / BLOCKED” matrix note above. Historical blocker entries stay in place.
+
+- **Automated:** `php artisan test` after the final featured/latest CSS cap → **54 passed (903 assertions, 15.33s)** on MySQL `news_app_test`. `tests/Feature/PublicFrontendTest.php` is 18 of those tests and covers `P06-T01`–`T36` (homepage and foundation assets, branding, navigation, hero, search match/empty/invalid/XSS/SQL, categories, stories, featured news, latest order, All News pagination, article detail and rich-text safety, missing/draft/scheduled/withdrawn exclusion, legal pages and unpublished 404, footer and social links, media rights, empty database, dynamic metadata and non-production `noindex`, error status, content update without a full cache flush, admin protection, blog/news URL separation, locale switch). `P06-T37`–`T39` are the Phase 01–04 tests in the same run (authentication, database integrity, core backend). No tests were skipped.
+- **Composer (same day, after the CSS cap):** `composer validate --strict` valid; `composer check-platform-reqs` passed on PHP 8.5.13; `composer audit` reported no security vulnerability advisories. Pint was not run in this closing pass.
+- **Browser (`P06-T40`–`T44`):** Microsoft Edge headless `Edg/158.0.4370.45` through CDP against `http://127.0.0.1:8000`. Populated synthetic fixtures (headlines prefixed `[P06 Synthetic Fixture]`, removed afterward) exercised search, empty search, reflected XSS escaping, category, article, blog, All News page 2, about/privacy/faq/contact/editorial/corrections/terms, Bengali and English locale switch, 404, guest `/admin` → `/admin/login`, and mobile nav. Console errors: none, except the expected 404 document. Broken images: none. `href="#"` links: none. Contact forms: 0. Horizontal overflow: false on the measured widths.
+- **Geometry (`P06-T42`):** post-cap remeasure at 375, 768, 1024, 1440, 1920. At 1920: shell 1650, header 114, hero 1570×334, featured image 635×395, latest cards 375, search control 44px tall, pills 36px, overflow false. Screenshots exist from the browser runs. The agent could not decode those PNGs or the design PNG, so this is a measurement comparison, not a viewed pixel match. No design-match percentage is claimed.
+- **Performance (`P06-T45`):** one localhost navigation at 1440 before the CSS cap: DOMContentLoaded 108ms, load 109ms, TTFB 82ms, transfer 22761 bytes, 7 resources, layout-shift score 0. Populated homepage kernel log: 38 queries, 34.27ms, eager-loaded per section (not one query per card). Empty homepage after cleanup: HTTP 200, 3907 bytes, 12 queries / 8.02ms on the earlier empty kernel log. Lighthouse is not installed. These figures are a local lab baseline, not field Core Web Vitals.
+- **Fixture cleanup:** dev content counts for locales, categories, articles, pages, media, settings, navigation items, and the fixture user returned to 0. Follow-up `GET /` was HTTP 200, 3907 bytes, h1 `News Web Application`, empty-state copy present, fixture strings absent.
+
+## Phase 07 admin dashboard execution record (2026-12-04)
+- **Automated:** `php artisan test` after Pint → **67 passed (1176 assertions, 22.10s)** on MySQL `news_app_test` (`127.0.0.1:3307`). `tests/Feature/AdminDashboardTest.php` is 13 of those tests (260 assertions in the earlier filtered run; the full run does not print a per-file assertion total). No tests were skipped or failed. The same run includes `PublicFrontendTest` (18), `AuthenticationAndRbacTest` (7), `DatabaseIntegrityTest` (12), `CoreBackendFoundationTest` (7), `FoundationTest` (7), and `MigrationLifecycleTest` (1).
+- **Two defects fixed before that green run:** switching `actingAs()` inside one test logged the second user out because `AuthenticateSession` stores `password_hash_web`; the test now calls `flushSession()` before each user switch. Cache-Control was asserted as the four directives `no-store`, `no-cache`, `must-revalidate`, and `private`, because Symfony reorders the header. Middleware was not weakened.
+- **Commands:** `php artisan route:list` → 45 routes, no `--columns` flag. Pint `--test` on the Phase 07 PHP paths reported 11 files; Pint then formatted only those files; the suite above is the retest. Project-wide Pint was not applied. Earlier in the phase, `composer validate --strict`, `composer check-platform-reqs` (PHP 8.5.13), and `composer audit` (no advisories) passed. They were not repeated after the style-only Pint pass.
+- **Browser:** Microsoft Edge headless `Edg/158.0.4370.45`, CDP, `http://127.0.0.1:8000`. Guest `/admin` landed on `/admin/login`. A bad password stayed on the login page with the generic credential sentence and no exception text. A valid temporary owner reached Overview. Branding, Navigation, Homepage, Footer, SEO, Password, and Permissions each returned one `h1` and a CSRF token at 1440 with overflow false. A brand value of `<script>alert(1)</script>` stayed on the form with an error and was not present as a raw script tag. Saving hero text “Phase 07 Browser Heading” showed “Homepage settings saved.” and `/` rendered that `h1` without `admin-foundation`. Clearing it restored “News Web Application”. Navigation label “Browser Home” saved and, after the confirm checkbox, deleted. `GET /admin/news` was a safe 404. Logout returned to login, and a following `/admin` stayed on login. Console array was empty. Network list contained only that 404.
+- **Widths:** dashboard overflow false at 320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1366, 1440, 1920. At 768 and above, `scrollWidth` equals `clientWidth` and both are 15px below the requested width. Public home was measured at 320, 375, 768, 1024, 1440, and 1920 while the temporary heading was still visible. Settings forms were overflow-checked at 1440 only.
+- **Matrix:** P07-T01 through T42 and T50 map to the passing automated suite (dashboard, auth, permissions, branding, media ids, navigation, homepage, footer, SEO, cache, list search/filter/pagination, delete confirmation, XSS, SQL-safe search, mass assignment, CSRF, private cache, public regression, schema). P07-T43, T44, T46, and T47 are the Edge pass. P07-T45 is the computed-color and structure comparison; PNG pixels were not decoded. P07-T48 checked one `h1`, labels, and `noindex`; a full WCAG audit was not run. P07-T49 checked that the public HTML did not include admin CSS. News CMS, category CRUD, page CRUD, uploads, AI, social connections, ads, and advanced SEO are deferred, not failed.
+- **Cleanup:** temporary owner removed from `news_app_dev`. Settings 0, navigation items 0, users 0. Reference seed kept (roles 3, pages 17, locales 2).

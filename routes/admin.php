@@ -1,0 +1,171 @@
+<?php
+
+use App\Http\Controllers\Admin\AiEngineController;
+use App\Http\Controllers\Admin\ArticleCmsController;
+use App\Http\Controllers\Admin\Auth\LoginController;
+use App\Http\Controllers\Admin\Auth\PasswordRecoveryController;
+use App\Http\Controllers\Admin\AutomationController;
+use App\Http\Controllers\Admin\CategoryCmsController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\PageCmsController;
+use App\Http\Controllers\Admin\ResearchController;
+use App\Http\Controllers\Admin\Security\AccessOverviewController;
+use App\Http\Controllers\Admin\Security\PasswordController;
+use App\Http\Controllers\Admin\WebsiteSettingsController;
+use App\Services\ArticleCmsService;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Administrative Routes
+|--------------------------------------------------------------------------
+|
+| Protects /admin/* with session auth, active-account verification, session
+| password-pinning, CSRF protection, and no-store cache headers. Phase 07
+| registers website settings. Phase 08 adds the news/blog/category/page CMS.
+| Phase 09 adds managed media. AI, social connections, ads, and advanced SEO stay deferred.
+|
+*/
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware('no.cache')
+    ->group(function (): void {
+        Route::middleware('guest')->group(function (): void {
+            Route::get('/login', [LoginController::class, 'show'])->name('login');
+            Route::post('/login', [LoginController::class, 'store'])
+                ->middleware('throttle:admin-login')
+                ->name('login.store');
+
+            Route::middleware('admin.recovery')->group(function (): void {
+                Route::get('/forgot-password', [PasswordRecoveryController::class, 'requestForm'])
+                    ->name('password.request');
+                Route::post('/forgot-password', [PasswordRecoveryController::class, 'sendResetLink'])
+                    ->middleware('throttle:password-reset')
+                    ->name('password.email');
+                Route::get('/reset-password/{token}', [PasswordRecoveryController::class, 'resetForm'])
+                    ->name('password.reset');
+                Route::post('/reset-password', [PasswordRecoveryController::class, 'resetPassword'])
+                    ->middleware('throttle:password-reset-submit')
+                    ->name('password.store');
+            });
+        });
+
+        Route::post('/logout', [LoginController::class, 'destroy'])
+            ->middleware('auth')
+            ->name('logout');
+
+        Route::middleware(['auth', 'authenticate.session', 'admin.active'])->group(function (): void {
+            Route::prefix('automation')->name('automation.')->middleware('can:ai.manage')->group(function (): void {
+                $controller = AutomationController::class;
+                Route::get('/settings', [$controller, 'settings'])->name('settings');
+                Route::put('/settings', [$controller, 'save'])->middleware(['can:settings.manage', 'throttle:admin-sensitive'])->name('settings.save');
+                Route::post('/stop', [$controller, 'stop'])->middleware(['can:settings.manage', 'throttle:admin-sensitive'])->name('stop');
+                Route::post('/start', [$controller, 'start'])->middleware('throttle:admin-sensitive')->name('start');
+                Route::post('/tick', [$controller, 'tick'])->middleware('throttle:admin-sensitive')->name('tick');
+                Route::get('/retention', [$controller, 'retention'])->middleware('can:settings.manage')->name('retention');
+                Route::post('/retention/classify', [$controller, 'classify'])->middleware(['can:settings.manage', 'throttle:cms-writes'])->name('retention.classify');
+                Route::post('/retention/{case}/hold', [$controller, 'hold'])->middleware(['can:settings.manage', 'throttle:cms-writes'])->name('retention.hold');
+                Route::get('/', [$controller, 'index'])->name('index');
+                Route::get('/{automation}', [$controller, 'show'])->name('show');
+                Route::post('/{automation}/{action}', [$controller, 'action'])->whereIn('action', ['advance', 'resume', 'cancel', 'reconcile'])->middleware('throttle:admin-sensitive')->name('action');
+            });
+            Route::prefix('research')->name('research.')->middleware('can:ai.manage')->group(function (): void {
+                $controller = ResearchController::class;
+                Route::get('/sources', [$controller, 'sources'])->name('sources');
+                Route::get('/sources/create', [$controller, 'sourceForm'])->name('sources.create');
+                Route::post('/sources', [$controller, 'sourceSave'])->middleware('throttle:cms-writes')->name('sources.store');
+                Route::get('/sources/{source}/edit', [$controller, 'sourceForm'])->name('sources.edit');
+                Route::put('/sources/{source}', [$controller, 'sourceSave'])->middleware('throttle:cms-writes')->name('sources.update');
+                Route::get('/', [$controller, 'index'])->name('index');
+                Route::get('/create', [$controller, 'create'])->name('create');
+                Route::post('/', [$controller, 'store'])->middleware('throttle:admin-sensitive')->name('store');
+                Route::get('/{research}', [$controller, 'show'])->name('show');
+                Route::post('/{research}/claims', [$controller, 'claim'])->middleware('throttle:cms-writes')->name('claim');
+                Route::post('/{research}/claims/{claim}/retire', [$controller, 'retire'])->middleware('throttle:cms-writes')->name('retire');
+                Route::post('/{research}/cancel', [$controller, 'cancel'])->middleware('throttle:admin-sensitive')->name('cancel');
+                Route::post('/{research}/review', [$controller, 'review'])->middleware('throttle:admin-sensitive')->name('review');
+                Route::post('/{research}/draft', [$controller, 'draft'])->middleware('throttle:admin-sensitive')->name('draft');
+            });
+            Route::prefix('ai')->name('ai.')->middleware('can:ai.manage')->group(function (): void {
+                Route::get('/providers', [AiEngineController::class, 'index'])->name('providers.index');
+                Route::get('/providers/create', [AiEngineController::class, 'create'])->name('providers.create');
+                Route::post('/providers', [AiEngineController::class, 'store'])->middleware('throttle:admin-sensitive')->name('providers.store');
+                Route::get('/providers/{provider}/edit', [AiEngineController::class, 'edit'])->name('providers.edit');
+                Route::put('/providers/{provider}', [AiEngineController::class, 'update'])->middleware('throttle:admin-sensitive')->name('providers.update');
+                Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'models', 'default'])->middleware('throttle:admin-sensitive')->name('providers.action');
+                Route::get('/generate', [AiEngineController::class, 'generateForm'])->name('generate');
+                Route::post('/generate', [AiEngineController::class, 'generate'])->middleware('throttle:admin-sensitive')->name('generate.store');
+                Route::get('/runs', [AiEngineController::class, 'history'])->name('runs.index');
+                Route::get('/runs/{run}', [AiEngineController::class, 'show'])->name('runs.show');
+                Route::post('/runs/{run}/draft', [AiEngineController::class, 'saveDraft'])->middleware('throttle:admin-sensitive')->name('runs.draft');
+                Route::post('/runs/{run}/cancel', [AiEngineController::class, 'cancel'])->middleware('throttle:admin-sensitive')->name('runs.cancel');
+            });
+            Route::middleware('can:media.manage')->group(function (): void {
+                Route::get('/media/storage', [MediaController::class, 'storage'])->name('media.storage');
+                Route::post('/media/storage/verify', [MediaController::class, 'verify'])->middleware('throttle:admin-sensitive')->name('media.verify');
+                Route::post('/media/reconcile', [MediaController::class, 'reconcile'])->middleware('throttle:admin-sensitive')->name('media.reconcile');
+                Route::resource('media', MediaController::class)->parameters(['media' => 'media'])->only(['index', 'create', 'store', 'edit', 'update'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
+                Route::post('/media/{media}/replace', [MediaController::class, 'replace'])->middleware('throttle:cms-writes')->name('media.replace');
+                Route::post('/media/{media}/actions/{action}', [MediaController::class, 'action'])->whereIn('action', ['release', 'delete'])->middleware('throttle:admin-sensitive')->name('media.action');
+                Route::get('/media/{media}/preview', [MediaController::class, 'preview'])->name('media.preview');
+            });
+            Route::resource('articles', ArticleCmsController::class)->except(['show', 'destroy'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
+            Route::get('/articles/{article}/preview', [ArticleCmsController::class, 'preview'])->name('articles.preview');
+            Route::post('/articles/{article}/actions/{action}', [ArticleCmsController::class, 'action'])
+                ->whereIn('action', ArticleCmsService::ACTIONS)->middleware('throttle:admin-sensitive')->name('articles.action');
+            Route::middleware('can:categories.manage')->group(function (): void {
+                Route::resource('categories', CategoryCmsController::class)->except('show')->middlewareFor(['store', 'update', 'destroy'], 'throttle:cms-writes');
+            });
+            Route::middleware('can:pages.manage')->group(function (): void {
+                Route::resource('pages', PageCmsController::class)->except(['show', 'destroy'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
+                Route::get('/pages/{page}/preview', [PageCmsController::class, 'preview'])->name('pages.preview');
+                Route::post('/pages/{page}/actions/{action}', [PageCmsController::class, 'action'])
+                    ->whereIn('action', ['publish', 'archive', 'delete'])->middleware('throttle:admin-sensitive')->name('pages.action');
+            });
+            Route::get('/', DashboardController::class)->name('dashboard');
+            Route::get('/security/password', [PasswordController::class, 'edit'])->name('password.edit');
+            Route::put('/security/password', [PasswordController::class, 'update'])
+                ->middleware('throttle:admin-sensitive')
+                ->name('password.update');
+            Route::get('/security/permissions', AccessOverviewController::class)
+                ->middleware('can:settings.manage')
+                ->name('security.permissions');
+
+            Route::middleware('can:settings.manage')->group(function (): void {
+                Route::get('/settings/branding', [WebsiteSettingsController::class, 'branding'])->name('settings.branding');
+                Route::put('/settings/branding', [WebsiteSettingsController::class, 'updateBranding'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.branding.update');
+
+                Route::get('/settings/navigation', [WebsiteSettingsController::class, 'navigation'])->name('settings.navigation');
+                Route::post('/settings/navigation', [WebsiteSettingsController::class, 'storeNavigation'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.navigation.store');
+                Route::get('/settings/navigation/{navigationItem}/edit', [WebsiteSettingsController::class, 'editNavigation'])
+                    ->name('settings.navigation.edit');
+                Route::put('/settings/navigation/{navigationItem}', [WebsiteSettingsController::class, 'updateNavigation'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.navigation.update');
+                Route::delete('/settings/navigation/{navigationItem}', [WebsiteSettingsController::class, 'destroyNavigation'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.navigation.destroy');
+
+                Route::get('/settings/homepage', [WebsiteSettingsController::class, 'homepage'])->name('settings.homepage');
+                Route::put('/settings/homepage', [WebsiteSettingsController::class, 'updateHomepage'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.homepage.update');
+
+                Route::get('/settings/footer', [WebsiteSettingsController::class, 'footer'])->name('settings.footer');
+                Route::put('/settings/footer', [WebsiteSettingsController::class, 'updateFooter'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.footer.update');
+
+                Route::get('/settings/seo', [WebsiteSettingsController::class, 'seo'])->name('settings.seo');
+                Route::put('/settings/seo', [WebsiteSettingsController::class, 'updateSeo'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.seo.update');
+            });
+        });
+    });

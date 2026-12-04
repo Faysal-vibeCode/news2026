@@ -1,0 +1,147 @@
+/* Phase 07 administrative shell. Red, white, and black. No public-page styles. */
+:root {
+    --admin-red: #b91c1c;
+    --admin-red-hover: #991b1b;
+    --admin-black: #111111;
+    --admin-white: #ffffff;
+    --admin-muted-bg: #f8f9fa;
+    --admin-border: #d4d4d8;
+    --admin-text: #111111;
+    --admin-text-muted: #4b5563;
+}
+
+body.admin-surface {
+    background-color: var(--admin-muted-bg);
+    color: var(--admin-text);
+    min-height: 100vh;
+}
+
+.admin-header-bar {
+    background-color: var(--admin-black);
+    color: var(--admin-white);
+    border-bottom: 3px solid var(--admin-red);
+}
+
+.admin-card {
+    background-color: var(--admin-white);
+    border: 1px solid var(--admin-border);
+    border-top: 4px solid var(--admin-red);
+    border-radius: 0.375rem;
+}
+
+.btn-admin-red {
+    background-color: var(--admin-red);
+    border-color: var(--admin-red);
+    color: var(--admin-white);
+    font-weight: 600;
+}
+
+.btn-admin-red:hover,
+.btn-admin-red:focus-visible {
+    background-color: var(--admin-red-hover);
+    border-color: var(--admin-red-hover);
+    color: var(--admin-white);
+}
+
+.btn-admin-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--admin-black);
+    border-radius: 0.25rem;
+    background-color: var(--admin-white);
+    color: var(--admin-black);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btn-admin-nav:hover,
+.btn-admin-nav:focus-visible {
+    background-color: var(--admin-black);
+    color: var(--admin-white);
+}
+
+.btn-admin-nav.is-active {
+    background-color: var(--admin-red);
+    border-color: var(--admin-red);
+    color: var(--admin-white);
+}
+
+.admin-list-row {
+    border-bottom: 1px solid var(--admin-border);
+    padding: 0.75rem 0;
+}
+
+.admin-list-row:last-child {
+    border-bottom: 0;
+}
+
+.form-control:focus,
+.btn:focus-visible,
+.btn-admin-nav:focus-visible {
+    box-shadow: 0 0 0 0.2rem rgba(185, 28, 28, 0.25);
+    outline: 2px solid var(--admin-black);
+    outline-offset: 1px;
+}
+
+.admin-nav-label {
+    margin-top: 0.75rem;
+    color: var(--admin-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.admin-header-bar .small {
+    overflow-wrap: anywhere;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-surface .form-control,
+.admin-surface .form-select,
+.admin-surface .btn,
+.admin-surface .btn-admin-nav {
+    min-height: 44px;
+}
+
+.admin-surface .btn-admin-nav {
+    white-space: normal;
+    text-align: left;
+}
+
+.admin-surface .form-check.admin-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-left: 0;
+}
+
+.admin-surface .form-check.admin-check .form-check-input {
+    float: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+.admin-surface main, .admin-surface fieldset { min-width: 0; }
+.admin-surface td { overflow-wrap: anywhere; max-width: 24rem; }
+.admin-surface summary { cursor: pointer; padding-block: .5rem; }
+.admin-surface textarea { resize: vertical; }
+.admin-media-thumb { width: 80px; height: 64px; object-fit: contain; background: #f1f1f1; }
+.admin-media-table { min-width: 740px; }
+.admin-ai-table { min-width: 640px; }
+.admin-ai-output { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-height: 36rem; overflow-y: auto; }
+.admin-ai-copy { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65; }
+.admin-ai-detail { overflow-wrap: anywhere; }
+.admin-media-preview { display: block; max-width: 100%; max-height: 360px; width: auto; height: auto; }
+.admin-picker-frame { width: 100%; height: 65vh; border: 0; display: block; }
+.admin-surface .form-check-input:checked { background-color: var(--admin-red); border-color: var(--admin-red); }
+.admin-surface .form-check-input:focus { border-color: var(--admin-red); box-shadow: 0 0 0 .2rem rgba(185, 28, 28, .25); }

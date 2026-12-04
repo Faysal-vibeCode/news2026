@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Requests\Admin\Settings;
+
+use App\Services\AdminWebsiteSettingsService;
+use App\Support\PublicNavigation;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class SaveNavigationItemRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user() !== null && $this->user()->hasPermission('settings.manage');
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $sort = $this->input('sort_order');
+        $this->merge([
+            'label' => is_string($this->input('label')) ? trim($this->input('label')) : $this->input('label'),
+            'is_enabled' => $this->boolean('is_enabled'),
+            'open_in_new_tab' => $this->boolean('open_in_new_tab'),
+            'sort_order' => $sort === null || $sort === '' ? 0 : $sort,
+            'route_key' => $this->input('route_key') === '' ? null : $this->input('route_key'),
+            'category_slug' => $this->input('category_slug') === '' ? null : $this->input('category_slug'),
+            'external_url' => is_string($this->input('external_url')) ? trim($this->input('external_url')) : $this->input('external_url'),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'label' => ['required', 'string', 'max:80', 'not_regex:/[<>]/'],
+            'menu_group' => ['required', Rule::in(AdminWebsiteSettingsService::MENU_GROUPS)],
+            'locale' => ['required', 'string', Rule::exists('locales', 'code')->where(fn ($query) => $query->where('is_active', true))],
+            'destination_type' => ['required', Rule::in(['route', 'category', 'external'])],
+            'route_key' => ['nullable', 'required_if:destination_type,route', 'string', Rule::in(PublicNavigation::routeKeys())],
+            'category_slug' => ['nullable', 'required_if:destination_type,category', 'string', 'max:200', 'regex:/^[A-Za-z0-9\-]+$/'],
+            'external_url' => ['nullable', 'required_if:destination_type,external', 'string', 'max:500'],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:9999'],
+            'is_enabled' => ['required', 'boolean'],
+            'open_in_new_tab' => ['required', 'boolean'],
+        ];
+    }
+}

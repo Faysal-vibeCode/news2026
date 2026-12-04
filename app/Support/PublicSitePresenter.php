@@ -1,0 +1,210 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\AdPlacement;
+use App\Models\Media;
+
+/**
+ * Public site chrome composed from the cached settings bundle.
+ */
+final class PublicSitePresenter
+{
+    /**
+     * @param  array<string, mixed>  $bundle
+     * @return array<string, mixed>
+     */
+    public function compose(array $bundle): array
+    {
+        $settings = is_array($bundle['settings'] ?? null) ? $bundle['settings'] : [];
+        $brand = $this->text($settings['site.brand_name'] ?? null) ?? (string) config('app.name');
+        $navigation = is_array($bundle['navigation'] ?? null) ? $bundle['navigation'] : [];
+        $logo = isset($settings['site.logo_media_id']) ? Media::find($settings['site.logo_media_id']) : null;
+
+        return [
+            'brand' => $brand,
+            'tagline' => $this->text($settings['site.tagline'] ?? null),
+            'logo_url' => PublicMediaPresenter::publicUrl($logo),
+            'logo_set' => PublicMediaPresenter::imageSet($logo),
+            'favicon_url' => $this->mediaUrl($settings['site.favicon_media_id'] ?? null),
+            'email' => $this->email($settings['site.public_email'] ?? null),
+            'phone' => $this->phone($settings['site.public_phone'] ?? null),
+            'address' => $this->text($settings['site.public_address'] ?? null),
+            'copyright' => $this->text($settings['site.copyright_text'] ?? null) ?? '© '.now()->year.' '.$brand,
+            'header_links' => $this->links($navigation['header'] ?? []),
+            'footer_links' => $this->links($navigation['footer'] ?? []),
+            'legal_links' => $this->links($navigation['legal'] ?? []),
+            'social_links' => $this->links($navigation['social'] ?? []),
+            'locales' => is_array($bundle['active_locales'] ?? null) ? $bundle['active_locales'] : [],
+            'settings' => $settings,
+            'active_ad_keys' => AdPlacement::query()->where('is_active', true)->pluck('placement_key')->all(),
+        ];
+    }
+
+    public static function robots(?string $pageDirective, ?bool $articleIndex, bool $isSearch): string
+    {
+        if (! app()->environment('production')) {
+            return 'noindex, nofollow';
+        }
+
+        if ($isSearch) {
+            return 'noindex, follow';
+        }
+
+        if ($articleIndex === false) {
+            return 'noindex, follow';
+        }
+
+        if (is_string($pageDirective) && str_contains(strtolower($pageDirective), 'noindex')) {
+            return $pageDirective;
+        }
+
+        return 'index, follow';
+    }
+
+    /**
+     * @return array{title: string, description: ?string, canonical: string, robots: string, og_type: string, image: ?string, og_title: ?string, og_description: ?string}
+     */
+    public static function document(
+        string $title,
+        ?string $description,
+        string $canonical,
+        string $robots,
+        string $ogType = 'website',
+        ?string $image = null,
+        ?string $ogTitle = null,
+        ?string $ogDescription = null
+    ): array {
+        $formattedOgTitle = self::formatTitle($ogTitle);
+
+        return [
+            'title' => self::formatTitle($title) ?? (string) config('app.name'),
+            'description' => PublicArticlePresenter::metaDescription($description),
+            'canonical' => $canonical,
+            'robots' => $robots,
+            'og_type' => $ogType,
+            'image' => $image,
+            'og_title' => $formattedOgTitle,
+            'og_description' => self::socialDescription($ogDescription),
+        ];
+    }
+
+    private static function formatTitle(?string $title): ?string
+    {
+        if ($title === null) {
+            return null;
+        }
+
+        $appName = (string) config('app.name');
+        $cleanTitle = trim($title);
+        if ($cleanTitle === '') {
+            return null;
+        }
+
+        return $cleanTitle === $appName ? $appName : $cleanTitle.' — '.$appName;
+    }
+
+    private static function socialDescription(?string $description): ?string
+    {
+        if ($description === null) {
+            return null;
+        }
+
+        $stripped = trim((string) preg_replace('/\s+/u', ' ', strip_tags($description)));
+        if ($stripped === '') {
+            return null;
+        }
+
+        return mb_strlen($stripped) > 200 ? mb_substr($stripped, 0, 200) : $stripped;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array{label: string, href: string, external: bool, current: bool}>
+     */
+    private function links(mixed $items): array
+    {
+        if (! is_array($items)) {
+            return [];
+        }
+
+        $links = [];
+
+        foreach ($items as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $href = PublicNavigation::resolveHref(
+                is_string($item['route_key'] ?? null) ? $item['route_key'] : null,
+                is_string($item['url'] ?? null) ? $item['url'] : null
+            );
+            $label = $this->text($item['label'] ?? null);
+
+            if ($href === null || $label === null) {
+                continue;
+            }
+
+            $links[] = [
+                'label' => $label,
+                'href' => $href,
+                'external' => (bool) ($item['open_in_new_tab'] ?? false) || $this->isOffsite($href),
+                'current' => PublicNavigation::isCurrent($href),
+            ];
+        }
+
+        return $links;
+    }
+
+    private function isOffsite(string $href): bool
+    {
+        $host = parse_url($href, PHP_URL_HOST);
+        if (! is_string($host) || $host === '') {
+            return false;
+        }
+
+        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+
+        return ! is_string($appHost) || $appHost === '' || strcasecmp($host, $appHost) !== 0;
+    }
+
+    private function mediaUrl(mixed $id): ?string
+    {
+        if (! is_numeric($id) || (int) $id <= 0) {
+            return null;
+        }
+
+        return PublicMediaPresenter::publicUrl(Media::query()->find((int) $id));
+    }
+
+    private function email(mixed $value): ?string
+    {
+        $text = $this->text($value);
+        if ($text === null || filter_var($text, FILTER_VALIDATE_EMAIL) === false) {
+            return null;
+        }
+
+        return $text;
+    }
+
+    private function phone(mixed $value): ?string
+    {
+        $text = $this->text($value);
+        if ($text === null) {
+            return null;
+        }
+
+        return mb_strlen($text) > 40 ? mb_substr($text, 0, 40) : $text;
+    }
+
+    private function text(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+}

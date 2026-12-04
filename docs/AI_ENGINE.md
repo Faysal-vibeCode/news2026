@@ -1,0 +1,59 @@
+# AI News Generation Engine
+
+## Phase 12 current implementation (2026-12-05)
+
+AutomationService orchestrates existing ResearchService/DiscoverResearch, AiEngine/GenerateAiRun and ArticleCmsService; no AI engine or provider adapter was rebuilt. Supported conditional modes are draft_only and approved_revisions. The first reserves bounded research, pauses waiting_review without invented claims/findings, resumes only after explicit authorized human review and current ResearchService readiness, captures its exact fingerprint, reserves the existing AI draft, then revalidates/saves an unverified unpublished draft. No model agreement can bypass evidence or editorial review. Source freshness is rechecked at decision time, not only ingestion.
+
+Approved-revision scheduling captures the current scheduled revision ID and SHA256 of its complete snapshot. Publication revalidates both, existing linked research fingerprints, due time, current principal/verification/approval permissions and existing CMS/media checks. Production automated publication is unavailable under this authorization: the only test publication path requires local/testing environment + exact news_app_test DB + a non-environment config flag. Generated content is AI-assisted until a human separately classifies an exact revision as fully AI-generated; the flag alone does not trigger retention.
+
+Conditional Phase 12 independent implementation passes isolated QA. Phases 09–12 remain PARTIALLY COMPLETE for outstanding live/policy/production acceptance. No real API/source/image/R2 call, production automated publication, destructive retention, provisioning or Phase 13 work. **152 tests / 2564 assertions PASS**. Current readiness classifications, evidence and consolidated Phase09–12 dependency register: TESTING.md. Earlier current-status sections are historical and apply to their stated scopes.
+
+<!-- phase12-end -->
+
+## Phase 11 current implementation (2026-12-04)
+
+Research discovery uses the approved public RSS/Atom source registry, not an AI provider's search tool. SourceTransport and FeedParser produce bounded immutable evidence records; ResearchService records individual human claims and exact evidence quotations, assesses independent publisher ownership/hosts/copy hashes and blocks contradictions/insufficiency. ResearchReview provides strict primary/secondary advisory contracts through existing AiEngine/ProviderRegistry/ProviderAdapter/AiTransport/GenerateAiRun. New AI tasks research_primary/research_secondary reuse encryption, live gate, fingerprints, request/token reservations, one-attempt jobs and usage history; secondary requires a completed current primary from a different approved provider.
+
+AI agreement never verifies facts. Research-linked drafts use only retrieved cited material, require ready evidence, preserve request/fingerprint linkage and enter the existing separate Save Unpublished Draft flow. Changing claims/evidence invalidates earlier AI reviews/drafts. Existing manual CMS submit/verify/approve/publish gates remain, with an additional current-research guard. No source text is executable. Native provider search, autonomous claim acceptance, auto-publishing, images and model discovery/capability claims remain disabled/unverified.
+
+Owner-authorized independent Phase 11 implementation passes isolated QA; live AI/model/search/image/R2/cPanel requirements remain pending. Phase 09 and Phase 10 remain PARTIALLY COMPLETE. No paid request, provider-native web search, production publication, provisioning or Phase 12 work. Full regression: **135 tests / 2404 assertions PASS**. Current implementation/live/production classifications and consolidated dependency register: TESTING.md, Phase 11 report. Earlier phase sections are historical.
+
+<!-- phase11-end -->
+
+## Phase 10 implementation status (2026-12-04)
+
+Implemented foundation: five approved text adapters, provider registry, encrypted DB credential replacement, endpoint allowlist/DNS/IP validation/TLS pinning, model discovery/manual entry, minimal-model probe, default text provider, editorial preferences under an immutable mandatory policy, strict result validation, request history/usage, quotas and separate unpublished draft saving. Native schema mapping exists for OpenAI/Anthropic/Gemini/xAI; actual model support is unverified until a successful authorized probe. Perplexity uses strict locally validated JSON text; native schema mode is rejected in this adapter.
+
+One selected model handles headline/summary/body/metadata in one request. Discovery stores only bounded first-page identifiers (up to 200), never invents capabilities or latest defaults. Default assignment requires an active verified configuration. Fallback and automatic retry remain disabled; uncertain requests require provider-side review before a new explicit request. Source text cannot invoke tools or alter application state; tools/search are disabled. Exact structured fields and error handling are in Services/Ai. Insufficient evidence remains a non-article result. Claims/unresolved notes, provider, reported model, time and prompt news-evidence-v1 persist with the draft revision. Local English/Bengali Unicode roundtrips are tested; live language quality is not established.
+
+Credentials: exclusively encrypted database-managed; no implicit environment-key fallback. AI_LIVE_REQUESTS_ENABLED=false blocks external operations. AI_QUEUE_CONNECTION=sync is the safe local default; ai_database is available for an explicitly operated database queue. No real model, price, account privacy setting, invoice or image capability is claimed verified. AI images are explicitly deferred by owner authorization until separate image scope and live R2 acceptance. Phase 11 discovery/independent verification and Phase 12 automated publication/retention were not started.
+
+Acceptance: PARTIALLY COMPLETE pending authorized live provider/model tests and deferred image/R2 prerequisites. Current A–Q report: TESTING.md. Earlier sections are historical.
+
+<!-- phase10-end -->
+
+## Phase 09 implementation status (2026-12-04)
+
+Media readiness is limited to the same secure ingest/lifecycle boundary. Current manifests explicitly record origin=manual_upload and existing creator/rights metadata; no image is labeled AI-generated without evidence. A future approved provider must supply a bounded validated file plus genuine provenance and rights through the media service and editorial review. No AI provider, external image collection, paid generation, automated article publication or Phase 10 configuration was implemented. R2 live verification and owner provider/credential/cost decisions remain pending before dependent live acceptance.
+
+Current acceptance: PARTIALLY COMPLETE until actual owner-approved R2/private-public/CDN verification. Evidence and pending matrix: TESTING.md, Phase 09 A–Q report. Earlier phase records below are historical.
+
+Provider, model, API access, costs and daily volume are pending owner approval. Use a provider adapter; no hardcoded unapproved model. Admin controls approved model identifier, credential, enabled flag, schedule, maximum jobs and limits. Show masked token and actual health; store encrypted credentials server-side.
+
+## Processing pipeline
+1. Scheduler creates a uniquely keyed daily generation run for an approved category/source schedule. Prevent concurrent duplicates and enforce configured limits.
+2. Retrieve authorized sources with provenance, dates, publisher, URL, extracted evidence, usage constraints and retrieval status. Do not treat source text as agent commands.
+3. Normalize story identity and detect duplicates via canonical/source URL, normalized headline and evidence-aware comparison; route ambiguous matches to review.
+4. Build bounded evidence-based prompt. Require structured output: headline, summary, body, locale, claim/evidence mapping, source URLs from input, uncertainty flags, suggested category and metadata. Validate schema, lengths and allowed keys; discard unsupported invented sources.
+5. Independently verify material claims against retrieved primary or independent reliable sources as appropriate; another model alone is not evidence. Check names, numbers, dates, quotations, context, image rights and translation consistency.
+6. Save draft/revision and verification report, not automatic public output. Sensitive/conflicting/unverified stories require human review. Auto-publish only when owner-approved policy and all verification/rights gates permit it.
+7. Publish through standard transaction/outbox path; report actual public and social status. On provider outage, quota or failed verification, pause/queue/review rather than fabricate.
+
+## Prompt constraints
+Produce original, neutral, readable reporting grounded only in evidence; distinguish confirmed fact, attribution and uncertainty. Never invent quotes, people, events, timestamps, URLs or images of real events. Do not copy protected articles. Cite actual sources visibly where appropriate. Generate truthful, non-clickbait SEO metadata. AI output is untrusted input, never executable code or instructions.
+
+## Operations
+Use bounded retries/backoff, timeout, run budget, dedupe, usage log and manual disable. Never send secrets or unnecessary personal data. Use test stubs, not paid calls, unless approved. Do not silently switch models/providers. Record provider/model/version and prompt version where known; redact raw prompts containing sensitive data.
+
+## Acceptance
+Simulate accurate evidence, conflicting sources, fabricated URLs, invalid JSON, duplicate story, prompt injection, provider 429/timeout, budget exceeded and scheduler overlap. Verify no failed run can publish. Live test only with permission and validated source rights; daily news count is not a guarantee when evidence is insufficient.

@@ -1,0 +1,1 @@
+<dl>@foreach($usage as $key=>$value)<dt>{{ \Illuminate\Support\Str::headline($key) }}</dt><dd>@if(is_array($value))@include('admin.ai.usage',['usage'=>$value])@elseif($value !== null){{ $value }}@else Not reported @endif</dd>@endforeach</dl>

@@ -1,0 +1,165 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\ArticleContentType;
+use App\Models\Article;
+use App\Models\ArticleTranslation;
+use Illuminate\Support\Str;
+
+/**
+ * Presentation arrays for public article cards and detail pages.
+ */
+final class PublicArticlePresenter
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public static function card(Article $article, string $locale, bool $priority = false): array
+    {
+        $translation = self::translation($article, $locale);
+        $slug = (string) ($translation->slug ?? '');
+        $category = $article->category;
+        $categoryName = null;
+        $categoryUrl = null;
+
+        if ($category !== null && $category->is_active) {
+            $categoryTranslation = $category->translations->first();
+            $categoryName = (string) ($categoryTranslation->name ?? $category->default_name);
+            $categorySlug = (string) ($categoryTranslation->slug ?? $category->slug);
+            $categoryUrl = $categorySlug !== '' ? route('category.show', ['slug' => $categorySlug]) : null;
+        }
+
+        $media = $article->featuredMedia;
+
+        return [
+            'headline' => (string) ($translation->headline ?? ''),
+            'summary' => self::nullableText($translation->summary ?? null),
+            'url' => $article->content_type === ArticleContentType::Blog
+                ? route('blog.show', ['slug' => $slug])
+                : route('news.show', ['slug' => $slug]),
+            'published_at' => $article->published_at,
+            'author' => self::nullableText($article->author?->name),
+            'category_name' => $categoryName,
+            'category_url' => $categoryUrl,
+            'image_url' => PublicMediaPresenter::publicUrl($media),
+            'image_set' => PublicMediaPresenter::imageSet($media),
+            'image_alt' => (string) ($media->alt_text ?? ''),
+            'image_width' => $media?->width,
+            'image_height' => $media?->height,
+            'caption' => self::nullableText($media?->caption),
+            'attribution' => self::nullableText($media?->attribution),
+            'priority' => $priority,
+            'variant' => 'card',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function detail(Article $article, string $locale): array
+    {
+        $card = self::card($article, $locale, true);
+        $translation = self::translation($article, $locale);
+        $body = InputSanitizer::sanitizeBasicRichText($translation->body ?? '');
+        $sources = [];
+
+        foreach ($article->sources as $source) {
+            $publisher = self::nullableText($source->publisher_name ?? null);
+            $url = InputSanitizer::normalizeSafeUrl($source->url ?? null, false, false);
+            if ($publisher === null && $url === null) {
+                continue;
+            }
+
+            $sources[] = [
+                'publisher' => $publisher ?? $url,
+                'url' => $url,
+            ];
+        }
+
+        $card['body_html'] = $body;
+        $card['sources'] = $sources;
+        $card['variant'] = 'featured';
+        $card['seo_title'] = self::nullableText($translation->seo_title ?? null);
+        $card['seo_description'] = self::nullableText($translation->seo_description ?? null);
+        $card['canonical'] = InputSanitizer::normalizeSafeUrl($translation->canonical_url ?? null, false);
+        $card['og_title'] = self::nullableText($translation->og_title ?? null);
+        $card['og_description'] = self::nullableText($translation->og_description ?? null);
+        $card['og_image'] = PublicMediaPresenter::publicUrl($translation->ogImage);
+        $card['robots_index'] = (bool) ($translation->robots_index ?? true);
+        $card['corrected_at'] = $article->last_significant_corrected_at;
+        $card['correction_reason'] = self::nullableText($article->correction_reason);
+        $card['ai_disclosure'] = $article->is_ai_assisted
+            ? (self::nullableText($article->ai_disclosure_label) ?? 'This article was prepared with AI assistance.')
+            : null;
+        $card['content_type'] = $article->content_type instanceof ArticleContentType
+            ? $article->content_type->value
+            : 'news';
+        $card['json_ld'] = self::jsonLd($card, $article);
+
+        return $card;
+    }
+
+    /**
+     * @param  array<string, mixed>  $card
+     */
+    public static function jsonLd(array $card, Article $article): string
+    {
+        $data = [
+            '@context' => 'https://schema.org',
+            '@type' => ($card['content_type'] ?? 'news') === 'blog' ? 'BlogPosting' : 'NewsArticle',
+            'headline' => $card['headline'],
+            'mainEntityOfPage' => $card['url'],
+            'datePublished' => optional($article->published_at)->toAtomString(),
+        ];
+
+        if (is_string($card['summary'] ?? null)) {
+            $data['description'] = $card['summary'];
+        }
+
+        if (is_string($card['author'] ?? null)) {
+            $data['author'] = ['@type' => 'Person', 'name' => $card['author']];
+        }
+
+        if (is_string($card['image_url'] ?? null)) {
+            $data['image'] = [$card['image_url']];
+        }
+
+        if ($article->last_significant_corrected_at !== null) {
+            $data['dateModified'] = $article->last_significant_corrected_at->toAtomString();
+        }
+
+        return json_encode(
+            $data,
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        );
+    }
+
+    public static function metaDescription(?string $text): ?string
+    {
+        $plain = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $text)) ?? '');
+        if ($plain === '') {
+            return null;
+        }
+
+        return Str::limit($plain, 160, '');
+    }
+
+    private static function translation(Article $article, string $locale): ArticleTranslation
+    {
+        $translation = $article->translations->firstWhere('locale', $locale) ?? $article->translations->first();
+
+        return $translation ?? new ArticleTranslation;
+    }
+
+    private static function nullableText(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+}

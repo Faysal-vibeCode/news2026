@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Enums\ArticleContentType;
+use App\Http\Controllers\Controller;
+use App\Services\PublicContentResolverService;
+use App\Support\PublicArticlePresenter;
+use App\Support\PublicSitePresenter;
+use Illuminate\Contracts\View\View;
+
+/**
+ * Public news and blog article pages.
+ */
+class ArticleController extends Controller
+{
+    public function news(string $slug, PublicContentResolverService $content): View
+    {
+        return $this->show($slug, ArticleContentType::News, $content);
+    }
+
+    public function blog(string $slug, PublicContentResolverService $content): View
+    {
+        return $this->show($slug, ArticleContentType::Blog, $content);
+    }
+
+    private function show(string $slug, ArticleContentType $type, PublicContentResolverService $content): View
+    {
+        $locale = app()->getLocale();
+        $article = $content->findPublishedArticleBySlug($locale, $slug, $type);
+
+        if ($article === null) {
+            abort(404);
+        }
+
+        $detail = PublicArticlePresenter::detail($article, $locale);
+        $related = $content->relatedArticles($article, $locale)
+            ->map(fn ($item) => PublicArticlePresenter::card($item, $locale))
+            ->all();
+
+        return view('frontend.articles.show', [
+            'article' => $detail,
+            'related' => $related,
+            'showCategoryPills' => false,
+            'meta' => PublicSitePresenter::document(
+                $detail['seo_title'] ?? $detail['headline'],
+                $detail['seo_description'] ?? $detail['summary'],
+                $detail['canonical'] ?? url()->current(),
+                PublicSitePresenter::robots(null, $detail['robots_index'], false),
+                'article',
+                $detail['og_image'] ?? $detail['image_url'],
+                $detail['og_title'],
+                $detail['og_description']
+            ),
+        ]);
+    }
+}

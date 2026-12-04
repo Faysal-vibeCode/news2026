@@ -1,0 +1,1 @@
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="AI management"><a class="btn btn-outline-dark" href="{{ route('admin.ai.providers.index') }}">Providers</a>@can('articles.manage')<a class="btn btn-outline-dark" href="{{ route('admin.ai.generate') }}">Generate Draft</a>@endcan<a class="btn btn-outline-dark" href="{{ route('admin.ai.runs.index') }}">Generation History</a></nav>

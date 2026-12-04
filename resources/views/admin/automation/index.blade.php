@@ -1,0 +1,6 @@
+@extends('layouts.admin')
+@section('title', 'Automation History')
+@section('content')
+@include('admin.automation.nav')
+<section class="admin-card p-3 p-lg-4"><h1 class="h4">Automation History</h1><form method="GET" class="d-flex flex-wrap gap-2 mb-3"><label for="automation-state" class="visually-hidden">Run state</label><select class="form-select w-auto" id="automation-state" name="state"><option value="">All states</option>@foreach($states as $value)<option value="{{ $value }}" @selected($state === $value)>{{ str_replace('_',' ',$value) }}</option>@endforeach</select><button class="btn btn-outline-dark">Filter</button></form><div class="table-responsive" tabindex="0" role="region" aria-label="Automation runs"><table class="table admin-ai-table"><thead><tr><th>Run</th><th>Mode</th><th>State</th><th>Action</th></tr></thead><tbody>@forelse($runs as $run)<tr><td>#{{ $run->id }} · {{ $run->locale }}</td><td>{{ $run->mode }}</td><td>{{ str_replace('_',' ',$run->state) }}</td><td><a class="btn btn-outline-dark" href="{{ route('admin.automation.show',$run) }}">Review</a></td></tr>@empty<tr><td colspan="4">No automation runs recorded.</td></tr>@endforelse</tbody></table></div>{{ $runs->links() }}</section>
+@endsection

@@ -1,0 +1,12 @@
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "sync:assets": "node -e \"import('node:fs').then(fs=>{fs.mkdirSync('public/assets/vendor/bootstrap',{recursive:true});fs.mkdirSync('public/assets/vendor/jquery',{recursive:true});fs.mkdirSync('public/assets/css',{recursive:true});fs.mkdirSync('public/assets/js',{recursive:true});fs.copyFileSync('node_modules/bootstrap/dist/css/bootstrap.min.css','public/assets/vendor/bootstrap/bootstrap.min.css');fs.copyFileSync('node_modules/bootstrap/dist/js/bootstrap.bundle.min.js','public/assets/vendor/bootstrap/bootstrap.bundle.min.js');fs.copyFileSync('node_modules/jquery/dist/jquery.min.js','public/assets/vendor/jquery/jquery.min.js');fs.copyFileSync('resources/css/app.css','public/assets/css/app.css');fs.copyFileSync('resources/js/app.js','public/assets/js/app.js');})\""
+    },
+    "devDependencies": {
+        "bootstrap": "5.3.9",
+        "jquery": "3.8.0"
+    }
+}
