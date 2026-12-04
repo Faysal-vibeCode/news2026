@@ -4,6 +4,8 @@
 
 **PHASE 13 — PARTIALLY COMPLETE**
 
+The [owner configuration proposal](SOCIAL_AUTOMATION.md#owner-configuration-proposal-2026-12-05) records activation OFF with Facebook Pages and Telegram channels as proposed destinations. Live account, delivery and production acceptance remain pending.
+
 ### A. Phase summary
 
 Workspace E:\news new. Laravel 13.45.0, PHP 8.5.13 and MySQL 8.4.9. Fresh baseline was 171 tests and 2,761 assertions. Phase 12 remains 44/52 passed within its isolated scope. The Phase 13 implementation covers the first-publication consumer, Facebook Pages, X, Telegram and the existing public footer. The complete platform backlog, live delivery and production acceptance remain open. All live transport, R2, live AI, source retrieval, production automation and D09 operations were outside this isolated execution.

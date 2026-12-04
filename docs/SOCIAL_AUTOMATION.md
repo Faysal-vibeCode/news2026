@@ -2,6 +2,29 @@
 
 Phase 13 implements Facebook Pages, X and Telegram channels. The application uses deterministic provider fixtures for local QA. Production transport, destination posting and the distribution master switch all default off. See the [execution report and dependency register](TESTING.md#phase-13-social-distribution-2026-12-05).
 
+## Owner configuration proposal (2026-12-05)
+
+| Setting | Proposal |
+|---|---|
+| Requested activation | OFF |
+| Proposed destinations | Facebook Pages and Telegram channels |
+| Proposed posting delay | 0 minutes |
+| Proposed daily limit | 10 per destination |
+
+Proposed post template
+
+```text
+{headline}
+
+{summary}
+
+Read more: {article_url}
+```
+
+The template is pending runtime implementation. The existing per-destination limit counts delivery attempts, including retries, per UTC day.
+
+Facebook Pages text/link publication requires a Page access token, content creation authority and the applicable post permission. Telegram channel text/link publication uses the Bot API and requires the bot's channel posting permission. Official capability and destination permissions must be verified for every selected platform, and each destination requires explicit authorization. Production live requests and external publication require separate authorization and remain disabled under this proposal. [Meta Page Feed](https://developers.facebook.com/docs/graph-api/reference/page/feed/) · [Telegram sendMessage](https://core.telegram.org/bots/api#sendmessage) · [Telegram channel administrator permissions](https://core.telegram.org/bots/api#chatmemberadministrator)
+
 ## Provider capabilities and authorization
 
 | Destination | Implemented operation | Authorization and verification | Isolated | Live |
