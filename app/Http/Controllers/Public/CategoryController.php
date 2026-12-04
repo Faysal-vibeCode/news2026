@@ -27,6 +27,10 @@ class CategoryController extends Controller
         $description = is_string($translation->description ?? null) ? trim($translation->description) : '';
         $articles = $content->paginatePublishedArticles($locale, 12, null, (int) $category->id);
 
+        if ((request()->attributes->get('advertising.settings')['catalog_approved'] ?? false) && $articles->count() >= 3) {
+            request()->attributes->set('advertising.context', ['category' => $category->id]);
+        }
+
         return view('frontend.categories.show', [
             'categoryName' => $name,
             'categoryDescription' => $description !== '' ? $description : null,

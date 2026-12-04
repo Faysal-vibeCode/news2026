@@ -15,7 +15,6 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
     @if (! empty($article['summary']))
     <p>{{ $article['summary'] }}</p>
     @endif
-    <x-ad-slot placement="in_content_banner" />
     @if (! empty($article['author']) || $published !== null)
     <p class="news-card-meta">
         @if (! empty($article['author']))
@@ -46,7 +45,19 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
     </figure>
     @endif
     @if (! empty($article['body_html']))
+    @php
+        $inlineUnits = app(\App\Services\Advertising\AdDelivery::class)->forRequest(request())['in_content_banner'] ?? [];
+        $inlineParts = $inlineUnits !== [] ? app(\App\Services\Advertising\AdEditorialReview::class)->inlineParts($article['body_html']) : null;
+    @endphp
+    @if ($inlineParts !== null)
+    <div class="article-body">
+        {!! $inlineParts[0] !!}
+        <x-ad-slot placement="in_content_banner" :units="$inlineUnits" />
+        {!! $inlineParts[1] !!}
+    </div>
+    @else
     <div class="article-body">{!! $article['body_html'] !!}</div>
+    @endif
     @endif
     @if (! empty($article['sources']))
     <h2>Sources</h2>

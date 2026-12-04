@@ -1,5 +1,9 @@
 # API & Integration Contracts
 
+## Phase 14 advertising routes
+
+Session and CSRF protected `/admin/ads` routes cover inventory, controls, preview, archive, eligibility review and history under `ads.manage`. `GET/POST /advertising-preferences` reads and saves this browser's first-party preference. `GET /ads.txt` returns a single plain-text authorized record or an empty 404. AdSense reporting has no connected live route. [Provider contracts](ADS_MANAGEMENT.md)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Existing authenticated social connection and callback routes now cover Instagram, LinkedIn, Threads and Pinterest. The eligible destination list can include a LinkedIn member ID or a Pinterest board ID. The X media path uses an independently enabled media.write grant. Official provider endpoints and receipt requirements are listed in [social automation](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization).

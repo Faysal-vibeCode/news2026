@@ -60,7 +60,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['api_key', 'encrypted_credentials', 'bot_token', 'code', 'state']);
+        $exceptions->dontFlash(['api_key', 'encrypted_credentials', 'bot_token', 'code', 'state', 'snippet']);
         $exceptions->dontReport([SocialFailure::class]);
         $exceptions->render(function (SocialFailure $error, Request $request) {
             return $request->expectsJson() ? ApiResponse::error($error->getMessage(), 422) : back()->withErrors(['social' => $error->getMessage()]);

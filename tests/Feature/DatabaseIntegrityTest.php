@@ -586,7 +586,9 @@ class DatabaseIntegrityTest extends TestCase
         $this->assertSame(3, Role::count());
         $this->assertSame(8, Permission::count());
         $this->assertSame(2, Locale::count());
-        $this->assertSame(5, AdPlacement::count());
+        $this->assertSame(7, AdPlacement::count());
+        $this->assertDatabaseHas('ad_placements', ['placement_key' => 'left_sidebar_banner', 'is_active' => false]);
+        $this->assertDatabaseHas('ad_placements', ['placement_key' => 'right_sidebar_banner', 'is_active' => false]);
         $this->assertSame(0, AdPlacement::where('is_active', true)->count());
         $this->assertSame(17, Page::count());
         $this->assertSame(0, Article::count());

@@ -1,5 +1,9 @@
 # Admin Backend & CMS
 
+## Advertising administration
+
+The existing admin navigation exposes inventory, filters, create/edit, preview, archive, controls, article eligibility and history to `ads.manage`. Campaign and settings updates use optimistic versions and transactions, while archive retains its media relationship. Separate authorization controls govern approved publisher documents. [Advertising operations](ADS_MANAGEMENT.md#inventory-and-controls)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Social destination controls show the four Phase 13.1 providers and applicable image and refresh actions. Instagram and Pinterest require an approved public image. The delivery view exposes the proposed payload, preparation state and final receipt. Existing social.manage and articles.publish gates remain in the admin workflow.

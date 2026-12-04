@@ -38,3 +38,7 @@ foreach (['R2_PRIVATE_BUCKET_CONFIRMED', 'R2_VERIFICATION_ENABLED'] as $storageK
     $_ENV[$storageKey] = $_SERVER[$storageKey] = 'false';
     putenv($storageKey.'=false');
 }
+foreach (['ADS_DIRECT_SERVING_ENABLED', 'ADS_SELLER_PUBLICATION_ENABLED', 'ADS_SITE_VERIFICATION_ENABLED', 'ADS_ISOLATED_FIXTURES'] as $adsFlag) {
+    $_ENV[$adsFlag] = $_SERVER[$adsFlag] = 'false';
+    putenv($adsFlag.'=false');
+}

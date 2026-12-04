@@ -21,6 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'ends_at',
     'is_active',
     'updated_by',
+    'name',
+    'creative_media_id',
+    'priority',
+    'archived_at',
+    'lock_version',
 ])]
 class AdConfiguration extends Model
 {
@@ -34,6 +39,8 @@ class AdConfiguration extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_active' => 'boolean',
+            'archived_at' => 'datetime',
+            'lock_version' => 'integer',
         ];
     }
 
@@ -45,5 +52,10 @@ class AdConfiguration extends Model
     public function updatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function creative(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'creative_media_id');
     }
 }

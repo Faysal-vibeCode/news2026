@@ -30,6 +30,9 @@ class MediaUsageService
         foreach (Setting::where('value_type', 'media_id')->where('value', (string) $id)->get(['key']) as $row) {
             $usage[] = ['type' => 'setting', 'key' => $row->key];
         }
+        foreach (AdConfiguration::where('creative_media_id', $id)->get(['id']) as $row) {
+            $usage[] = ['type' => 'advertisement creative', 'id' => $row->id];
+        }
         foreach ([ArticleRevision::class => 'snapshot_json', PageRevision::class => 'config_snapshot_json', PageSection::class => 'settings_json', AdConfiguration::class => 'safe_config_json', Setting::class => 'value'] as $model => $field) {
             // Bounded chunks: JSON ids may be numeric or strings in older snapshots.
             $model::query()->whereNotNull($field)->select(['id', $field])->chunkById(200, function ($rows) use (&$usage, $model, $field, $id): void {

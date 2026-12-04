@@ -61,6 +61,9 @@
                     @can('social.manage')
                     <a href="{{ route('admin.social.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.social.*') ? 'is-active' : '' }}">Social Distribution</a>
                     @endcan
+                    @can('ads.manage')
+                    <a href="{{ route('admin.ads.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ads.*') ? 'is-active' : '' }}">Advertising</a>
+                    @endcan
                     @can('settings.manage')
                     <p class="admin-nav-label mb-0">Website</p>
                     <a href="{{ route('admin.settings.branding') }}"

@@ -4,7 +4,12 @@
 @php
 $meta = isset($meta) && is_array($meta) ? $meta : [];
 $publicSite = isset($publicSite) && is_array($publicSite) ? $publicSite : [];
+$adControls = request()->attributes->get('advertising.settings', \App\Services\Advertising\AdSettings::DEFAULTS);
+$adSettings = app(\App\Services\Advertising\AdSettings::class);
 @endphp
+@if (request()->routeIs('home') && $adControls['verification_authorized'] === true && $adSettings->permitted('site_verification') && ($verificationPublisher = $adSettings->publisher($adControls)))
+<meta name="google-adsense-account" content="{{ $verificationPublisher }}">
+@endif
 @if (! empty($meta['description']))
 <meta name="description" content="{{ $meta['description'] }}">
 @endif
@@ -30,16 +35,38 @@ $publicSite = isset($publicSite) && is_array($publicSite) ? $publicSite : [];
 @endif
 @endpush
 
+@if (app(\App\Services\Advertising\AdDelivery::class)->forRequest(request()) !== [])
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/advertising.css') }}">
+@endpush
+@push('scripts')
+<script defer src="{{ asset('assets/js/advertising.js') }}"></script>
+@endpush
+@endif
+
 @section('content')
+@php
+    $advertisements = app(\App\Services\Advertising\AdDelivery::class)->forRequest(request());
+    $hasRails = isset($advertisements['left_sidebar_banner']) || isset($advertisements['right_sidebar_banner']);
+@endphp
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="site-canvas">
     <div class="site-shell">
         @include('partials.header')
-        <x-ad-slot placement="header_banner" />
+        <x-ad-slot placement="header_banner" :units="$advertisements['header_banner'] ?? []" />
+        @if ($hasRails)
+        <div class="ad-rails">
+            <x-ad-slot placement="left_sidebar_banner" :units="$advertisements['left_sidebar_banner'] ?? []" />
+        @endif
         <main id="main">
             @if (! empty($isPreview))<p class="alert alert-light border m-3" role="status">Private preview of the saved revision. This content has not been published.</p>@endif
             @yield('main')
         </main>
+        @if ($hasRails)
+            <x-ad-slot placement="right_sidebar_banner" :units="$advertisements['right_sidebar_banner'] ?? []" />
+        </div>
+        @endif
+        <x-ad-slot placement="footer_banner" :units="$advertisements['footer_banner'] ?? []" />
         @include('partials.footer')
     </div>
 </div>

@@ -1,5 +1,9 @@
 # Technical, On-Page & News SEO
 
+## Advertising boundary for technical SEO
+
+The seller file and optional owner-authorized homepage verification meta are independent of ad serving. The preference page is noindex. Sponsored outbound links carry `rel="sponsored noopener noreferrer"`. Ads do not generate canonical or article metadata. Phase 15 may proceed independently after separate authorization, with existing ad, consent and eligibility behavior as regression coverage. [Ad verification boundary](ADS_MANAGEMENT.md#seller-record-and-site-verification)
+
 ## Phase 13 social distribution (2026-12-05)
 
 Social posts link to the approved article route and locale on a configured HTTPS origin. Public article canonical and Open Graph metadata still come from the existing article resolver. External preview crawls and D09 HTTP 410 remain pending their applicable live and owner approvals.

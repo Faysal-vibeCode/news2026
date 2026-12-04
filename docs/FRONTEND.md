@@ -1,5 +1,9 @@
 # Public Frontend & Editable Page Contract
 
+## Advertising surfaces
+
+The existing layouts expose top, left and right rails, in-article and bottom banner surfaces under request-level eligibility. Consent-off or runtime-off pages omit ad slots and the local ad asset. Rails require at least 1,440 CSS pixels. The English/Bengali preference sits in the footer on enabled public pages and is directly accessible. [Placement details](ADS_MANAGEMENT.md#inventory-and-controls)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Published news continues to expose locale-qualified URLs, canonical metadata and the existing footer profiles. External publication uses only the exact approved revision and rights-cleared public media eligible for the configured destination.

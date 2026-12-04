@@ -1,5 +1,9 @@
 # Technology Stack and Compatibility
 
+## Phase 14 additions
+
+Advertising uses existing Laravel, MySQL, Blade, Bootstrap and a deferred local JavaScript asset. The article insertion boundary uses PHP's DOM extension and existing sanitized editorial HTML. No runtime dependency was added. [Environment and code boundaries](ADS_MANAGEMENT.md)
+
 ## Phase 13 social distribution (2026-12-05)
 
 Phase 13 uses the existing Laravel 13, PHP, MySQL, Blade, Bootstrap and Laravel database queue stack. Provider requests use native application HTTP and cURL transport. No dependency lock or package changes. Local verification uses existing Composer, Pint and Playwright tooling.

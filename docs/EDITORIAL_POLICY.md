@@ -1,5 +1,9 @@
 # Editorial Governance & Authenticity
 
+## Advertising eligibility
+
+Public article ads are held by default. An authorized ads manager reviews published copy and its translations for sponsor suitability and applies an eligibility decision to the exact fingerprint. Copy changes and a hold remove eligibility on subsequent loads. An advertising decision grants no editorial publication authority, and sponsorship cannot alter text or source evidence. Legal pages and private or insufficient editorial pages are excluded. [Publisher rules and review workflow](ADS_MANAGEMENT.md#inventory-and-controls)
+
 ## Phase 13 social distribution (2026-12-05)
 
 Only the exact verified and human-approved public news revision is eligible for social delivery. The publisher uses approved copy and a link to that article. No AI caption rewrite occurs. A correction or withdrawal closes eligibility for a queued prior revision. Remote edit/deletion policy and D09 remain owner decisions tracked in the [dependency register](TESTING.md#u-consolidated-phase-0913-dependency-register).

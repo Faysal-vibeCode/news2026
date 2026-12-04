@@ -1,5 +1,9 @@
 # AEO, AIO, GEO & SXO
 
+## Editorial discovery with advertising
+
+Advertising eligibility leaves the article text, source links and structured data authoritative. Search, legal and insufficient-content pages carry no advertisements. Preserve readable article order and compare off and consented layout evidence when Phase 15 work is authorized. [Frontend and evidence](TESTING.md#phase-14-advertising-execution-report)
+
 ## Phase 10 implementation status (2026-12-04)
 
 AI drafting does not establish source authenticity, independent corroboration, search visibility or AEO/AIO/GEO/SXO success. New drafts remain unpublished/unverified and excluded from public search. Perplexity Agent text calls explicitly disable tools/search; this phase does not activate automatic news discovery. Full source credibility/retrieval belongs to Phase 11 and advanced search optimization remains later scope.

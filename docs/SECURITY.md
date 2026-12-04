@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Advertising controls
+
+Advertising authorization precedes campaign and article lookup. Admin and preference routes apply CSRF, write throttles and same-origin script CSP. AdSense code is imported as validated identifiers, with raw input excluded from flashed forms and audit logs. Creative URLs originate from approved media and sponsor destinations are browser-only links. Consent-dependent HTML is private and no-store. Google consent, provider CSP and reporting credentials require a separate live integration review. [Security and consent detail](ADS_MANAGEMENT.md#media-and-code-safety)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Priority provider OAuth grants retain purpose-specific scopes, encrypted staged choices, session-bound single-use state and explicit destination confirmation. Auth endpoints and API endpoints are pinned separately where required. Provider-returned pagination URLs are ignored. X reads image bytes only from the configured managed public disk under a validated key, size, checksum and decoded MIME. Unknown final post outcomes cannot be resent automatically.

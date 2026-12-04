@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Public\AdvertisingController;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CategoryController;
 use App\Http\Controllers\Public\HomeController;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 /*
 | Public site routes. Administrative routes stay in routes/admin.php.
 */
+
+Route::get('/ads.txt', [AdvertisingController::class, 'sellers'])->middleware('no.cache')->name('ads.sellers');
 
 Route::middleware(['locale.context', 'public.site'])->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
@@ -47,4 +50,7 @@ Route::middleware(['locale.context', 'public.site'])->group(function (): void {
     Route::get('/pages/{slug}', [PageController::class, 'custom'])->where('slug', '[^/]{1,180}')->name('pages.custom');
 
     Route::post('/locale', [LocaleController::class, 'switch'])->name('locale.switch');
+    Route::get('/advertising-preferences', [AdvertisingController::class, 'preferences'])->middleware('no.cache')->name('ads.preferences');
+    Route::post('/advertising-preferences', [AdvertisingController::class, 'save'])
+        ->middleware(['no.cache', 'throttle:10,1'])->name('ads.preferences.save');
 });

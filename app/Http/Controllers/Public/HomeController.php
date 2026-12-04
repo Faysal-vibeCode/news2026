@@ -49,6 +49,14 @@ class HomeController extends Controller
         $title = $pageTitle ?? $defaultTitle ?? $heroHeading;
         $description = $pageDescription ?? $defaultDescription ?? ($sections['hero']['supporting_text'] ?? null);
 
+        if (request()->attributes->get('advertising.settings')['catalog_approved'] ?? false) {
+            $articleCount = collect($groups)->flatMap(fn (array $group) => $group['articles'])
+                ->concat($latest)->concat($stories)->push($featured)->filter()->unique('id')->count();
+            if ($articleCount >= 3) {
+                request()->attributes->set('advertising.context', []);
+            }
+        }
+
         return view('frontend.home', [
             'chrome' => $chrome,
             'categories' => ($sections['categories']['visible'] ?? false) ? $content->activeCategories($locale) : collect(),

@@ -33,7 +33,11 @@ $groups = [
         </nav>
         @endif
         @endforeach
+        @if (app(\App\Services\Advertising\AdDelivery::class)->preferencesAvailable(request()) || request()->routeIs('ads.preferences'))
+        <nav aria-label="{{ app()->getLocale() === 'bn' ? 'বিজ্ঞাপনের গোপনীয়তা' : 'Advertising privacy' }}">
+            <a href="{{ route('ads.preferences') }}">{{ app()->getLocale() === 'bn' ? 'বিজ্ঞাপন পছন্দ' : 'Advertising preferences' }}</a>
+        </nav>
+        @endif
     </div>
-    <x-ad-slot placement="footer_banner" />
     <p class="site-copyright">{{ $publicSite['copyright'] ?? ('© ' . now()->year . ' ' . $brand) }}</p>
 </footer>

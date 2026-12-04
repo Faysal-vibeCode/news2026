@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.13 | **Date:** 2026-12-05 | **Status:** Phases 01–08 complete. Phases 09–13 partially complete. Phase 13 implements Facebook Pages, X and Telegram with isolated verification. Live provider authorization, CDN, production activation and D09 remain gated. [Current execution report and dependencies](docs/TESTING.md#phase-13-social-distribution-2026-12-05).
+**Revision:** 1.14 | **Date:** 2026-12-05 | **Status:** Phases 01–08 complete. Phases 09–14 partially complete. Phase 14 adds owner-managed ad inventory, direct sponsorship banners and AdSense preparation. Live serving, provider reporting, CDN, production activation and D09 remain gated. [Advertising report and dependencies](docs/TESTING.md#phase-14-advertising-execution-report).
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 

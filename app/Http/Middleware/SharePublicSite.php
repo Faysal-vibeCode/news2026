@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Advertising\AdSettings;
 use App\Services\SiteConfigurationService;
 use App\Support\PublicSitePresenter;
 use Closure;
@@ -32,6 +33,18 @@ class SharePublicSite
         view()->share('publicLocale', $bundle['locale']['code'] ?? $code);
         view()->share('publicDirection', $bundle['locale']['direction'] ?? 'ltr');
 
-        return $next($request);
+        $ads = app(AdSettings::class);
+        if (! $ads->permitted('direct_serving') && ! $ads->permitted('site_verification')) {
+            return $next($request);
+        }
+
+        $settings = $ads->read();
+        $request->attributes->set('advertising.settings', $settings);
+        $response = $next($request);
+        if ($settings['master'] === true || $settings['verification_authorized'] === true) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 }

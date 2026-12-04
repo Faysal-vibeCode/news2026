@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 14 advertising boundary
+
+AdSettings reads private configuration. AdRegistry accepts only reviewed provider, placement and format combinations. AdDelivery resolves one request's eligible templates and uses managed image presentation. Editorial review binds ad eligibility to an article fingerprint independently of publishing authority. Public rendering has no dependency on AI, publication-event dispatch, social OAuth or the scheduler. [Advertising interfaces](ADS_MANAGEMENT.md)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Phase 13.1 registers four additional providers through the existing OAuth and distribution services. The delivery row retains an optional validated media ID and preparation state. A queue claim executes one stage and appends its attempt before the next stage becomes due. Each stage independently rechecks the approved revision, destination authority, event watermark and payload fingerprint.

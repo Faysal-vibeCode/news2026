@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\ArticleContentType;
 use App\Http\Controllers\Controller;
+use App\Services\Advertising\AdDelivery;
+use App\Services\Advertising\AdEditorialReview;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
 use App\Support\PublicSitePresenter;
@@ -34,6 +36,14 @@ class ArticleController extends Controller
         }
 
         $detail = PublicArticlePresenter::detail($article, $locale);
+        $delivery = app(AdDelivery::class);
+        if ($delivery->preferencesAvailable(request()) && $article->category?->is_active && $article->advertising_review_hash !== null
+            && $detail['robots_index'] && $delivery->validChoice(request()->cookie(AdDelivery::COOKIE), 'allow')) {
+            $review = app(AdEditorialReview::class);
+            if ($review->sufficient($detail['body_html']) && hash_equals($article->advertising_review_hash, $review->fingerprint($article))) {
+                request()->attributes->set('advertising.context', ['category' => $article->category_id, 'inline' => true]);
+            }
+        }
         $related = $content->relatedArticles($article, $locale)
             ->map(fn ($item) => PublicArticlePresenter::card($item, $locale))
             ->all();

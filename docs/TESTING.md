@@ -1,12 +1,73 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 14 advertising execution report
+
+**PHASE 14 — PARTIALLY COMPLETE.** Direct sponsorship and the AdSense preparation workflows are isolated from live advertising. Live delivery, approved CMS disclosures, provider reporting, the certified CMP path and production hosting remain open. The work uses the two existing ad tables, managed media and the current administration and frontend templates.
+
+| Report section | Result |
+|---|---|
+| A–B. Scope and providers | Registry contains direct sponsorship image banners and AdSense responsive display preparation. Google vignettes remain a provider-controlled possibility. No additional ad networks are approved. [Capability matrix](ADS_MANAGEMENT.md#approved-providers-and-formats) |
+| C–E. Inventory, placement and schedule | Owner permission, filters, pagination, validated create/edit, optimistic versions, preview, archival and history. Five responsive placements, UTC storage from Asia/Dhaka entry, exact scope and time eligibility, plus deterministic placement precedence. [Inventory and controls](ADS_MANAGEMENT.md#inventory-and-controls) |
+| F–I. Google, vignette, privacy and code | Structured trusted template with inert import and preview. First-party encrypted preference, cache isolation and focused CSP. A Google CMP, policy and serving integration remain open. [Provider and consent details](ADS_MANAGEMENT.md#consent-and-cache) |
+| J–L. Seller, media and reporting | Gated canonical seller output and separate homepage verification. Rights and MIME validation, release checks and restrictive FK. Operational history shows disconnected provider reporting with unavailable metrics. [Seller verification](ADS_MANAGEMENT.md#seller-record-and-site-verification) · [Reporting](ADS_MANAGEMENT.md#reporting-and-production-acceptance) |
+| N. Security | RBAC before record lookup, session authentication and active account check, CSRF, bounded writes, version conflicts, restricted format/import, escaped output, HTTPS destination validation and no application-side sponsor fetch. Public ads exclude held content, do not share consent HTML, and load no Google JavaScript. |
+| Q. Defects corrected in verification | Ads authorization now precedes record lookup, preventing unauthorized existence disclosure. The structural seeder regression reflects the two new inactive sidebars. Explicit select labels fixed missing exact control names in Chromium. The browser harness isolates and resets its own rate-limit store between benchmark batches. Candidate lookup now combines bounded placement/device branches and preloads creatives once, after the first benchmark identified repeated queries. |
+| R. Schema and ERD | Isolated MySQL 8.4.9, PHP 8.5.13 and Laravel 13.45.0. Scoped rollback and reapply recorded 23 → 22 → 23 migrations and 48 tables throughout. Creative FK is RESTRICT and the eligibility index is present. Read-only development inspection showed 22 migrations / 48 tables and all four ad runtime flags false. [ERD](ERD.md#phase-14-advertising) |
+| S. Files | Updated advertising services, controllers, web/admin routes, existing Blade views, local assets, one additive migration, isolated feature/browser QA, README and all affected project docs. No new runtime packages. |
+| T–U. Live results and dependencies | No live requests, impressions, clicks, revenue, Google approval, R2/CDN verification or cPanel deployment. Required owner decisions cover sponsor eligibility and disclosures, publisher and authorized seller, CMP/region/privacy, vignette scope, reporting authorization, budgets and activation. [Consolidated Phase 09–14 register](#u-consolidated-phase-0914-dependency-register) |
+| V–W. Acceptance and handover | [Phase 14 acceptance inventory](#phase-14-acceptance-matrix) remains open. Phase 15 technical SEO can proceed independently after separate authorization using existing public content, canonical, robots metadata and NewsArticle boundaries. Keep the ads.txt, sponsored-link and consent regressions. Phase 15 was not started. |
+
+### Phase 14 test and performance evidence
+
+**O. Automated verification.** The fresh pre-change baseline passed 201 tests and 3,052 assertions. The final isolated advertising suite passed 11 tests and 255 assertions. The full regression passed 212 tests and 3,324 assertions in 55.16 seconds, with zero failures, errors or skips. It covers Phase 01–13 behavior and the new advertising cases. Composer strict validation, platform checks and security audit, targeted Pint, PHP and JavaScript syntax, and Blade compilation passed.
+
+**P. Browser verification.** Chromium 159.0.8154.6 passed 8 workflow groups and 35 geometry checks spanning 320–1920 CSS pixels. The run had zero JavaScript errors, unexpected HTTP failures or external request attempts. The deliberate RBAC denial, missing-CSRF rejection and blocked-image scenario are expected checks. Ten screenshots and the detailed results are private under `storage/app/phase14`. Fixture cleanup verified zero campaign records, controls, test articles, test users and active placements in the isolated scope.
+
+**M. Performance.** Each row summarizes nine fresh Chromium navigations, three per homepage, category and article. Counts and durations are medians. The script count refers to the local advertising script. The transfer column includes the HTML document and timed resources. An injected 350 ms delay applies to creative image responses only.
+
+| Scenario | LCP ms | TTFB ms | CLS | HTTP requests | Creative requests | Ad scripts | MySQL queries | Transferred bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Master off | 112 | 54.5 | 0 | 6 | 0 | 0 | 18 | 422399 |
+| Direct consented | 116 | 58.2 | 0 | 12 | 4 | 1 | 21 | 436639 |
+| Consent declined | 88 | 47.0 | 0 | 6 | 0 | 0 | 17 | 422565 |
+| Mobile consented | 116 | 61.8 | 0 | 10 | 2 | 1 | 21 | 434354 |
+| Slow creative | 460 | 56.8 | 0 | 12 | 4 | 1 | 21 | 436639 |
+| Inert Google fixture | 112 | 54.1 | 0 | 11 | 3 | 1 | 21 | 435313 |
+
+The candidate optimization reduced the consented-direct median from 41 to 21 queries. All 54 final samples recorded CLS 0. The article mounted five desktop slots or three mobile slots, including one inline banner. Slow creatives increased the overall LCP sample, while the article median was 92 ms in that condition. The median observed long-task time was 0 ms in each scenario. Raw per-route timing and requests are in `browser-results.json`, alongside the earlier comparison JSON. These are local lab measurements. Live provider and CDN performance, field INP, physical devices and other desktop browsers remain unmeasured. [Web Vitals methodology](https://web.dev/articles/vitals)
+
+### Phase 14 acceptance matrix
+
+The prompt's 115 test IDs are grouped by common evidence or dependency. The matrix records **95 verified, 6 partial and 14 blocked**. Verified covers implemented and isolated-tested requirements. Google transport and production acceptance require their own evidence.
+
+| IDs | Status | Evidence or dependency |
+|---|---|---|
+| P14-T01–T18 | Verified | Owner/admin security, inventory and controls, version handling, archive, filters, pagination and audit |
+| P14-T19–T31, T33–T34 | Verified | Structured AdSense data, valid identifiers, restricted canonical import, code safety, inert preview and readiness states |
+| P14-T32 | Partial | Local loader deduplication verified. A provider script integration and equivalent live-contract verification remain open. |
+| P14-T35–T62 | Verified | Public banner placement, content/scope gates, local schedule, duplicate initialization control and first-party preference/cache |
+| P14-T63 | Blocked | Certified CMP selection, regional policy, contracted signal handling and authorized account verification |
+| P14-T64–T66 | Verified | No fabricated signals, interstitial rejected at campaign input and no custom popup rendering |
+| P14-T67–T68 | Blocked | Google-managed vignette and frequency need approved configuration and authorized access before testing |
+| P14-T69 | Verified | Bilingual preference control, mobile and desktop layout and withdrawal |
+| P14-T70 | Partial | Local editorial/commercial holds are implemented. Owner policy and provider acceptance remain open. |
+| P14-T71–T84, T86–T88 | Verified | Rights, file/URL checks, media references, seller output, no-store, layout/responsive and local creative failure checks. Upload validation regressed through the existing Media Library tests. |
+| P14-T85 | Partial | Controlled blocked/slow direct creative behavior verified. Google-provider failure path awaits its approved serving integration. |
+| P14-T89 | Partial | Configuration history access is protected. Live reporting authorization remains pending. |
+| P14-T90–T99 | Blocked | Approved account/scope and OAuth client needed. Token lifecycle, row validation, metric semantics and sync/recovery remain software backlog. |
+| P14-T100–T107 | Verified | Scoped CSP, CSRF, RBAC, escaping, destination safety, redaction and real responsive browser runs |
+| P14-T108 | Partial | Implemented inventory, controls, preview, filtering, archive, review and preference actions exercised. Complete accessibility/browser and provider-action coverage remains open. |
+| P14-T109–T113 | Verified | Full automated regression including social, AI, research, publication events and retention preview |
+| P14-T114 | Blocked | Owner authorization, account/site approvals, certified CMP, verified R2 delivery and production host acceptance |
+| P14-T115 | Partial | Phase 14 acceptance open |
+
 ## Phase 13.1 final scope audit and Phase 14 handover
 
-**Phase 13 remains partially complete. Phase 14 is ready for independently authorized development and isolated verification.** Social live delivery and production activation are outside that readiness.
+**Phase 13 remains partially complete.** The later [Phase 14 advertising report](#phase-14-advertising-execution-report) records the independent work authorized after this handover.
 
 - [Current 54-item checklist](#owners-54-item-phase-13-checklist-2026-12-05) records **42 verified, 6 partial, 5 pending, and 1 not applicable**.
 - [Provider capability matrix](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization) defines the tested operation, remaining implementation or policy gap, and live acceptance path for each adapter.
-- [Consolidated dependency register](#u-consolidated-phase-0913-dependency-register) tracks independent software, provider access, owner decisions and production verification.
+- [Consolidated dependency register](#u-consolidated-phase-0914-dependency-register) tracks independent software, provider access, owner decisions and production verification.
 - [Phase 14 prerequisite assessment](#w-phase-14-readiness) records the read-only ads inspection and its limits.
 
 | Evidence | Final handover finding |
@@ -66,9 +127,9 @@ See the [official capability and policy matrix](SOCIAL_AUTOMATION.md#provider-ca
 
 ### Remaining dependencies and Phase 14
 
-The [Phase 09–13 register](#u-consolidated-phase-0913-dependency-register) remains authoritative. Open work includes live R2/CDN, live AI and publisher access, D09 and external-post lifecycle, actual platform approvals and credentials, separately authorized real delivery and shared-host production verification. Optional provider coverage and additional formats require software work as well as any applicable approvals. The owner configuration proposal remains OFF. There were no live provider requests or published external posts.
+The [Phase 09–14 register](#u-consolidated-phase-0914-dependency-register) remains authoritative. Open work includes live R2/CDN, live AI and publisher access, D09 and external-post lifecycle, actual platform approvals and credentials, separately authorized real delivery and shared-host production verification. Optional provider coverage and additional formats require software work as well as any applicable approvals. The owner configuration proposal remains OFF. There were no live provider requests or published external posts.
 
-Existing ad-placement and rendering boundaries support separately authorized Phase 14 development. Network approval, format, consent and production testing remain Phase 14 decisions. Phase 14 has not started.
+This audit identified the independent ad-placement and rendering boundaries before authorization. See [Phase 14](#phase-14-advertising-execution-report) for subsequent implementation and pending dependencies.
 
 ### File inventory
 
@@ -283,7 +344,9 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 | Created | tests/Feature/SocialDistributionTest.php |
 | Created | tests/Support/SocialFixtures.php |
 
-### U. Consolidated Phase 09–13 dependency register
+<a id="u-consolidated-phase-0913-dependency-register"></a>
+
+### U. Consolidated Phase 09–14 dependency register
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -303,7 +366,12 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 | Social app registrations, OAuth and destination authorization | External access, provider review and owner consent pending | Supply approved apps, exact callback registrations, appropriate grants and destination authority. The proposed Facebook Pages and Telegram configuration stays OFF. | 13–13.1 |
 | Live social publishing, media and cost | External verification and separate authorization pending for all seven adapters | Approve minimal provider-specific requests, confirm budgets and actual CDN visibility, and verify live receipts. | 13–13.1 |
 | External-post correction, removal and expiration | Owner lifecycle policy pending | Decide whether and when to correct or remove external posts. Implement and authorize applicable provider operations separately from D09. | 13 |
-| cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–13/22 |
+| Direct sponsorship activation and creative R2/CDN | External delivery verification and owner decision pending. Local and failure fixtures implemented. | Approve sponsors, creative, destinations, policy and public media origin. Verify managed derivatives, cache and scope before enabling independently. | 09/14 |
+| Google publisher/site/ads.txt | External account and site approval pending. Inert identifier/preview and gated seller/meta supported. | Confirm approved publisher, site ownership, site-review receipt, seller authorization and root host verification. | 14 |
+| Google CMP, display and vignette activation | Owner decisions, provider access and software integration pending | Approve CMP and regional policy. Implement and review provider script transport, CSP, initialization and allowed placement or vignette lifecycle. Verify access and controlled live behavior under separate authorization. | 14 |
+| AdSense reporting | Owner reporting scope, external OAuth access and software integration pending. Administrative history implemented. | Approve account and metrics, then implement read-only access, token storage, validation, synchronization and recovery. | 14 |
+| Advertising privacy and production acceptance | Policy and host verification pending | Approve preferences and disclosure, verify cPanel, consent-specific cache bypass, production CSP, rollback/recovery and live field performance. | 14 |
+| cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
 
 ### V. Phase 13 acceptance matrix
 
@@ -399,7 +467,7 @@ The grouped rows below retain the original Phase 13 run for history. The full ch
 | Recorded foundation tests | The schema test rejects a script-like slot identifier and confirms disabled defaults. The seed test confirms five disabled placements. The frontend test with a flagged active header placement checks that no ad tag or markup renders. | These are recorded foundation tests. Phase 14 management, provider rendering and production performance acceptance remain future evidence. |
 | Independence from social integration | The ads tables reference placements and users. The public slot code has no dependency on social adapters, OAuth, delivery or queue processing. No unfinished Phase 13 live or software item blocks this isolated scope. | Begin only with separate Phase 14 authorization. Set approved network, formats/locations, consent rules, accounts/test slots and production verification before live activation. |
 
-Phase 14 has not started. The audit did not configure or render ads and did not contact an ad provider.
+The handover inspection preceded Phase 14. The subsequent [advertising execution report](#phase-14-advertising-execution-report) records the authorized isolated scope.
 
 ## Phase 12.2 targeted factual validation and duplicate detection (2026-12-05)
 
@@ -504,7 +572,7 @@ The confirmed baseline was 152 passing tests and 2,564 assertions on isolated My
 
 ### Consolidated Phase 09–12 dependency register
 
-The [current Phase 09–13 register](#u-consolidated-phase-0913-dependency-register) supersedes this earlier register.
+The [current Phase 09–14 register](#u-consolidated-phase-0914-dependency-register) supersedes this earlier register.
 
 ### Phase 12 acceptance matrix (revalidated for Phase 12.2)
 

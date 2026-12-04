@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 14 advertising (2026-12-05)
+
+Added owner-managed inventory, archived creative protection, campaign and placement controls, five responsive banner positions, exact-copy editorial eligibility, and a bilingual first-party preference. Added structured AdSense preparation, restricted import and inert preview, separately authorized seller and verification output, and disconnected reporting with configuration history. Live use remains gated. [Actual evidence and remaining dependencies](TESTING.md#phase-14-advertising-execution-report)
+
 ## Phase 13.1 final scope audit and handover
 
 Reconciled the 54-item checklist against the seven-adapter runtime and recorded Phase 13.1 evidence. Separated verified operations, software gaps, provider restrictions, live authorization and policy decisions in the capability matrix and dependency register. A read-only local inspection confirmed social activation OFF and found the independent ads foundation. Phase 13 remains partially complete. Phase 14 is ready for separately authorized development and isolated QA. [Final scope audit](TESTING.md#phase-131-final-scope-audit-and-phase-14-handover)

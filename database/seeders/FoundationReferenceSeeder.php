@@ -66,7 +66,7 @@ class FoundationReferenceSeeder extends Seeder
         ];
 
         foreach ($placements as $placement) {
-            AdPlacement::updateOrCreate(['placement_key' => $placement['placement_key']], $placement);
+            AdPlacement::firstOrCreate(['placement_key' => $placement['placement_key']], $placement);
         }
 
         $pages = [

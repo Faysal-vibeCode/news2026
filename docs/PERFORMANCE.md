@@ -1,5 +1,9 @@
 # Performance & Global Delivery
 
+## Phase 14 advertising measurements
+
+Eligible placements reserve responsive space and lazy-load managed creatives. Ads-off and consent-declined responses avoid ad assets. A failed creative loses its click target while keeping the surrounding layout stable. Local Chromium samples compare master-off, consented direct, declined and inert Google fixtures on homepage, category and article. Use [the recorded sample results](TESTING.md#phase-14-advertising-execution-report) for local regression and [Web Vitals guidance](https://web.dev/articles/vitals) for separate field acceptance.
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Facebook discovery fetches at most five pages of 25 records. Worker media preparation yields to the scheduler between stages and retains the provider identifier to avoid repeated uploads. Each preparation step counts toward daily limits. Public article rendering uses the existing CMS path, independently of provider processing.

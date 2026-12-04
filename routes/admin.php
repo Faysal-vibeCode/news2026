@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdvertisingController;
 use App\Http\Controllers\Admin\AiEngineController;
 use App\Http\Controllers\Admin\ArticleCmsController;
 use App\Http\Controllers\Admin\Auth\LoginController;
@@ -27,7 +28,7 @@ use Illuminate\Support\Facades\Route;
 | Protects /admin/* with session auth, active-account verification, session
 | password-pinning, CSRF protection, and no-store cache headers. Phase 07
 | registers website settings. Phase 08 adds the news/blog/category/page CMS.
-| Phase 09 adds managed media. AI, social connections, ads, and advanced SEO stay deferred.
+| Phase 09 adds managed media. Later phases add AI, social and advertising.
 |
 */
 
@@ -60,6 +61,22 @@ Route::prefix('admin')
             ->name('logout');
 
         Route::middleware(['auth', 'authenticate.session', 'admin.active'])->group(function (): void {
+            Route::prefix('ads')->name('ads.')->middleware('can:ads.manage')->controller(AdvertisingController::class)->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/create', 'form')->name('create');
+                Route::get('/controls', 'controls')->name('controls');
+                Route::get('/reports', 'reports')->name('reports');
+                Route::get('/review', 'reviewForm')->name('review');
+                Route::get('/{ad}/edit', 'form')->whereNumber('ad')->name('edit');
+                Route::get('/{ad}/preview', 'preview')->whereNumber('ad')->name('preview');
+                Route::middleware('throttle:cms-writes')->group(function (): void {
+                    Route::post('/', 'save')->name('store');
+                    Route::put('/controls', 'saveControls')->name('controls.save');
+                    Route::post('/review/{article}', 'review')->whereNumber('article')->name('review.save');
+                    Route::put('/{ad}', 'save')->whereNumber('ad')->name('update');
+                    Route::post('/{ad}/archive', 'archive')->whereNumber('ad')->name('archive');
+                });
+            });
             Route::prefix('automation')->name('automation.')->middleware('can:ai.manage')->group(function (): void {
                 $controller = AutomationController::class;
                 Route::get('/settings', [$controller, 'settings'])->name('settings');

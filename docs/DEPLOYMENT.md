@@ -1,5 +1,9 @@
 # cPanel Production Deployment Runbook
 
+## Phase 14 advertising preflight
+
+Confirm PHP 8.5 DOM support and apply the additive migration on an authorized host after backup verification and before ad administration writes. Keep all four `ADS_*` environment switches false until their individual gates are approved. Verify Cloudflare bypass for consent-dependent HTML, independent origin publication of `/ads.txt`, approved Media Library/CDN delivery and regional CMP behavior. Back up advertising configuration and article review state before a schema rollback on a populated host. Google serving and OAuth reporting need further implementation and authorization before production verification. [Activation boundaries](ADS_MANAGEMENT.md#reporting-and-production-acceptance)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Apply additive migration 000118 before serving the Phase 13.1 admin and starting social workers. Register only approved provider callbacks. Use the existing shared cache, per-minute scheduler and queue visibility configuration. Actual live permissions, costs, CDN fetch and cPanel execution require separate approval and verification. X photo upload has an additional disabled-by-default media option and requires media.write. Keep test fixture servers bound to loopback.

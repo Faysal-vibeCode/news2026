@@ -1,5 +1,28 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 14 advertising
+
+```mermaid
+erDiagram
+    AD_PLACEMENTS ||--o{ AD_CONFIGURATIONS : "placement FK RESTRICT"
+    MEDIA o|--o{ AD_CONFIGURATIONS : "creative FK RESTRICT"
+    USERS o|--o{ AD_CONFIGURATIONS : "updated_by FK SET NULL"
+    USERS o|--o{ SETTINGS : "updated_by FK SET NULL"
+    ARTICLES {
+        bigint id PK
+        string advertising_review_hash "nullable SHA-256 of reviewed editorial copy"
+    }
+    AD_CONFIGURATIONS {
+        bigint ad_placement_id FK
+        bigint creative_media_id FK
+        smallint priority
+        timestamp archived_at
+        int lock_version
+    }
+```
+
+Existing audit entries identify actor, record and action. Locale and category targets are validated structured values in the configuration JSON and do not add foreign keys. [MySQL migration evidence](TESTING.md#phase-14-advertising-execution-report)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 SOCIAL_DELIVERIES has one optional provider_media_json object containing the provider-issued media ID, readiness, bounded preparation-step count and optional expiry. It is part of the existing delivery entity. No new relation. The publication event, destination, delivery attempt and retention references retain their existing keys and deletion rules.

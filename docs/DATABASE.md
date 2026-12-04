@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 14 advertising (2026-12-05)
+
+Migration `2026_12_05_000119_extend_advertising_inventory` adds campaign name, optional restrictive `creative_media_id`, priority, archive timestamp and optimistic version to `ad_configurations`. It adds a placement/activity/archive/priority eligibility index, an article advertising review hash, and inactive left/right placements. The global `advertising.controls` settings row holds private versioned switches and publisher authorization. MySQL retained 48 tables through the scoped rollback and reapply. [Advertising relationships](ERD.md#phase-14-advertising)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Additive migration 2026_12_05_000118_add_social_delivery_preparation adds nullable provider_media_json to social_deliveries. The worker persists the verified media identifier, readiness, preparation count and optional expiration under the existing delivery lock. No new table. Phase 13.1 ends with 22 migrations and 48 tables. The existing event/destination uniqueness, due/recovery indexes and restricted publication and retention links were checked in isolated MySQL.

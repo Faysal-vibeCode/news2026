@@ -1,5 +1,9 @@
 # UI/UX Design Authority
 
+## Advertising UI
+
+Phase 14 uses the approved admin sidebar, button treatments, forms and responsive tables. The public header, article and footer continue to use the existing templates. Labeled sponsorship has separate spacing, no overlay and no autofocus. Compare [Chromium responsive evidence](TESTING.md#phase-14-advertising-execution-report) with the existing design before authorizing production layout changes.
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Phase 13.1 extends the existing social administration cards and lists with supported connection actions, image requirements and a collapsible plain-text delivery preview. Social media status is displayed separately from final publication. The browser evidence covers the authorized destination list and staged delivery controls.
