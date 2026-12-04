@@ -18,7 +18,15 @@
     {"id":"translation","claim":"ঢাকায় স্কুল চালু হয়েছে।","evidence":"Schools opened in Dhaka.","expected":"unresolved"},
     {"id":"quoted-period","claim":"Mina said “The event is tomorrow.”","evidence":"Mina said “The event is tomorrow.”","expected":"supported_advisory"},
     {"id":"paraphrase-limitation","claim":"The vaccine proves effective.","evidence":"The vaccine is effective according to the completed study.","expected":"supported_advisory","limitation_case":true},
-    {"id":"subset-context-limitation","claim":"The bridge is safe.","evidence":"Officials rejected the assertion that the bridge is safe.","expected":"unresolved","limitation_case":true}
+    {"id":"subset-context-limitation","claim":"The bridge is safe.","evidence":"Officials rejected the assertion that the bridge is safe.","expected":"unresolved","limitation_case":true},
+    {"id":"passive-voice-paraphrase","claim":"The bridge was opened by Mina.","evidence":"Mina opened the bridge.","expected":"supported_advisory"},
+    {"id":"reordered-factual-statements","claim":"Mina opened the library. Rina arrived at 10:00.","evidence":"Rina arrived at 10:00. Mina opened the library.","expected":"supported_advisory"},
+    {"id":"unsupported-certainty-preliminary","claim":"The vaccine proves effective.","evidence":"The vaccine may be effective according to the preliminary study.","expected":"blocked"},
+    {"id":"unsupported-certainty-denial","claim":"The vaccine proves effective.","evidence":"The vaccine is effective according to the completed study. Officials disputed that finding.","expected":"blocked"},
+    {"id":"unsupported-certainty-other-subject","claim":"The vaccine A proves effective.","evidence":"The vaccine B is effective according to the completed study.","expected":"blocked"},
+    {"id":"unsupported-certainty-guarantees","claim":"The vaccine guarantees protection.","evidence":"The vaccine is effective according to the completed study.","expected":"blocked"},
+    {"id":"substring-certainty-boundary","claim":"The treatment cures illness.","evidence":"The treatment cures illnesses unrelated to this condition.","expected":"blocked"},
+    {"id":"reordered-attribution-swap","claim":"The bridge was opened by Mina.","evidence":"Mina arrived. Rina opened the bridge.","expected":"unresolved"}
   ],
   "duplicates": [
     {"id":"exact","a":{"headline":"Dhaka opens schools","body":"Ten schools opened."},"b":{"headline":"DHAKA opens schools!","body":"Ten schools opened."},"expected":"exact_duplicate"},
@@ -28,6 +36,14 @@
     {"id":"distinct-geography","a":{"headline":"Dhaka opens library","body":"Mina attended."},"b":{"headline":"Sylhet announces road repairs","body":"Rina attended."},"expected":"distinct"},
     {"id":"different-number-ambiguous","a":{"headline":"Dhaka opens 20 schools","body":"Opening recorded."},"b":{"headline":"Dhaka opens 10 schools","body":"Opening recorded."},"expected":"near_duplicate"},
     {"id":"unrelated-same-template","a":{"headline":"Dhaka opens new school","body":"Mina attended."},"b":{"headline":"Sylhet opens new school","body":"Rina attended."},"expected":"distinct","limitation_case":true},
-    {"id":"deep-paraphrase","a":{"headline":"Capital pupils receive classrooms","body":"Municipal learning facilities became operational."},"b":{"headline":"Dhaka opens schools","body":"Ten schools opened."},"expected":"near_duplicate","limitation_case":true}
+    {"id":"deep-paraphrase","a":{"headline":"Capital pupils receive classrooms","body":"Municipal learning facilities became operational."},"b":{"headline":"Dhaka opens schools","body":"Ten schools opened."},"expected":"near_duplicate","limitation_case":true},
+    {"id":"same-event-different-headlines","a":{"headline":"Chittagong inaugurates municipal bridge","body":"Mina inspected the crossing."},"b":{"headline":"New crossing began operating in Chattogram","body":"The bridge opened to commuters."},"expected":"near_duplicate"},
+    {"id":"reordered-copy","a":{"headline":"Dhaka opens a library","body":"The mayor attended. A new collection arrived."},"b":{"headline":"A library opens in Dhaka","body":"A new collection arrived. The mayor attended."},"expected":"near_duplicate"},
+    {"id":"cross-language-without-link","a":{"headline":"ঢাকায় গ্রন্থাগার উদ্বোধন","body":"নতুন গ্রন্থাগার চালু হয়েছে।","locale":"bn","event_date":"2026-11-25"},"b":{"headline":"Dhaka opens a library","body":"The premises opened on Tuesday.","locale":"en","event_date":"2026-11-25"},"expected":"translation_candidate"},
+    {"id":"cross-language-location-conflict","a":{"headline":"ঢাকায় গ্রন্থাগার উদ্বোধন","body":"নতুন গ্রন্থাগার চালু হয়েছে।","locale":"bn"},"b":{"headline":"Sylhet opens a library","body":"The premises opened on Tuesday.","locale":"en"},"expected":"distinct"},
+    {"id":"same-entity-different-event","a":{"headline":"Mina opens Dhaka public library","body":"The reading room opened."},"b":{"headline":"Mina closes Dhaka public library","body":"The site shut after the inspection."},"expected":"distinct"},
+    {"id":"genuine-follow-up","a":{"headline":"Dhaka library opens additional reading wing","body":"The new wing opens for students.","event_date":"2026-12-05","source_urls":["https://a.example.test/new-wing"]},"b":{"headline":"Dhaka library inauguration","body":"A library opens for the first time.","event_date":"2026-08-01","source_urls":["https://a.example.test/first-open"]},"expected":"follow_up_candidate"},
+    {"id":"shared-evidence-separate-links","a":{"headline":"Local bridge begins operating","body":"The council cut the ribbon.","source_urls":["https://a.example.test/open"],"evidence":["The Cobalt Bridge opened to morning traffic after a ceremony."]},"b":{"headline":"Bridge inauguration attracts commuters","body":"The crossing opened to morning traffic.","source_urls":["https://b.example.test/open"],"evidence":["The Cobalt Bridge opened to morning traffic after a ceremony."]},"expected":"near_duplicate"},
+    {"id":"out-of-vocabulary-paraphrase","a":{"headline":"Winged visitors turn up before winter","body":"Scientists counted seasonal arrivals at the marsh."},"b":{"headline":"Early avian migration recorded","body":"The sanctuary logged unprecedented autumn bird numbers."},"expected":"near_duplicate","limitation_case":true}
   ]
 }

@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 12.2 targeted hardening (2026-12-05)
+
+Corrected exact-substring certainty rejection with bounded, evidence-linked context rules. Added an indexed, backfilled article candidate lookup with English/Bengali event aliases and source and date signals. CMS updates refresh keys transactionally. Expanded the controlled evaluation from 26 to 42 comparison cases and added an older-corpus integration test. See TESTING.md for measured results and limitations.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Added source credibility, claim extraction, dual-AI adjudication, bounded additional retrieval, evidence checks for exact material revisions, developing/high-risk endorsement and bounded duplicate comparison. D09 owner proposal specifies publication + 168 hours, permanent article-content deletion and HTTP 410. Activation requires explicit approval and backup, recovery and relationship verification.

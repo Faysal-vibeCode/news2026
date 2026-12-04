@@ -14,6 +14,7 @@ use App\Models\Locale;
 use App\Models\PublicationEvent;
 use App\Models\RetentionCase;
 use App\Models\User;
+use App\Services\Research\DuplicateCandidateIndex;
 use App\Services\Research\ResearchService;
 use App\Support\CmsContent;
 use App\Support\InputSanitizer;
@@ -290,6 +291,8 @@ class ArticleCmsService
         foreach ($copy['sources'] as $source) {
             $article->sources()->create($source + ['revision_id' => $revisionId, 'normalized_url_hash' => $this->sourceHash($source['url']), 'verification_status' => $publish ? 'verified' : 'pending']);
         }
+        $article->unsetRelation('translations')->unsetRelation('sources');
+        app(DuplicateCandidateIndex::class)->refresh($article);
     }
 
     private function checkSlug(Article $article, string $locale, string $slug): void

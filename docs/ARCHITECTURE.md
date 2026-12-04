@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 12.2 targeted hardening (2026-12-05)
+
+Editorial duplicate lookup uses keyed MySQL ranges across saved translation history. It compares a ranked shortlist using local event concepts, place and entity clues, known dates and source identity. Each lookup is capped at 24 hits per term, 72 terms per article, 96 shortlisted translations and 20 displayed articles. CMS commits index updates with published or draft material. Pending revisions use their exact revision content against saved candidates. There are no provider or infrastructure dependencies.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 The existing automation pipeline adds primary review, distinct secondary review and a human adjudication pause. Existing evidence fingerprints and provider budgets bind each child operation. One additional approved-source retrieval can attach new evidence. The CMS checks exact content, duplicate candidates, human claim findings and risk endorsement before its existing publication transaction.

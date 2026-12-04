@@ -22,7 +22,7 @@ if (! $app->environment('testing') || DB::connection()->getDatabaseName() !== 'n
     throw new RuntimeException('Isolated QA only.');
 }
 registerResearchFixtures();
-$out = storage_path('app/phase12_1');
+$out = storage_path('app/phase12_2');
 $path = $out.'/browser-login.json';
 $mode = $argv[1] ?? 'inspect';
 if ($mode === 'setup') {
@@ -51,7 +51,29 @@ if ($mode === 'setup') {
     $article = app(ArticleCmsService::class)->save(null, ['revision_id' => 0, 'locale' => 'en', 'author_id' => $owner->id, 'category_id' => $state['category_id'], 'content_type' => 'news', 'headline' => $sentence, 'slug' => 'synthetic-editorial-risk', 'summary' => $sentence, 'body' => '<p>'.$sentence.'</p>', 'seo_title' => $sentence, 'seo_description' => $sentence, 'featured_media_id' => $state['media_id'], 'is_featured' => false, 'is_story' => false, 'robots_index' => false, 'sources' => [['url' => 'https://first.example.test/editorial', 'publisher_name' => 'Synthetic evidence', 'source_type' => 'official', 'retrieved_at' => now()->subHour()->toAtomString(), 'evidence_excerpt' => $sentence, 'verification_notes' => 'Synthetic human evidence.']]], $owner);
     $article->update(['is_ai_assisted' => true]);
     app(EditorialValidationService::class)->record($article, $owner);
-    file_put_contents($path, json_encode(['article_id' => $article->id, 'research_id' => $research->id, 'evidence_id' => $research->evidence()->first()->id, 'source_id' => $state['source_ids'][0], 'primary_id' => $state['provider_id'], 'secondary_id' => $provider->id, 'second_user_id' => $second->id, 'second_email' => $second->email, 'second_password' => $password], JSON_THROW_ON_ERROR));
+    $cms = app(ArticleCmsService::class);
+    $copy = $cms->workingCopy($article);
+    $base = $copy['article'] + ['revision_id' => 0, 'locale' => 'en', 'robots_index' => false];
+    $old = $cms->save(null, array_replace($base, [
+        'headline' => 'Dhaka opens schools', 'slug' => 'phase12-2-index-original',
+        'body' => '<p>Ten schools opened.</p>', 'event_date' => '2021-01-05',
+    ]), $owner);
+    $paraphrase = $cms->save(null, array_replace($base, [
+        'headline' => 'Capital pupils receive classrooms', 'slug' => 'phase12-2-index-paraphrase',
+        'body' => '<p>Municipal learning facilities became operational.</p>', 'event_date' => '2021-01-05',
+    ]), $owner);
+    $proof = $cms->save(null, array_replace($base, [
+        'headline' => 'The vaccine proves effective.', 'slug' => 'phase12-2-fact-context',
+        'body' => '<p>The vaccine proves effective.</p>',
+        'sources' => [array_replace($copy['sources'][0], ['evidence_excerpt' => 'The vaccine is effective according to the completed study.'])],
+    ]), $owner);
+    $proof->update(['is_ai_assisted' => true]);
+    file_put_contents($path, json_encode([
+        'article_id' => $article->id, 'research_id' => $research->id, 'evidence_id' => $research->evidence()->first()->id,
+        'source_id' => $state['source_ids'][0], 'primary_id' => $state['provider_id'], 'secondary_id' => $provider->id,
+        'second_user_id' => $second->id, 'second_email' => $second->email, 'second_password' => $password,
+        'old_article_id' => $old->id, 'paraphrase_id' => $paraphrase->id, 'context_article_id' => $proof->id,
+    ], JSON_THROW_ON_ERROR));
     echo 'Synthetic editorial fixtures ready; secrets not printed.';
 } elseif ($mode === 'cleanup') {
     $state = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);

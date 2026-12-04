@@ -2,92 +2,198 @@
 
 namespace App\Services\Research;
 
-use App\Models\ArticleTranslation;
-use App\Services\Ai\GeneratedFactValidator;
-
 class DuplicateDetector
 {
+    private const PLACES = [
+        'dhaka' => ['dhaka', 'ঢাকা', 'ঢাকায়', 'ঢাকায়', 'ঢাকার'],
+        'sylhet' => ['sylhet', 'সিলেট', 'সিলেটে', 'সিলেটের'],
+        'chattogram' => ['chattogram', 'chittagong', 'চট্টগ্রাম', 'চট্টগ্রামে', 'চট্টগ্রামের'],
+        'rajshahi' => ['rajshahi', 'রাজশাহী', 'রাজশাহীতে'],
+        'khulna' => ['khulna', 'খুলনা', 'খুলনায়', 'খুলনায়'],
+    ];
+
+    private const TOPICS = [
+        'school' => ['school', 'schools', 'classroom', 'classrooms', 'learning facilities', 'বিদ্যালয়', 'বিদ্যালয়', 'স্কুল', 'শ্রেণিকক্ষ'],
+        'library' => ['library', 'libraries', 'গ্রন্থাগার', 'পাঠাগার', 'লাইব্রেরি'],
+        'bridge' => ['bridge', 'bridges', 'সেতু', 'সেতুর'],
+        'hospital' => ['hospital', 'hospitals', 'হাসপাতাল', 'হাসপাতালের'],
+        'road' => ['road', 'roads', 'সড়ক', 'সড়ক', 'রাস্তা'],
+    ];
+
+    private const ACTIONS = [
+        'open' => ['open', 'opens', 'opened', 'opening', 'launches', 'launched', 'inaugurates', 'inaugurated', 'inauguration', 'became operational', 'began operating', 'begins operating', 'উদ্বোধন', 'চালু', 'খুলেছে'],
+        'repair' => ['repair', 'repairs', 'repaired', 'renovation', 'মেরামত', 'সংস্কার'],
+        'close' => ['close', 'closes', 'closed', 'closure', 'বন্ধ'],
+        'announce' => ['announce', 'announced', 'announces', 'announcing', 'ঘোষণা', 'জানিয়েছে', 'জানিয়েছে'],
+    ];
+
+    private const STOP = ['the', 'a', 'an', 'is', 'was', 'were', 'to', 'in', 'on', 'of', 'and', 'for', 'at', 'by', 'has', 'have', 'this', 'that', 'new', 'synthetic', 'fixture', 'test', 'এবং', 'একটি'];
+
     public function articles(string $headline): array
     {
-        $hash = app(FeedParser::class)->storyHash($headline);
-
-        return ArticleTranslation::latest('id')->limit(500)->get(['article_id', 'headline'])->filter(fn ($row) => app(FeedParser::class)->storyHash($row->headline) === $hash)->pluck('article_id')->unique()->values()->all();
+        return app(DuplicateCandidateIndex::class)->exactHeadline($headline);
     }
 
-    public function similarity(string $a, string $b): float
+    private function plain(string $text): string
     {
-        $normalize = app(GeneratedFactValidator::class);
-        $tokens = function ($text) use ($normalize) {
-            $parts = explode(' ', $normalize->normalize($text));
-            $synonyms = ['launches' => 'opens', 'launched' => 'opens', 'opened' => 'opens', 'inaugurates' => 'opens', 'announced' => 'announces', 'announcing' => 'announces', 'deaths' => 'casualties', 'killed' => 'casualties'];
+        $text = preg_replace('#</(?:p|div|li|section|h[1-6])>|<br\s*/?>#i', ' ', $text) ?? $text;
 
-            return array_values(array_unique(array_filter(array_map(fn ($p) => $synonyms[$p] ?? $p, $parts), fn ($p) => $p !== '' && ! in_array($p, ['the', 'a', 'an', 'is', 'was', 'were', 'to', 'in', 'on', 'of', 'and', 'for', 'at', 'by', 'has', 'have'], true))));
-        };
-        $left = $tokens($a);
-        $right = $tokens($b);
-        $union = array_unique(array_merge($left, $right));
+        return trim(preg_replace('/[^\pL\pM\pN]+/u', ' ', mb_strtolower(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) ?? '');
+    }
 
-        return $union ? count(array_intersect($left, $right)) / count($union) : 0;
+    private function terms(string $text): array
+    {
+        return array_values(array_unique(array_diff(explode(' ', $text), self::STOP, [''])));
+    }
+
+    private function concepts(string $text, array $groups): array
+    {
+        $found = [];
+        foreach ($groups as $concept => $aliases) {
+            foreach ($aliases as $alias) {
+                if (str_contains(' '.$text.' ', ' '.$alias.' ')) {
+                    $found[] = $concept;
+                    break;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    public function profile(array $story): array
+    {
+        $headline = $this->plain($story['headline'] ?? '');
+        $body = $this->plain($story['body'] ?? '');
+        $text = $headline.' '.mb_substr($body, 0, 4000);
+        $places = $this->concepts($headline, self::PLACES) ?: $this->concepts($text, self::PLACES);
+        $topics = $this->concepts($headline, self::TOPICS) ?: $this->concepts($text, self::TOPICS);
+        $actions = $this->concepts($headline, self::ACTIONS) ?: $this->concepts($text, self::ACTIONS);
+        $date = $story['event_date'] ?? null;
+        $events = [];
+        foreach ($topics as $topic) {
+            foreach ($actions as $action) {
+                $events[] = $topic.'|'.$action;
+                foreach ($places as $place) {
+                    $events[] = $topic.'|'.$action.'|'.$place;
+                }
+                if ($date) {
+                    $events[] = $topic.'|'.$action.'|'.$date;
+                }
+            }
+        }
+        preg_match_all('/(?<!\pL)[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*/u', strip_tags(($story['headline'] ?? '').' '.mb_substr($story['body'] ?? '', 0, 2000)), $matches);
+        $entities = array_values(array_unique(array_filter(array_map($this->plain(...), $matches[0]), fn ($name) => ! in_array($name, [...self::STOP, 'editorial', 'browser'], true))));
+        $urls = array_values(array_unique(array_map(app(DuplicateCandidateIndex::class)->normalizeUrl(...), $story['source_urls'] ?? [])));
+        $evidence = [];
+        foreach ($story['evidence'] ?? [] as $excerpt) {
+            $normalized = $this->plain($excerpt);
+            if (mb_strlen($normalized) >= 40) {
+                $evidence[] = hash('sha256', $normalized);
+            }
+        }
+
+        return [
+            'exact' => hash('sha256', $headline.'|'.$body),
+            'headline_hash' => app(FeedParser::class)->storyHash($story['headline'] ?? ''),
+            'headline_terms' => $this->terms($headline),
+            'body_terms' => $this->terms(mb_substr($body, 0, 10000)),
+            'event_keys' => array_values(array_unique($events)),
+            'topics' => $topics,
+            'actions' => $actions,
+            'places' => $places,
+            'capital' => str_contains(' '.$headline.' ', ' capital '),
+            'entities' => $entities,
+            'urls' => $urls,
+            'evidence' => array_values(array_unique($evidence)),
+            'date' => $date,
+            'locale' => $story['locale'] ?? '',
+            'headline' => $headline,
+        ];
+    }
+
+    private function similarity(array $a, array $b): float
+    {
+        $union = array_unique(array_merge($a, $b));
+
+        return $union ? count(array_intersect($a, $b)) / count($union) : 0;
     }
 
     public function compare(array $a, array $b): array
     {
-        $normal = app(GeneratedFactValidator::class);
-        $title = $this->similarity($a['headline'] ?? '', $b['headline'] ?? '');
-        $body = $this->similarity($a['body'] ?? '', $b['body'] ?? '');
-        $urls = function ($values) {
-            return array_values(array_unique(array_map(function ($url) {
-                try {
-                    return app(SourceUrl::class)->normalize($url);
-                } catch (\Throwable) {
-                    return $url;
-                }
-            }, $values)));
-        };
-        $a['source_urls'] = $urls($a['source_urls'] ?? []);
-        $b['source_urls'] = $urls($b['source_urls'] ?? []);
-        $shared = array_values(array_intersect($a['source_urls'], $b['source_urls']));
-        $entities = function ($text) {
-            preg_match_all('/\b[A-Z][a-z]{2,}\b/u', strip_tags($text), $m);
+        return $this->classify($this->profile($a), $this->profile($b));
+    }
 
-            return array_diff(array_unique($m[0]), ['The', 'This', 'Synthetic', 'Fixture', 'Editorial', 'Browser', 'Test']);
-        };
-        $named = array_values(array_intersect($entities(($a['headline'] ?? '').' '.($a['body'] ?? '')), $entities(($b['headline'] ?? '').' '.($b['body'] ?? ''))));
-        $newDate = ! empty($a['event_date']) && ! empty($b['event_date']) && $a['event_date'] !== $b['event_date'];
-        $newEvidence = count(array_diff($a['source_urls'] ?? [], $b['source_urls'] ?? [])) > 0;
-        $classification = 'distinct';
-        $reasons = [];
-        if ($normal->normalize($a['headline'] ?? '') === $normal->normalize($b['headline'] ?? '') && $normal->normalize($a['body'] ?? '') === $normal->normalize($b['body'] ?? '')) {
-            $classification = 'exact_duplicate';
-            $reasons[] = 'normalized_headline_and_body_identical';
-        } elseif ($newDate && $newEvidence && ($title >= .35 || $named)) {
-            $classification = 'follow_up_candidate';
-            $reasons[] = 'different_event_date_and_new_evidence';
-        } elseif (($a['locale'] ?? '') !== ($b['locale'] ?? '') && $shared && ! $newDate) {
-            $classification = 'translation_candidate';
-            $reasons[] = 'different_locale_with_shared_event_evidence';
-        } elseif ($title >= .72 || $title >= .4 && ($shared || $named) || $body >= .72 && ($shared || $named)) {
-            $classification = 'near_duplicate';
-            $reasons[] = 'bounded_lexical_similarity_with_event_clues';
-        }
+    private function classify(array $a, array $b): array
+    {
+        $title = $this->similarity($a['headline_terms'], $b['headline_terms']);
+        $body = $this->similarity($a['body_terms'], $b['body_terms']);
+        $shared = array_values(array_intersect($a['urls'], $b['urls']));
+        $sharedEvidence = (bool) array_intersect($a['evidence'], $b['evidence']);
+        $named = array_values(array_intersect($a['entities'], $b['entities']));
+        $places = array_values(array_intersect($a['places'], $b['places']));
+        $conflict = $a['places'] && $b['places'] && ! $places;
+        $event = array_intersect($a['topics'], $b['topics']) && array_intersect($a['actions'], $b['actions']);
+        $actionConflict = $a['actions'] && $b['actions'] && ! array_intersect($a['actions'], $b['actions']);
+        $newDate = $a['date'] && $b['date'] && $a['date'] !== $b['date'];
+        $sameDate = $a['date'] && $a['date'] === $b['date'];
+        $newEvidence = array_diff($a['urls'], $b['urls']) || array_diff($b['urls'], $a['urls']);
+        // "Capital" is a weak clue only when the topic and action match.
+        $capital = ($a['capital'] && in_array('dhaka', $b['places'], true))
+            || ($b['capital'] && in_array('dhaka', $a['places'], true));
+        $eventMatch = $event && ($places || $shared || $sharedEvidence || $capital || ($sameDate && $named));
+        $differentLanguage = $a['locale'] !== '' && $b['locale'] !== '' && $a['locale'] !== $b['locale'];
 
-        return ['classification' => $classification, 'headline_similarity' => round($title, 3), 'body_similarity' => round($body, 3), 'shared_source_urls' => $shared, 'shared_entity_candidates' => $named, 'reasons' => $reasons, 'limitation' => 'Explainable bounded heuristic, not universal semantic equivalence.'];
+        [$classification, $reasons] = match (true) {
+            $a['headline'] !== '' && $a['exact'] === $b['exact'] => ['exact_duplicate', ['normalized_headline_and_body_identical']],
+            $conflict => ['distinct', ['conflicting_event_locations']],
+            $newDate && $newEvidence && ($event || $title >= .35) && ($places || $named) => ['follow_up_candidate', ['different_event_date_and_new_evidence']],
+            $newDate || $actionConflict => ['distinct', ['different_event_date_or_action']],
+            $differentLanguage && ($eventMatch || $shared || $sharedEvidence) => ['translation_candidate', ['cross_language_event_or_evidence_match']],
+            $eventMatch => ['near_duplicate', ['shared_event_concepts_and_context']],
+            $title >= .72 || $title >= .4 && ($shared || $sharedEvidence || $named) || $body >= .72 && ($shared || $sharedEvidence || $named) => ['near_duplicate', ['bounded_lexical_similarity_with_event_clues']],
+            default => ['distinct', []],
+        };
+
+        return [
+            'classification' => $classification,
+            'headline_similarity' => round($title, 3),
+            'body_similarity' => round($body, 3),
+            'shared_source_urls' => $shared,
+            'shared_evidence' => $sharedEvidence,
+            'shared_entity_candidates' => $named,
+            'shared_location_candidates' => $places,
+            'reasons' => $reasons,
+            'limitation' => 'Bounded event and lexical signals require editorial comparison.',
+        ];
     }
 
     public function inspect(array $copy, ?int $exclude = null): array
     {
+        $index = app(DuplicateCandidateIndex::class);
+        $profiles = [];
+        foreach ($copy['translations'] as $locale => $translation) {
+            $profiles[] = $this->profile($translation + [
+                'locale' => $locale,
+                'event_date' => $copy['article']['event_date'] ?? $copy['editorial_context']['event_date'] ?? null,
+                'source_urls' => array_column($copy['sources'] ?? [], 'url'),
+                'evidence' => array_filter(array_column($copy['sources'] ?? [], 'evidence_excerpt')),
+            ]);
+        }
+
         $results = [];
-        foreach (ArticleTranslation::with('article.sources')->when($exclude, fn ($q) => $q->where('article_id', '!=', $exclude))->latest('id')->limit(700)->get() as $existing) {
-            foreach ($copy['translations'] as $locale => $translation) {
-                $comparison = $this->compare(['headline' => $translation['headline'] ?? '', 'body' => $translation['body'] ?? '', 'locale' => $locale, 'source_urls' => array_column($copy['sources'] ?? [], 'url'), 'event_date' => $copy['article']['event_date'] ?? $copy['editorial_context']['event_date'] ?? null], ['headline' => $existing->headline, 'body' => $existing->body, 'locale' => $existing->locale, 'source_urls' => $existing->article->sources->pluck('url')->all(), 'event_date' => $existing->article->event_date?->toDateString()]);
+        foreach ($index->find($profiles, $exclude) as $translation) {
+            $other = $this->profile($index->story($translation, $translation->article));
+            foreach ($profiles as $profile) {
+                $comparison = $this->classify($profile, $other);
                 if ($comparison['classification'] !== 'distinct') {
-                    $results[] = ['article_id' => $existing->article_id, 'locale' => $existing->locale, 'headline' => $existing->headline, 'published' => $existing->article->published_at !== null] + $comparison;
+                    $results[] = ['article_id' => $translation->article_id, 'locale' => $translation->locale, 'headline' => $translation->headline, 'published' => $translation->article->published_at !== null] + $comparison;
                 }
             }
         }
 
         usort($results, fn ($a, $b) => ($b['classification'] === 'exact_duplicate') <=> ($a['classification'] === 'exact_duplicate'));
 
-        return array_slice($results, 0, 20);
+        return array_slice(array_values(collect($results)->unique('article_id')->all()), 0, 20);
     }
 }

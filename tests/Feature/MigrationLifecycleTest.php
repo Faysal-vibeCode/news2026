@@ -28,12 +28,15 @@ class MigrationLifecycleTest extends TestCase
 
         $this->assertTrue(Schema::hasTable('articles'));
         $this->assertTrue(Schema::hasTable('audit_logs'));
+        $this->assertTrue(Schema::hasTable('article_duplicate_keys'));
 
-        $exitRollback = Artisan::call('migrate:rollback', ['--step' => 11, '--no-interaction' => true]);
+        $steps = DB::table('migrations')->where('migration', '>=', '2026_12_04_000105_create_articles_tables')->count();
+        $exitRollback = Artisan::call('migrate:rollback', ['--step' => $steps, '--no-interaction' => true]);
         $this->assertSame(0, $exitRollback);
 
         $this->assertFalse(Schema::hasTable('audit_logs'));
         $this->assertFalse(Schema::hasTable('articles'));
+        $this->assertFalse(Schema::hasTable('article_duplicate_keys'));
         $this->assertTrue(Schema::hasTable('users'));
 
         $exitReapply = Artisan::call('migrate', ['--no-interaction' => true]);
@@ -42,5 +45,6 @@ class MigrationLifecycleTest extends TestCase
         $this->assertTrue(Schema::hasTable('articles'));
         $this->assertTrue(Schema::hasTable('social_attempts'));
         $this->assertTrue(Schema::hasTable('audit_logs'));
+        $this->assertTrue(Schema::hasIndex('article_duplicate_keys', ['term', 'translation_id'], 'primary'));
     }
 }

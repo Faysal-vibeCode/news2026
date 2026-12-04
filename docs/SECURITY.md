@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 12.2 targeted hardening (2026-12-05)
+
+Duplicate lookup binds opaque digest keys as SQL parameters and stores a derived index only. No network call is made by contextual fact or duplicate comparisons. Existing roles, confirmation, CSRF, rate limits, fingerprint checks, literal safeguards, revision gates and publication-event uniqueness remain authoritative.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Provider endpoint, credential encryption, live transport and source/SSRF restrictions remain authoritative. Source text and model output are untrusted. Validation rejects fabricated references, stale evidence, incomplete assessment, unresolved findings and unauthorized review. Pending advisories pause publication. Private audit records retain human findings. Backup and recovery evidence for destructive retention remains pending.

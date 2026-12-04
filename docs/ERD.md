@@ -1,5 +1,18 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 12.2 targeted hardening (2026-12-05)
+
+The derived lookup has one cascade-owned set of hashed keys per saved translation. It has no article ownership, publication-event or retention relationship.
+
+```mermaid
+erDiagram
+    ARTICLE_TRANSLATIONS ||--o{ ARTICLE_DUPLICATE_KEYS : indexes
+    ARTICLE_DUPLICATE_KEYS {
+        char term PK
+        bigint translation_id PK, FK
+    }
+```
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 ```mermaid

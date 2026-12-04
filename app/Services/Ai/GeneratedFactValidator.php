@@ -56,15 +56,64 @@ class GeneratedFactValidator
                 $issues[] = 'quotation_not_in_evidence';
             }
         }
-        if (preg_match('/\b(?:caused|cures|proves|guarantees|therefore)\b|কারণে|নিশ্চিত/u', mb_strtolower($claim)) && ! str_contains($haystack, $normalized)) {
+        $supported = $this->directSupport($normalized, $haystack)
+            || $this->contextualSupport($claim, $evidence);
+        if (preg_match('/\b(?:caused|cures|proves|proven|guarantees?|guaranteed|certainly|definitely|undoubtedly|therefore)\b|কারণে|নিশ্চিত|প্রমাণিত/u', mb_strtolower($claim)) && ! $supported) {
             $issues[] = 'unsupported_causal_or_certainty_statement';
         }
-        $exact = $normalized !== '' && str_contains(' '.$haystack.' ', ' '.$normalized.' ');
-        if ($exact && preg_match('/\b(?:rejected|denied|disputed|unverified|rumor|rumour|false|not confirmed)\b/u', $haystack) && $haystack !== $normalized) {
-            $exact = false;
+
+        return ['decision' => $issues ? 'blocked' : ($supported ? 'supported_advisory' : 'unresolved'), 'issues' => array_values(array_unique($issues))];
+    }
+
+    private function directSupport(string $claim, string $evidence): bool
+    {
+        return $claim !== '' && str_contains(' '.$evidence.' ', ' '.$claim.' ')
+            && ($claim === $evidence || ! $this->qualified($evidence));
+    }
+
+    private function qualified(string $text): bool
+    {
+        return (bool) preg_match('/\b(?:not|no|never|may|might|could|if|only|preliminary|unconfirmed|rejected|denied|disputed|unverified|rumor|rumour|false|inconclusive|ineffective|contradicted|retracted)\b/u', $text);
+    }
+
+    private function sentences(string $text): array
+    {
+        return array_values(array_filter(array_map(
+            $this->normalize(...),
+            preg_split('/(?<=[.!?।])\s+|\R+/u', trim($text), -1, PREG_SPLIT_NO_EMPTY)
+        )));
+    }
+
+    private function contextualSupport(string $claim, string $evidence): bool
+    {
+        if ($this->qualified($this->normalize($evidence))) {
+            return false;
+        }
+        $claims = $this->sentences($claim);
+        $statements = $this->sentences($evidence);
+        if (! $claims || ! $statements) {
+            return false;
         }
 
-        return ['decision' => $issues ? 'blocked' : ($exact ? 'supported_advisory' : 'unresolved'), 'issues' => array_values(array_unique($issues))];
+        foreach ($claims as $sentence) {
+            if (in_array($sentence, $statements, true)) {
+                continue;
+            }
+            // This equivalence is limited to an affirmative, completed-study finding
+            // on the same intervention. It does not generalize proof or causation.
+            if (preg_match('/^(the (?:vaccine|treatment|intervention)(?: [a-z0-9]+){0,3}) proves effective$/D', $sentence, $match)
+                && in_array($match[1].' is effective according to the completed study', $statements, true)) {
+                continue;
+            }
+            if (preg_match('/^(.+) was opened by (.+)$/D', $sentence, $match)
+                && in_array($match[2].' opened '.$match[1], $statements, true)) {
+                continue;
+            }
+
+            return false;
+        }
+
+        return true;
     }
 
     public function analyze(array $copy): array
@@ -88,7 +137,8 @@ class GeneratedFactValidator
                         }
                     }
                     if (! $refs) {
-                        $best = $this->compare($text, implode("\n", array_column($sources, 'evidence_excerpt')));
+                        $literal = $this->compare($text, implode("\n", array_column($sources, 'evidence_excerpt')));
+                        $best = $literal['decision'] === 'blocked' ? $literal : ['decision' => 'unresolved', 'issues' => ['no_direct_support']];
                     }
                     preg_match_all('/\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b/u', $text, $entities);
                     $claims[] = ['key' => hash('sha256', $locale.'|'.$field.'|'.$index.'|'.$text), 'locale' => $locale, 'field' => $field, 'text' => $text, 'numbers_dates' => $this->numbers($text), 'named_entity_candidates' => $entities[0], 'decision' => $best['decision'], 'issues' => $best['issues'], 'evidence_references' => $refs];

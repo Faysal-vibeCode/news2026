@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\Ai\AiEngine;
 use App\Services\Ai\AiTransport;
 use App\Services\Ai\ProviderConfiguration;
+use App\Services\Research\DuplicateCandidateIndex;
 use App\Services\Research\FeedParser;
 use App\Services\Research\ResearchReview;
 use App\Services\Research\ResearchService;
@@ -374,6 +375,7 @@ class ResearchTest extends TestCase
         $source = $this->source();
         $article = Article::factory()->create();
         $article->translations()->create(['locale' => 'en', 'slug' => 'fixture-duplicate', 'headline' => 'FIXTURE EVENT first example test!', 'summary' => 'Synthetic existing article', 'body' => '<p>Synthetic</p>']);
+        app(DuplicateCandidateIndex::class)->refresh($article);
         $run = $this->researchRun([$source]);
         $evidence = $run->evidence()->first();
         $this->assertContains($article->id, $evidence->provenance_json['duplicate_article_ids']);

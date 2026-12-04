@@ -20,6 +20,7 @@ use App\Services\ArticleCmsService;
 use App\Services\Automation\RetentionService;
 use App\Services\EditorialValidationService;
 use App\Services\Research\ClaimExtraction;
+use App\Services\Research\DuplicateCandidateIndex;
 use App\Services\Research\DuplicateDetector;
 use App\Services\Research\ResearchService;
 use App\Services\Research\SourceCredibility;
@@ -292,17 +293,32 @@ class EditorialValidationTest extends TestCase
             $observed = app(DuplicateDetector::class)->compare($case['a'], $case['b'])['classification'];
             $rows[] = ['type' => 'duplicate', 'id' => $case['id'], 'expected' => $case['expected'], 'observed' => $observed, 'limitation_case' => $case['limitation_case'] ?? false];
         }
-        $report = ['classification' => $data['classification'], 'cases' => $rows, 'total' => count($rows), 'classification_mismatches' => count(array_filter($rows, fn ($r) => $r['expected'] !== $r['observed'])), 'incorrect_acceptance' => count(array_filter($rows, fn ($r) => $r['type'] === 'fact' && $r['observed'] === 'supported_advisory' && $r['expected'] !== 'supported_advisory')), 'incorrect_rejection' => count(array_filter($rows, fn ($r) => $r['type'] === 'fact' && $r['observed'] === 'blocked' && $r['expected'] === 'supported_advisory')), 'unresolved' => count(array_filter($rows, fn ($r) => $r['observed'] === 'unresolved')), 'publication_approvals' => 0, 'limitations' => 'Lexical advisory output is not truth. Contextual substring and paraphrase limitations are retained; mandatory human assessment protects publication. Bounded duplicate search can miss deep paraphrases or flag common templates.'];
-        if (! is_dir(storage_path('app/phase12_1'))) {
-            mkdir(storage_path('app/phase12_1'), 0777, true);
-        }file_put_contents(storage_path('app/phase12_1/evaluation.json'), json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $mismatches = array_values(array_filter($rows, fn ($r) => $r['expected'] !== $r['observed']));
+        $duplicate = ['exact_duplicate', 'near_duplicate', 'translation_candidate'];
+        $report = [
+            'classification' => $data['classification'],
+            'cases' => $rows,
+            'total' => count($rows),
+            'classification_mismatches' => count($mismatches),
+            'incorrect_acceptance' => count(array_filter($mismatches, fn ($r) => $r['type'] === 'fact' && $r['observed'] === 'supported_advisory')),
+            'incorrect_rejection' => count(array_filter($mismatches, fn ($r) => $r['type'] === 'fact' && $r['expected'] === 'supported_advisory' && $r['observed'] === 'blocked')),
+            'duplicate_false_positives' => count(array_filter($mismatches, fn ($r) => $r['type'] === 'duplicate' && in_array($r['observed'], $duplicate, true) && ! in_array($r['expected'], $duplicate, true))),
+            'duplicate_false_negatives' => count(array_filter($mismatches, fn ($r) => $r['type'] === 'duplicate' && in_array($r['expected'], $duplicate, true) && ! in_array($r['observed'], $duplicate, true))),
+            'unresolved' => count(array_filter($rows, fn ($r) => $r['observed'] === 'unresolved')),
+            'publication_approvals' => 0,
+        ];
+        $directory = storage_path('app/phase12_2');
+        if (! is_dir($directory)) {
+            mkdir($directory, 0777, true);
+        }
+        file_put_contents($directory.'/evaluation.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
         foreach ($rows as $row) {
-            if (! $row['limitation_case']) {
+            if (! $row['limitation_case'] || in_array($row['id'], ['paraphrase-limitation', 'deep-paraphrase'], true)) {
                 $this->assertSame($row['expected'], $row['observed'], $row['id']);
             }
         }
         $this->assertGreaterThan(0, $report['unresolved']);
-        $this->assertGreaterThan(0, $report['classification_mismatches']);
+        $this->assertGreaterThanOrEqual(26, $report['total']);
     }
 
     public function test_retention_policy_is_only_a_non_destructive_proposal(): void
@@ -316,6 +332,94 @@ class EditorialValidationTest extends TestCase
         $this->assertSame('EXCLUDED', $proposal['manual_news']);
         $this->assertSame('PRESERVE', $proposal['shared_media']);
         $this->assertSame('DISABLED', app(RetentionService::class)->preview('published_at')['destructive_execution']);
+    }
+
+    public function test_supported_certainty_paraphrase_still_requires_exact_evidence_and_human_assessment(): void
+    {
+        $this->evidence = 'The vaccine is effective according to the completed study.';
+        $claim = 'The vaccine proves effective.';
+        $article = $this->article(['headline' => $claim, 'summary' => $claim, 'body' => '<p>'.$claim.'</p>', 'seo_title' => $claim, 'seo_description' => $claim]);
+        $check = $this->validation->record($article, $this->owner);
+        $this->assertSame('needs_human_review', $check->report_json['status']);
+        $this->assertSame(['supported_advisory'], array_values(array_unique(array_column($check->report_json['claims'], 'decision'))));
+        $copy = app(ArticleCmsService::class)->workingCopy($article);
+        $this->rejects(fn () => $this->validation->guard($article, $copy));
+        $assessments = $this->assessments($check);
+        $key = array_key_first($assessments);
+        $assessments[$key]['quote'] = 'The vaccine is effective';
+        $this->rejects(fn () => $this->validation->assess($article, $check->lock_version, $assessments, [], 'Shortened evidence.', $this->owner));
+        $reviewed = $this->validation->assess($article, $check->lock_version, $this->assessments($check), [], 'Human checked the complete matching evidence.', $this->owner);
+        $this->assertSame('reviewed', $reviewed->status);
+        $this->assertSame(0, $article->publicationEvents()->count());
+    }
+
+    public function test_index_retrieves_old_deep_paraphrase_past_700_translations_and_replaces_stale_keys(): void
+    {
+        $old = app(ArticleCmsService::class)->save(null, $this->input([
+            'headline' => 'Dhaka opens schools', 'slug' => 'old-indexed-school-event',
+            'body' => '<p>Ten schools opened.</p>', 'event_date' => '2021-01-05',
+        ]), $this->owner);
+        $record = array_intersect_key($old->getRawOriginal(), array_flip(['author_id', 'category_id', 'content_type', 'status', 'verification_status']));
+        DB::table('articles')->insert(array_fill(0, 725, $record));
+        $ids = Article::where('id', '>', $old->id)->orderBy('id')->pluck('id')->all();
+        $translations = array_map(fn ($id) => [
+            'article_id' => $id, 'locale' => 'en', 'slug' => "later-indexed-$id",
+            'headline' => "Distinct demonstrator $id", 'body' => '<p>Unrelated observation.</p>',
+        ], $ids);
+        foreach (array_chunk($translations, 100) as $batch) {
+            DB::table('article_translations')->insert($batch);
+        }
+        $index = app(DuplicateCandidateIndex::class);
+        $oldTranslation = $old->translations()->firstOrFail();
+        Article::with('translations', 'sources')->where('id', '>', $old->id)->chunkById(100, function ($articles) use ($index): void {
+            foreach ($articles as $article) {
+                $index->refresh($article);
+            }
+        });
+        $query = ['translations' => ['en' => ['headline' => 'Capital pupils receive classrooms', 'body' => '<p>Municipal learning facilities became operational.</p>']]];
+        $this->assertSame(725, DB::table('article_translations')->where('id', '>', $oldTranslation->id)->count());
+        DB::enableQueryLog();
+        try {
+            $start = hrtime(true);
+            $matches = app(DuplicateDetector::class)->inspect($query);
+            $elapsed = (hrtime(true) - $start) / 1e6;
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        $this->assertSame([$old->id], array_column($matches, 'article_id'));
+        $this->assertSame('near_duplicate', $matches[0]['classification']);
+        $lookup = array_values(array_filter($queries, fn ($q) => str_contains($q['query'], 'article_duplicate_keys')));
+        $this->assertNotEmpty($lookup);
+        foreach ($lookup as $statement) {
+            $this->assertStringContainsString('limit '.DuplicateCandidateIndex::HITS, $statement['query']);
+        }
+        $matchedTerm = collect($lookup)->first(fn ($q) => str_starts_with($q['bindings'][0], 'e'));
+        $this->assertNotNull($matchedTerm);
+        $plan = DB::select('EXPLAIN '.$matchedTerm['query'], $matchedTerm['bindings']);
+        $termAccess = collect($plan)->firstWhere('table', 'candidate');
+        $this->assertSame('PRIMARY', $termAccess->key);
+        $this->assertContains($termAccess->type, ['ref', 'range']);
+        $this->assertCount(0, app(DuplicateDetector::class)->inspect($query, $old->id));
+        $this->assertContains($old->id, app(DuplicateDetector::class)->articles('DHAKA opens schools'));
+        $directory = storage_path('app/phase12_2');
+        if (! is_dir($directory)) {
+            mkdir($directory, 0777, true);
+        }
+        file_put_contents($directory.'/older-corpus.json', json_encode([
+            'translations' => count($ids) + 1, 'newer_translations' => count($ids),
+            'matched_old' => 1, 'candidate_queries' => count($lookup), 'sql_queries' => count($queries),
+            'elapsed_ms' => round($elapsed, 2), 'index_access' => $termAccess->type, 'index' => $termAccess->key,
+        ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+
+        $updated = app(ArticleCmsService::class)->save($old, $this->input([
+            'revision_id' => $old->current_revision_id, 'headline' => 'Khulna repairs a road',
+            'slug' => 'old-indexed-school-event', 'body' => '<p>A road was repaired.</p>',
+        ]), $this->owner);
+        $this->assertSame([], app(DuplicateDetector::class)->articles('Dhaka opens schools'));
+        $this->assertSame([], app(DuplicateDetector::class)->inspect($query));
+        $this->assertSame([$updated->id], app(DuplicateDetector::class)->articles('Khulna repairs a road'));
     }
 
     public function test_reviewed_exact_revision_publishes_once_and_new_duplicate_candidates_block_prior_review(): void

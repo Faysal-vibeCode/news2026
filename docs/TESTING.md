@@ -1,5 +1,53 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 12.2 targeted factual validation and duplicate detection (2026-12-05)
+
+**PHASE 12.2 — TARGETED CORRECTION COMPLETED**
+
+Phase 12 remains partially complete. The verified pre-change automated baseline was 169 tests / 2,704 assertions on isolated MySQL. The baseline schema had 19 migrations / 46 tables. Phase 12.1 recorded 23 browser groups, 130 geometry checks, 44 of 52 acceptance requirements passed within isolated scope and 2 mismatches in 26 controlled cases.
+
+### Corrective implementation
+
+| Defect | Root cause | Correction | Observed result |
+|---|---|---|---|
+| Supported certainty paraphrase blocked | The certainty regex treated every trigger word as unsupported unless the full normalized claim appeared verbatim in evidence. | Check complete contextual propositions first. Permit narrowly matched active/passive wording, reordered statements and an affirmative completed-study effectiveness finding about the same intervention. Qualified, disputed or unrelated evidence cannot satisfy the rule. Literal number/date/quote/citation checks and exact human assessment still apply. | `paraphrase-limitation` now returns `supported_advisory` with its original expectation unchanged. |
+| Deep paraphrase missed | Thresholds depended on shared lexical tokens. The recent-translation scan excluded older rows regardless of evidence. | Indexed exact, headline, event, source/excerpt, entity and word keys select bounded candidates across all indexed history. Compare named places, known dates, topic/action aliases, evidence and local English/Bengali terms. Distinct events and corrections remain separately reviewable. | `deep-paraphrase` now returns `near_duplicate` with its original expectation unchanged. |
+
+### Expanded comparison evaluation
+
+All original 26 cases retained. Added 16 comparison cases spanning paraphrases, unsupported certainty, reordered claims and article copy, different headlines, English/Bengali pairs, attribution swaps, geographic and action conflicts, shared excerpt provenance and follow-up dates.
+
+| Metric | Observed |
+|---|---:|
+| Controlled comparisons | 42 |
+| Classification matches | 41 |
+| Incorrect factual advisory support | 0 |
+| Incorrect factual rejection | 0 |
+| Duplicate false positives | 0 |
+| Duplicate false negatives | 1 |
+| Unresolved factual cases | 7 |
+
+The remaining duplicate false negative is the out-of-vocabulary bird migration paraphrase. It returns distinct against the expected near-duplicate. The seven unresolved facts involve unsupported additions, attribution or geography differences, negation or contextual denial, an unmatched translation and an attribution swap. These bounded synthetic outcomes do not estimate general accuracy. No result grants automatic publication approval.
+
+### Older-corpus and database verification
+
+The integration test indexed 726 translations. It found a 2021 event with 725 newer translation rows using a differing headline and body. MySQL EXPLAIN reported `ref` access via the `PRIMARY` term index. The lookup issued 14 bounded index queries and 17 SQL queries overall. The timed isolated sample took 6.19 ms. The test verified self exclusion and removal of stale keys after CMS editing. Ranking and per-key limits may still miss a candidate for common terms. This one local sample is not a latency guarantee.
+
+Migration 000116 applies the composite primary key, reverse index and translation cascade relationship. A populated isolated rollback/reapply preserved five fixture articles, rebuilt 49 derived keys and retrieved the pre-existing candidate. The development schema now has 20 migrations and 47 tables. See DATABASE.md and ERD.md.
+
+### Regression, browser and security evidence
+
+- Targeted MySQL regression: 33 tests / 350 assertions passed during the focused run. The migration lifecycle test also passed separately.
+- Full previous-phase MySQL regression: **171 tests / 2,761 assertions passed**.
+- Chromium real isolated editorial browser: **10 workflow groups / 65 responsive geometry checks**. Covered the corrected facts/advisory pending state, indexed duplicate display, login, exact revision assessment and independent risk endorsement. Chromium 159.0.8154.6 recorded zero unexpected console and network failures.
+- The first full run exposed a fixed rollback count in the migration lifecycle test. It stopped one migration early after the new index was added and left a partial test schema. The test now calculates the rollback depth from the target articles migration, verifies the derived table is removed and rechecks the primary key after reapplying. The isolated lifecycle test and full regression passed.
+- Full regression verified the existing authentication, RBAC, CSRF, throttling, injection resistance, research fingerprint, publication approval and unique-event guards. The corrective logic performs no outbound requests.
+- Results: `storage/app/phase12_2/` contains the isolated JUnit, browser, fixture evaluation and corpus files. Reproduce with `php artisan test`. For the browser, run `php tests/Browser/automation-fixtures.php setup` and `php tests/Browser/editorial-fixtures.php setup` on the isolated test database. Serve `tests/Browser/automation-server.php` on loopback port 8012 and run `node tests/Browser/editorial.cjs` with Playwright. Clean the automation fixtures first, then the editorial fixtures.
+
+### Remaining acceptance
+
+The 52-item matrix below remains **44 isolated passes, 8 outstanding**. Duplicate prevention is still partial beyond the covered bounds. The current consolidated dependency register remains authoritative. D09 approval, protected-record verification and recovery evidence are pending. Destructive retention, HTTP 410 expiry, live AI, external source retrieval, Cloudflare R2 operations and production automation were kept disabled. Local phase gates are ready for independently authorized Phase 13 implementation using the existing pending-event contract. Live/production acceptance remains separate. Phase 13 did not start.
+
 ## Phase 12.1 final execution and acceptance (2026-12-05)
 
 **PHASE 12.1 — INDEPENDENT GAP RESOLUTION COMPLETED**
@@ -66,7 +114,7 @@ The confirmed baseline was 152 passing tests and 2,564 assertions on isolated My
 | 12 D09 deletion and SEO expiry | BLOCKED — OWNER POLICY DECISION | Explicit approval, protected-record boundary and verified backup, restore and relationships |
 | 09–12 cPanel runtime/cron/queues | BLOCKED — EXTERNAL CONFIGURATION | Approved production host and verified runtime, shared cache, timeout and backup behavior |
 
-### Phase 12 acceptance matrix
+### Phase 12 acceptance matrix (revalidated for Phase 12.2)
 
 | Requirement | Previous Status | Actual Implementation | Verification Evidence | Final Status | Remaining Action |
 |---|---|---|---|---|---|
@@ -87,17 +135,17 @@ The confirmed baseline was 152 passing tests and 2,564 assertions on isolated My
 | 15. Independent fact-checking integration | Checked | Human claim mapping and corroboration | ResearchTest and controlled evaluation | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 16. Approved multi-AI review | Outstanding | Distinct primary and secondary policy with human gate | AutomationTest and browser comparison | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Verify bounded authorized live pair |
 | 17. Evidence-grounded article generation | Checked | Evidence-scoped unpublished draft | AutomationTest and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 18. Post-generation factual validation | Outstanding | Exact material factual checks, AI advisory and human decisions | EditorialValidationTest and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Evaluate actual model output after approval |
+| 18. Post-generation factual validation | Outstanding | Contextual advisory and literal safeguards plus exact human assessment | 42 fixtures and EditorialValidationTest | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Eligible content still requires human review |
 | 19. Approved image and R2 integration | Outstanding | Current media integration and gates preserved | Isolated fixtures only | BLOCKED — EXTERNAL CONFIGURATION | Approve real image model and R2/CDN |
 | 20. Automatic SEO metadata | Checked | Generated metadata persisted and reviewed | AiEngineTest and EditorialValidationTest | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 21. Multilingual content integration | Checked | Locale scope and translated material segments | English/Bengali tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Live language evaluation |
-| 22. Duplicate article prevention | Outstanding | Exact blocking, explainable bounded duplicate candidates | Eight cases and one observed deep paraphrase miss | PARTIAL — IMPLEMENTATION INCOMPLETE | Broader semantic and older-corpus coverage |
+| 22. Duplicate article prevention | Outstanding | Indexed candidate retrieval across stored history plus bounded event comparison | Original deep paraphrase recovered, older MySQL corpus matched, one new variant missed | PARTIAL — IMPLEMENTATION INCOMPLETE | Broader event vocabulary and long-tail retrieval remain limited |
 | 23. Required editorial approval protection | Checked | Human editorial and independent risk controls | CMS and exact revision tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 24. Scheduled approved article publication | Checked | Isolated approved scheduled revision publishes | Browser and automation tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Separate production activation |
 | 25. Atomic publication transaction | Checked | Existing atomic publication and revision validation | Two concurrent PHP job handlers | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 26. Unique publication-event protection | Checked | Unique first publication event | MySQL and concurrent correction evidence | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 27. Public frontend automatic updates | Checked | Article/search update and drafts excluded | Chromium workflow | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 28. Phase 13 event readiness | Checked | Pending publication event contract | Isolated event and concurrency checks | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Separate Phase 13 implementation authorization |
+| 28. Phase 13 event readiness | Checked | Existing pending publication-event contract | Full automation and CMS regression | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Separate Phase 13 implementation authorization and live service acceptance |
 | 29. AI-generated content-origin classification | Checked | Explicit qualified exact-revision origin | Retention tests and browser classification | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 30. Seven-day expiration calculation | Checked | Actual publication anchor + 168h proposal | One second before and exact boundary | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Owner approval pending |
 | 31. Retention dry-run verification | Checked | Read-only dry run and policy hold | AutomationTest and browser | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
@@ -109,19 +157,20 @@ The confirmed baseline was 152 passing tests and 2,564 assertions on isolated My
 | 37. Failure recovery and reconciliation | Checked | Confirmed child reconciliation and cancellation | Synthetic replay and no additional HTTP | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 38. Automation history | Checked | Transitions and advisory history retained | Feature tests and browser history | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 39. Authentication and RBAC | Checked | Article, verify, publish and AI gates | Feature authorization plus real session/CSRF | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 40. Database and ERD verification | Checked | Migration and restrictive relationships | MySQL schema/lifecycle regression and ERD | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 40. Database and ERD verification | Checked | Derived duplicate key table with composite index and cascade FK | Populated backfill, EXPLAIN and full schema regression | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Verify deployment migration on target host |
 | 41. cPanel compatibility planning | Checked | Existing cron/queue runbook | Actual local scheduler and worker | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Check production host parity |
-| 42. All buttons and functions verification | Checked | Critical implemented controls exercised | Feature/HTTP and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Live controls excluded |
-| 43. Responsive administrative testing | Checked | Five corrective and five automation/public views | 130 width/screen measurements | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 44. Automated tests | Checked | Complete isolated automated suite | Final PHPUnit XML | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 42. All buttons and functions verification | Checked | Existing Analyze and claim review controls exercised | Phase 12.2 Chromium and full feature regression | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Live controls excluded |
+| 43. Responsive administrative testing | Checked | Existing editorial responsive views checked | 65 viewport measurements | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 44. Automated tests | Checked | Complete isolated automated suite | 171 / 2,761 assertions | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 45. Scheduler and worker execution tests | Checked | Actual schedule and workers | Scheduler/queue and concurrency artifacts | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
 | 46. End-to-end automation testing | Checked | Research, human pause, draft, approved publication and preview | AutomationTest and browser | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Production chain separately gated |
 | 47. Authorized live integration testing | Outstanding | Outbound gates disabled | HTTP fixtures only | BLOCKED — EXTERNAL CONFIGURATION | Authorize and configure live use |
-| 48. Real browser testing | Checked | Actual Chromium workflows | 23 workflow groups | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 49. Systematic debugging and bug fixing | Checked | Reproduced and fixed regression causes | Debugging evidence and final suite | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 50. Full previous phase regression | Checked | Prior suites rerun | Final full PHPUnit run | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Prior live gates stay partial |
-| 51. Documentation synchronization | Checked | Thirteen requested documents synchronized | Updated reference sections and matrix | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
-| 52. Final acceptance gate | Outstanding | Independent corrective scope verified | Live and policy gates pending | PARTIAL — IMPLEMENTATION INCOMPLETE | Complete dependency register |
+| 48. Real browser testing | Checked | Actual Chromium editorial workflows | 10 workflow groups | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 49. Systematic debugging and bug fixing | Checked | Reproduced two fixture defects and validated corrections | Targeted comparison suite and full PHPUnit | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Remaining out-of-vocabulary miss recorded |
+| 50. Full previous phase regression | Checked | All earlier PHPUnit suites rerun | 171 / 2,761 assertions | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Prior live gates stay partial |
+| 51. Documentation synchronization | Checked | Testing, task, policy, architecture and schema records synchronized | Current execution report and 52 requirements | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 52. Final acceptance gate | Outstanding | Targeted Phase 12.2 correction verified | Full isolated regression and current dependency register | PARTIAL — IMPLEMENTATION INCOMPLETE | Complete live and owner-policy gates before final Phase 12 acceptance |
+
 
 ### Phase 11 corrective acceptance
 

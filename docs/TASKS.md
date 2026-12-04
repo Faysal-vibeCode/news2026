@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 12.2 targeted hardening (2026-12-05)
+
+Phase 12.2 corrects the two observed Phase 12.1 fixture defects. The current 52-item acceptance matrix remains in TESTING.md. The duplicate-prevention item stays partial because the indexed shortlist and bounded event vocabulary can miss stories. Phase 13 implementation remains unopened.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Current requirements and evidence are tracked in the 52-row Phase 12.1 matrix in TESTING.md. Phase 12 remains partially complete for live/host and D09 acceptance. Phase 13 remains unstarted.

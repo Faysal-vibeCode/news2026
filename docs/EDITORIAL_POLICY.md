@@ -1,5 +1,9 @@
 # Editorial Governance & Authenticity
 
+## Phase 12.2 targeted hardening (2026-12-05)
+
+The factual checker may label a tightly matched paraphrase as supported advisory. It retains the original proposition, attribution, qualifiers and literal number/date/quotation checks. The completed-study rule is limited to the same intervention and an affirmative source statement. Reviewers still compare the actual evidence, resolve conflicts and approve the exact revision. A duplicate, translation or follow-up match is an editorial candidate. Distinct places, materially different actions and distinct event dates are weighed before advisory similarity. D09 approval remains pending.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Editors must assess each material segment in headlines, body, summaries, metadata and translations. Review names, dates, places, quantities, attribution and quotations against original evidence. Detected developing and sensitive content requires a distinct authorized endorsement. Exact duplicates block publication. Ambiguous candidates require a documented event comparison.

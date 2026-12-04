@@ -1,6 +1,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const out='storage/app/phase12_1',base='http://127.0.0.1:8012',state=JSON.parse(fs.readFileSync(out+'/browser-login.json','utf8')),owner=JSON.parse(fs.readFileSync('storage/app/phase12/browser-login.json','utf8'));
+const {execFileSync}=require('node:child_process');
+const out='storage/app/phase12_2',base='http://127.0.0.1:8012',state=JSON.parse(fs.readFileSync(out+'/browser-login.json','utf8')),owner=JSON.parse(fs.readFileSync('storage/app/phase12/browser-login.json','utf8'));
 const result={classification:'Actual isolated Laravel/MySQL/Chromium; synthetic source/model opinions; no live integration',checks:[],geometry:[],console:[],network:[]};let browser,page;
 const record=name=>{result.checks.push(name);console.log(name+': PASS');};
 (async()=>{
@@ -9,6 +10,21 @@ const record=name=>{result.checks.push(name);console.log(name+': PASS');};
  const load=async path=>{await page.goto(base+path);await page.waitForLoadState('networkidle');};const submit=async(form,name)=>{await form.locator('[name=confirm]').check();await form.getByRole('button',{name,exact:true}).click();await page.waitForLoadState('networkidle');assert.equal(await page.locator('[role=alert]').count(),0,await page.locator('[role=alert]').allTextContents());};
  const login=async(email,password)=>{await load('/admin/login');await page.getByLabel('Email Address',{exact:true}).fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByRole('button',{name:'Sign In',exact:true}).click();await page.waitForLoadState('networkidle');};
  await login(owner.email,owner.password);
+ const analyze=async id=>{
+  await load('/admin/articles/'+id+'/validation');
+  await submit(page.locator('form[action$="/analyze"]'),'Analyze Current Revision');
+  return page.locator('main').innerText();
+ };
+ const factResult=await analyze(state.context_article_id);
+ assert.match(factResult,/supported_advisory/);
+ assert.match(factResult,/Status: needs_review/);
+ assert.doesNotMatch(factResult,/unsupported_causal_or_certainty_statement/);
+ record('Contextual factual paraphrase supports advisory only and still awaits human review');
+ const duplicateResult=await analyze(state.paraphrase_id);
+ assert.match(duplicateResult,new RegExp('Duplicate candidate #'+state.old_article_id+' · near_duplicate'));
+ assert.match(duplicateResult,/shared_event_concepts_and_context/);
+ record('Indexed deep paraphrase appears in exact revision review');
+ execFileSync('php',['tests/Browser/automation-fixtures.php','reset-limits']);
  await load('/admin/research/sources/'+state.source_id+'/edit');assert.equal(await page.locator('[name^=credibility_]').count(),7);record('Transparent source credibility fields and actual admin access');
  const researchPath='/admin/research/'+state.research_id;await load(researchPath);
  let form=page.locator('form[action$="/corrective/extract"]');await form.locator('..').locator('summary').click();await form.locator('[name=provider_id]').selectOption(String(state.primary_id));await submit(form,'Extract Claim Suggestions');assert.match(await page.locator('main').innerText(),/Unverified extracted claim suggestions/);record('Gated extraction through real controller/queue, unverified result and evidence mapping');

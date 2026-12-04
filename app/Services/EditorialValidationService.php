@@ -60,7 +60,7 @@ class EditorialValidationService
             $article = Article::whereKey($article->id)->lockForUpdate()->firstOrFail();
             $report = $this->analyze($article);
             $existing = EditorialCheck::where('article_revision_id', $article->current_revision_id)->lockForUpdate()->first();
-            if ($existing && hash_equals($existing->content_hash, $report['content_hash']) && ContentFingerprint::hash($existing->report_json['duplicates']) === ContentFingerprint::hash($report['duplicates'])) {
+            if ($existing && hash_equals($existing->content_hash, $report['content_hash']) && ContentFingerprint::hash($existing->report_json) === ContentFingerprint::hash($report)) {
                 return $existing;
             }
             $data = ['article_id' => $article->id, 'article_revision_id' => $article->current_revision_id, 'content_hash' => $report['content_hash'], 'report_json' => $report, 'assessments_json' => null, 'advisory_json' => null, 'reviewer_id' => null, 'risk_reviewer_id' => null, 'review_notes' => null, 'risk_notes' => null, 'status' => 'needs_review'];
