@@ -54,12 +54,15 @@ final class SocialAccounts
             if ($data['enabled'] && (! $this->ready($account) || ! $this->http->enabled($account->platform))) {
                 throw new SocialFailure('destination_not_verified');
             }
-            if (($data['image'] ?? false) && $account->platform !== 'telegram') {
+            if (($data['image'] ?? false) && ! $this->registry->supportsImage($account->platform)) {
                 throw new SocialFailure('destination_does_not_support_image_attachment');
+            }
+            if (($data['image'] ?? false) && $account->platform === 'x' && ! in_array('media.write', $account->permissions_json ?? [], true)) {
+                throw new SocialFailure('provider_media_permission_missing');
             }
             $account->update([
                 'is_active' => (bool) $data['enabled'],
-                'distribution_json' => ['locale' => $data['locale'], 'image' => (bool) ($data['image'] ?? false)],
+                'distribution_json' => ['locale' => $data['locale'], 'image' => $this->registry->requiresImage($account->platform) || (bool) ($data['image'] ?? false)],
                 'start_event_id' => (int) PublicationEvent::max('id'),
                 'authorization_version' => $account->authorization_version + 1,
             ]);
@@ -78,10 +81,15 @@ final class SocialAccounts
             $credentials = $account->encrypted_credentials;
 
             return is_array($credentials) && (($account->credential_expires_at?->isFuture() ?? true)
-                || $permitExpiredRefreshable && $account->platform === 'x' && ! empty($credentials['refresh_token']));
+                || $permitExpiredRefreshable && $this->canRefresh($account->platform, $credentials));
         } catch (Throwable) {
             return false;
         }
+    }
+
+    private function canRefresh(string $provider, array $credentials): bool
+    {
+        return $this->registry->supportsRefresh($provider) && $this->registry->adapter($provider)->canRefresh($credentials);
     }
 
     public function refresh(int $id, int $version, ?User $actor = null): void
@@ -91,16 +99,17 @@ final class SocialAccounts
         }
         $account = DB::transaction(function () use ($id, $version): SocialAccount {
             $account = SocialAccount::lockForUpdate()->findOrFail($id);
-            if ($account->platform !== 'x' || ! $this->ready($account, true) || $account->authorization_version !== $version || $account->refresh_started_at) {
+            if (! $this->ready($account, true) || $account->authorization_version !== $version || $account->refresh_started_at
+                || ! $this->canRefresh($account->platform, $account->encrypted_credentials)) {
                 throw new SocialFailure('refresh_unavailable');
             }
-            $this->http->requireEnabled('x');
+            $this->http->requireEnabled($account->platform);
             $account->update(['refresh_started_at' => now()]);
 
             return $account;
         });
         try {
-            $adapter = app(XPosts::class);
+            $adapter = $this->registry->adapter($account->platform);
             $verified = $adapter->verify($adapter->refresh($account->encrypted_credentials), $account->remote_account_key);
         } catch (Throwable) {
             SocialAccount::whereKey($id)->where('authorization_version', $version)->update(['refresh_started_at' => null, 'is_active' => false, 'permission_state' => 'reconnect_required']);

@@ -9,7 +9,13 @@ use Throwable;
 
 final class SocialTransport
 {
-    private const HOSTS = ['facebook' => 'graph.facebook.com', 'telegram' => 'api.telegram.org', 'x' => 'api.x.com'];
+    private const HOSTS = [
+        'facebook' => 'graph.facebook.com', 'telegram' => 'api.telegram.org', 'x' => 'api.x.com',
+        'threads' => 'graph.threads.com', 'instagram' => 'graph.instagram.com',
+        'linkedin' => 'api.linkedin.com', 'pinterest' => 'api.pinterest.com',
+    ];
+
+    private const AUTH_HOSTS = ['instagram' => 'api.instagram.com', 'linkedin' => 'www.linkedin.com'];
 
     private const MAX_BYTES = 262144;
 
@@ -44,15 +50,18 @@ final class SocialTransport
         return $origin;
     }
 
-    /** @return array{body:array,status:int} */
-    public function request(string $provider, string $method, string $path, array $data = [], ?string $bearer = null, bool $form = false, bool $publishing = false, ?array $basic = null): array
+    /** @return array{body:array,status:int,post_id?:?string} */
+    public function request(string $provider, string $method, string $path, array $data = [], ?string $bearer = null, bool $form = false, bool $publishing = false, ?array $basic = null, bool $authHost = false): array
     {
         $this->requireEnabled($provider);
         if (! preg_match('~^/[A-Za-z0-9_./:-]+$~D', $path) || str_contains($path, '..')) {
             throw new SocialFailure('unsafe_provider_path');
         }
 
-        $host = self::HOSTS[$provider];
+        $host = $authHost ? (self::AUTH_HOSTS[$provider] ?? throw new SocialFailure('unsafe_provider_path')) : self::HOSTS[$provider];
+        if ($authHost && $bearer !== null) {
+            throw new SocialFailure('unsafe_provider_path');
+        }
         $options = [
             'allow_redirects' => false, 'verify' => true, 'proxy' => '',
             'connect_timeout' => 4, 'timeout' => 12,
@@ -79,6 +88,14 @@ final class SocialTransport
         }
         try {
             $request = Http::acceptJson()->withOptions($options);
+            $linkedInPost = $provider === 'linkedin' && ! $authHost && $path === '/rest/posts' && $method === 'POST';
+            if ($linkedInPost) {
+                $version = config('social.linkedin.version');
+                if (! is_string($version) || ! preg_match('/^20[0-9]{2}(?:0[1-9]|1[0-2])$/D', $version)) {
+                    throw new SocialFailure('provider_app_not_configured');
+                }
+                $request->withHeaders(['LinkedIn-Version' => $version, 'X-Restli-Protocol-Version' => '2.0.0']);
+            }
             if ($bearer !== null) {
                 $request->withToken($bearer);
             }
@@ -108,6 +125,9 @@ final class SocialTransport
             }
             if ($provider === 'x' && $method === 'POST' && $path === '/2/oauth2/revoke' && $response->body() === '') {
                 return ['body' => [], 'status' => $status];
+            }
+            if ($linkedInPost && $status === 201) {
+                return ['body' => [], 'status' => $status, 'post_id' => $response->header('x-restli-id')];
             }
             if (! is_array($body) || strlen($response->body()) > self::MAX_BYTES) {
                 throw new SocialFailure('invalid_provider_response', $status, uncertain: $publishing);

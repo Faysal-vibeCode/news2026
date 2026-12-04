@@ -24,13 +24,17 @@ final class SocialFixtures
             'social.media_origin' => 'https://images.example.test', 'social.queue_connection' => $connection,
             'social.facebook.client_id' => '701', 'social.facebook.client_secret' => 'synthetic-facebook-secret',
             'social.x.client_id' => 'synthetic-x-client', 'social.x.client_secret' => 'synthetic-x-secret',
-        ]);
+        ] + Phase131SocialFixtures::config());
         Http::swap(new Factory);
         Http::preventStrayRequests();
         Http::fake(function (Request $request) use ($override) {
             $custom = $override ? $override($request) : null;
             if ($custom !== null) {
                 return $custom;
+            }
+            $phaseResponse = Phase131SocialFixtures::response($request);
+            if ($phaseResponse !== null) {
+                return $phaseResponse;
             }
             $url = $request->url();
             $path = parse_url($url, PHP_URL_PATH);
@@ -80,7 +84,7 @@ final class SocialFixtures
     private static function x(string $path): array
     {
         return match ($path) {
-            '/2/oauth2/token' => ['token_type' => 'bearer', 'scope' => 'tweet.read tweet.write users.read offline.access', 'expires_in' => 7200, 'access_token' => 'synthetic-x-access', 'refresh_token' => 'synthetic-x-refresh'],
+            '/2/oauth2/token' => ['token_type' => 'bearer', 'scope' => 'tweet.read tweet.write users.read offline.access'.(config('social.x.media_enabled') ? ' media.write' : ''), 'expires_in' => 7200, 'access_token' => 'synthetic-x-access', 'refresh_token' => 'synthetic-x-refresh'],
             '/2/users/me' => ['data' => ['id' => '8822', 'name' => 'Fixture X Account']],
             '/2/oauth2/revoke' => [],
             '/2/tweets' => ['data' => ['id' => '333241']],

@@ -1,5 +1,107 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 13.1 social integration (2026-12-05)
+
+**PHASE 13.1 — PARTIALLY COMPLETE**
+
+**PHASE 13 — PARTIALLY COMPLETE**
+
+Phase 13.1 delivered four new priority provider adapters and expanded Facebook and X in the existing distribution path. The owner authorized implementation and isolated QA. Development has the social master, live transport and X-media switch off and zero linked destinations. Actual provider approvals, grants, publishing and CDN fetches require separate authorization and verification.
+
+### Baseline and final evidence
+
+| Check | Observed result |
+|---|---|
+| Fresh pre-change baseline | 187 passed, 2,921 assertions, zero failures. Development had 21 migrations and 48 tables before the corrective migration. |
+| New automated coverage | 14 tests and 131 assertions passed. |
+| Full regression | 201 tests and 3,052 assertions passed in 58.98 seconds. Zero failures, errors or skips. |
+| Real Chromium | Chromium 159.0.8154.6 at http://127.0.0.1:8013. Twelve workflow groups and 65 responsive checks across five pages at thirteen widths from 320 to 1920 px. Zero console errors and zero unexpected failing page responses. |
+| Scheduler and worker | Actual isolated schedule:run recovered one publication event and queued three existing-provider deliveries. Database workers produced the fixture receipts. The priority handoff produced one LinkedIn receipt in one attempt and one Threads receipt in two attempts. The second Threads worker pass advanced the isolated clock to exercise scheduling of the persisted preparation. No failed social jobs. |
+| Race and replay | Concurrent workers made a total of one Telegram request. Event replay produced zero duplicate deliveries. A 429 retry reused the original Threads container. A missing Facebook post ID and an interrupted send stayed unknown. |
+| MySQL and ERD | MySQL 8.4.9, 22 migrations, 48 tables. Isolated rollback 22 → 21 removed only the preparation column. Reapply restored 22. Information schema confirmed unique identities, due and stale-recovery indexes, and restricted publication and retention references. Development applied the additive migration and reached 22/48. |
+| Tooling | Laravel 13.45.0 and PHP 8.5.13. Pint, Node syntax, Blade compilation and Composer strict validation/platform checks passed. Composer lock audit returned zero advisories. 128 total routes and 11 social routes. |
+| Cleanup | The isolated browser server stopped and temporary users, accounts, deliveries and OAuth attempts were verified at zero. Private screenshots and test artifacts are under storage/app/phase13-1. |
+
+### Capability and acceptance matrix
+
+| Provider or gate | Implemented and tested scope | Remaining limitation |
+|---|---|---|
+| Facebook Pages | Up to five cursor pages of 25 records. A later eligible Page explicitly selected through OAuth confirmation. Duplicate Pages and cursor loops excluded. One public photo with caption, credit and confirmed Page-qualified post ID. | Reviewed app, Page grant, live CDN fetch and final live receipt pending. Multi-attachment/album workflows remain outside the implementation. |
+| X | One managed JPEG or PNG uploaded with separate media permission. Validated size, checksum and decoded MIME. Persisted media ID and expiry, with a distinct final post receipt. Existing text and refresh/revocation contracts passed regression. | Actual media scope, account and billing approval pending. Attachment-aware reconciliation remains an implementation gap. Known-post verification covers text/link. |
+| Telegram | Existing channel identity, sendMessage and sendPhoto passed regression. | Actual authorized channel and live photo fetch pending. |
+| Instagram | Consent, professional identity, verified publishing permission, encrypted grant and one JPEG with persisted container state and final post ID. Supports eligible long-lived token refresh. | App access, CDN fetch and live rights/permissions pending. Video, carousel and multi-asset publishing remain implementation gaps. |
+| LinkedIn | Consent, scoped token introspection, matched member identity and article posting. A 201 with validated x-restli-id confirms the fixture publication. | Organization authority, image upload and programmatic refresh remain outside the implemented member contract. Actual app entitlement and member permission pending. |
+| Threads | Consent, scoped same-app token debug, identity matching, refresh, text or one approved JPEG and final thread ID. Preparation persists and publishes separately. | App review, approved account and live media access pending. Other media types remain independent implementation gaps. |
+| Pinterest | Consent, business profile, owned public board selection, encrypted refresh rotation and board-matched image Pin receipt. | Actual app grant, account and live asset pending. Video/multi-asset publishing and generated-image disclosure under the approved policy remain gaps. |
+| Other platforms | Policy evaluation for Bluesky, Mastodon, Discord, Reddit, YouTube, TikTok and WhatsApp. | Additional adapters remain pending. YouTube’s Community Posts API is a partner pilot. TikTok’s owner-only unattended flow conflicts with Direct Post policy. Other operations require an approved scope and platform-specific verification. |
+| Existing safeguards | Exact editorial revision and eligibility checks at each stage, ID-only jobs, account version/watermark, unique delivery and attempt keys, restricted relations and safe unknown states. | Actual shared-host scheduler, lock and worker persistence remain production verification tasks. |
+| UI and public site | Existing card/list design, connection controls, permission checking and refresh, disabled-by-default linking, media requirement, payload preview, history, reconciliation and footer profile regression covered in the browser. | The fixture runs establish the reported workflows and geometry. Live operation and unexercised provider paths remain outside that evidence. |
+
+See the [official capability and policy matrix](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization) for the provider-specific sources and blocked classifications.
+
+### Defects and security verification
+
+- The initial pagination fixture tried to read an optional GET cursor using body-style request access. Explicit parsing of the fixture request URL fixed the failing test. The verified path follows the cursor on the fixed Graph host, selects the later Page and rejects duplicates, excessive pages and provider-supplied next URLs.
+- The earlier Facebook target_ids comparison accepted strings only. The comparison now normalizes integer IDs without broadening the authorized target set.
+- Preparation results never mark a delivery as published. A prepared Instagram delivery stopped after destination disconnection, and a staging loop reached its processing limit without recreating the container. X rejected changed managed bytes without upload.
+- OAuth state remains single-use and bound to the actor, session and provider. New provider hosts are fixed, redirects are disabled, and credentials use the matching OAuth host. Browser replay, masking, CSRF and RBAC checks passed. Live server egress, platform audits and cPanel worker verification remain outside the isolated environment.
+
+### Remaining dependencies and Phase 14
+
+The [Phase 09–13 register](#u-consolidated-phase-0913-dependency-register) remains authoritative. Open work includes live R2/CDN, live AI and publisher access, D09 and external-post lifecycle, actual platform approvals and credentials, separately authorized real delivery and shared-host production verification. Optional provider coverage and additional formats require software work as well as any applicable approvals. The owner configuration proposal remains OFF. There were no live provider requests or published external posts.
+
+Existing ad-placement and rendering boundaries support separately authorized Phase 14 development. Network approval, format, consent and production testing remain Phase 14 decisions. Phase 14 has not started.
+
+### File inventory
+
+| Change | Path |
+|---|---|
+| Modified | .env.example |
+| Modified | app/Enums/SocialAttemptResult.php |
+| Modified | app/Http/Controllers/Admin/SocialController.php |
+| Modified | app/Models/SocialDelivery.php |
+| Modified | app/Services/Social/FacebookPages.php |
+| Modified | app/Services/Social/SocialAccounts.php |
+| Modified | app/Services/Social/SocialDistribution.php |
+| Modified | app/Services/Social/SocialPayload.php |
+| Modified | app/Services/Social/SocialRegistry.php |
+| Modified | app/Services/Social/SocialTransport.php |
+| Modified | app/Services/Social/TelegramChannels.php |
+| Modified | app/Services/Social/XPosts.php |
+| Modified | config/social.php |
+| Modified | docs/API.md |
+| Modified | docs/ARCHITECTURE.md |
+| Modified | docs/BACKEND.md |
+| Modified | docs/CHANGELOG.md |
+| Modified | docs/DATABASE.md |
+| Modified | docs/DEPLOYMENT.md |
+| Modified | docs/ERD.md |
+| Modified | docs/FRONTEND.md |
+| Modified | docs/PERFORMANCE.md |
+| Modified | docs/SECURITY.md |
+| Modified | docs/SOCIAL_AUTOMATION.md |
+| Modified | docs/TASKS.md |
+| Modified | docs/TESTING.md |
+| Modified | docs/UI_UX.md |
+| Modified | resources/views/admin/social/delivery.blade.php |
+| Modified | resources/views/admin/social/index.blade.php |
+| Modified | routes/admin.php |
+| Modified | tests/Browser/social-fixtures.php |
+| Modified | tests/Browser/social.cjs |
+| Modified | tests/Support/SocialFixtures.php |
+| Modified | tests/bootstrap.php |
+| Created | app/Services/Social/InstagramPosts.php |
+| Created | app/Services/Social/LinkedInPosts.php |
+| Created | app/Services/Social/MetaContainerPosts.php |
+| Created | app/Services/Social/PinterestPins.php |
+| Created | app/Services/Social/RefreshableSocialProvider.php |
+| Created | app/Services/Social/SocialCaption.php |
+| Created | app/Services/Social/StagedSocialProvider.php |
+| Created | app/Services/Social/ThreadsPosts.php |
+| Created | database/migrations/2026_12_05_000118_add_social_delivery_preparation.php |
+| Created | tests/Feature/ExtendedSocialDistributionTest.php |
+| Created | tests/Support/Phase131SocialFixtures.php |
+
 ## Phase 13 social distribution (2026-12-05)
 
 **PHASE 13 — PARTIALLY COMPLETE**
@@ -174,9 +276,9 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 | AI image generation, rights and ingest | Implementation/live provider and storage dependencies remain | Select approved model, cost, rights and verified media operation | 10–12 |
 | Automated production publication | Host and activation authorization pending | Verify operational gates before separate production start | 12 |
 | D09 permanent retention and 410 | Owner decision, recovery evidence and executor pending | Explicitly approve exact policy, protect linked records and verify backup/restore and production behavior | 12 |
-| Social platform coverage | Three isolated adapters implemented. Remaining listed adapters are independent implementation gaps | Confirm priority and applicable provider/API policy before expanding the roster | 13 |
+| Social platform coverage | Seven isolated adapters are implemented within their stated formats. Additional destinations and media operations include independent implementation gaps | Confirm scope and applicable provider/API policy before expanding | 13–13.1 |
 | Social app registrations, OAuth and destination authorization | External access, review and consent pending | Supply approved apps, exact callback registrations, account grants and owned Page/channel permissions | 13 |
-| Live social delivery and media | External authorized testing pending | Approve minimal provider-specific requests, budgets and verified CDN fetch | 13 |
+| Live social delivery and media | External authorized testing pending for all seven adapters. The owner proposal keeps activation OFF | Approve minimal provider-specific requests, budgets and verified CDN fetch | 13–13.1 |
 | External-post correction, removal and retention | Owner lifecycle policy pending | Decide the policy and separately authorize supported external actions | 13 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–13/22 |
 

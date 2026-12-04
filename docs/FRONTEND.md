@@ -1,5 +1,9 @@
 # Public Frontend & Editable Page Contract
 
+## Phase 13.1 social integration (2026-12-05)
+
+Published news continues to expose locale-qualified URLs, canonical metadata and the existing footer profiles. External publication uses only the exact approved revision and rights-cleared public media eligible for the configured destination.
+
 ## Phase 13 social distribution (2026-12-05)
 
 The existing footer renders enabled public social profiles from Website Settings navigation. The save and render paths validate provider/profile URLs, and the footer retains its current structure. Article metadata uses the existing canonical and Open Graph fields. Social workers consume first-publication events independently of public rendering.

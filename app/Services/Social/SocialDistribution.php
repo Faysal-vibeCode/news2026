@@ -19,6 +19,8 @@ final class SocialDistribution
 {
     public const MAX_ATTEMPTS = 3;
 
+    private const MAX_PREPARATION_STEPS = 6;
+
     public function __construct(
         private SocialConfiguration $configuration,
         private SocialAccounts $accounts,
@@ -130,7 +132,7 @@ final class SocialDistribution
             return;
         }
         $account = $candidate->socialAccount;
-        if ($this->due($candidate) && $account->platform === 'x' && $account->credential_expires_at?->lte(now()->addSeconds(30))
+        if ($this->due($candidate) && $this->registry->supportsRefresh($account->platform) && $account->credential_expires_at?->lte(now()->addSeconds(30))
             && $this->eligible($candidate, $account, $this->configuration->current(), true)) {
             try {
                 $this->accounts->refresh($account->id, $account->authorization_version);
@@ -158,7 +160,8 @@ final class SocialDistribution
 
                 return null;
             }
-            if ($delivery->attempt_count >= self::MAX_ATTEMPTS) {
+            $preparationSteps = $delivery->provider_media_json['steps'] ?? 0;
+            if ($delivery->attempt_count - $preparationSteps >= self::MAX_ATTEMPTS) {
                 $delivery->update(['status' => Status::Failed, 'next_retry_at' => null, 'last_error_redacted' => 'attempt_limit_reached']);
 
                 return null;
@@ -183,7 +186,20 @@ final class SocialDistribution
             return;
         }
         try {
-            $receipt = $this->registry->adapter($account->platform)->publish($account, $delivery->payload_json);
+            $adapter = $this->registry->adapter($account->platform);
+            $payload = $delivery->payload_json;
+            if ($adapter instanceof StagedSocialProvider && $adapter->needsPreparation($payload)) {
+                if (($delivery->provider_media_json['expires_at'] ?? PHP_INT_MAX) <= now()->timestamp) {
+                    throw new SocialFailure('provider_media_expired');
+                }
+                if (! ($delivery->provider_media_json['ready'] ?? false)) {
+                    $this->prepare($adapter, $account, $delivery);
+
+                    return;
+                }
+                $payload['provider_media_id'] = $delivery->provider_media_json['id'];
+            }
+            $receipt = $adapter->publish($account, $payload);
         } catch (SocialFailure $error) {
             $this->failure($delivery, $error);
 
@@ -198,6 +214,29 @@ final class SocialDistribution
         ]);
     }
 
+    private function prepare(StagedSocialProvider $adapter, SocialAccount $account, SocialDelivery $delivery): void
+    {
+        $previous = $delivery->provider_media_json ?? [];
+        $steps = ($previous['steps'] ?? 0) + 1;
+        if ($steps > self::MAX_PREPARATION_STEPS) {
+            throw new SocialFailure('media_processing_limit_reached');
+        }
+        try {
+            $media = $adapter->prepare($account, $delivery->payload_json, $previous['id'] ?? null);
+        } catch (SocialFailure $error) {
+            if (isset($previous['id']) && ! $error->uncertain && in_array($error->getMessage(), ['provider_unavailable', 'transport_outcome_unknown'], true)) {
+                throw new SocialFailure('media_status_retry', $error->httpStatus, 60);
+            }
+            throw $error;
+        }
+        $this->finish($delivery->id, $delivery->attempt_count, Status::Queued, SocialAttemptResult::MediaPreparation,
+            $media['ready'] ? 'media_ready' : 'media_processing', extras: [
+                'provider_media_json' => ['id' => $media['id'], 'ready' => $media['ready'], 'steps' => $steps]
+                    + (isset($previous['expires_at']) ? ['expires_at' => $previous['expires_at']] : array_intersect_key($media, ['expires_at' => true])),
+                'next_retry_at' => now()->addSeconds(max(60, $media['check_after_secs'] ?? 0)),
+            ]);
+    }
+
     private function failure(SocialDelivery $delivery, SocialFailure $error): void
     {
         $extras = [];
@@ -208,7 +247,7 @@ final class SocialDistribution
             $result = SocialAttemptResult::UnknownOutcome;
         } elseif ($error->retryAfter !== null) {
             $result = SocialAttemptResult::RateLimited;
-            if ($delivery->attempt_count < self::MAX_ATTEMPTS) {
+            if ($delivery->attempt_count - ($delivery->provider_media_json['steps'] ?? 0) < self::MAX_ATTEMPTS) {
                 $status = Status::RetryWait;
                 $extras['next_retry_at'] = now()->addSeconds(max(30, $error->retryAfter));
             }
@@ -267,7 +306,7 @@ final class SocialDistribution
             }
             if ($reference !== null) {
                 $account = $delivery->socialAccount;
-                if ($account->platform !== 'x' || ! $this->accounts->ready($account) || $delivery->is_simulated !== $this->http->isolated()
+                if ($account->platform !== 'x' || isset($delivery->payload_json['image_url']) || ! $this->accounts->ready($account) || $delivery->is_simulated !== $this->http->isolated()
                     || $account->authorization_version !== ($delivery->payload_json['authorization_version'] ?? null)) {
                     throw new SocialFailure('remote_lookup_not_available');
                 }

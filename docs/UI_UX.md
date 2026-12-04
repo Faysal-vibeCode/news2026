@@ -1,5 +1,9 @@
 # UI/UX Design Authority
 
+## Phase 13.1 social integration (2026-12-05)
+
+Phase 13.1 extends the existing social administration cards and lists with supported connection actions, image requirements and a collapsible plain-text delivery preview. Social media status is displayed separately from final publication. The browser evidence covers the authorized destination list and staged delivery controls.
+
 ## Phase 13 social distribution (2026-12-05)
 
 The social administration uses the existing red, white and black controls, responsive cards and list-style history. It shows destination permission and posting state separately, with labelled controls for owner confirmation and investigation. The public profile links stay in the existing footer layout. See [browser evidence](TESTING.md#o-p-automated-and-browser-evidence).

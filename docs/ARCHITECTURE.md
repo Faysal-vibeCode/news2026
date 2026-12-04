@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 13.1 social integration (2026-12-05)
+
+Phase 13.1 registers four additional providers through the existing OAuth and distribution services. The delivery row retains an optional validated media ID and preparation state. A queue claim executes one stage and appends its attempt before the next stage becomes due. Each stage independently rechecks the approved revision, destination authority, event watermark and payload fingerprint.
+
 ## Phase 13 social distribution (2026-12-05)
 
 The CMS first-publication transaction writes the existing unique event and schedules its consumer after commit. Social distribution independently creates one delivery per authorized destination and claims sends in MySQL. The scheduler recovers committed events and due deliveries. Exact approval, revision and public visibility are checked again before remote I/O. See [social distribution](SOCIAL_AUTOMATION.md#lifecycle).

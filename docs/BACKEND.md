@@ -1,5 +1,9 @@
 # Admin Backend & CMS
 
+## Phase 13.1 social integration (2026-12-05)
+
+Social destination controls show the four Phase 13.1 providers and applicable image and refresh actions. Instagram and Pinterest require an approved public image. The delivery view exposes the proposed payload, preparation state and final receipt. Existing social.manage and articles.publish gates remain in the admin workflow.
+
 ## Phase 13 social distribution (2026-12-05)
 
 Social destinations, configuration and delivery history use the existing admin shell. social.manage gates access. articles.publish additionally gates enabling distribution and manual retry. Destinations use explicit opt-in and owner-configured limits. Credential values are write-only. Existing publication decisions remain in the CMS.

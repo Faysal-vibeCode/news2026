@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 13.1 social integration (2026-12-05)
+
+Added priority social adapters, Facebook Page pagination and still-photo posting, staged X image upload and delivery preparation state. Extended existing social admin through supported OAuth actions, provider image requirements and a delivery preview. Added isolated fixture verification and retained the owner activation proposal as OFF. See [Phase 13.1 verification](TESTING.md#phase-131-social-integration-2026-12-05).
+
 ## Phase 13 social distribution (2026-12-05)
 
 Implemented event-driven social distribution, Meta/X authorization callbacks, Telegram channel verification, destination/master gates, three provider adapters, queue recovery and reconciliation, and admin delivery history. Added the additive OAuth migration, public social profile URL guards and isolated browser/worker tests. Phase 13 is partially complete pending the [remaining acceptance requirements](TESTING.md#v-phase-13-acceptance-matrix).

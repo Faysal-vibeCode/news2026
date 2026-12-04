@@ -12,11 +12,22 @@
         <dt>Queued / delivery confirmed</dt><dd>{{ $delivery->created_at->toIso8601String() }} / {{ $delivery->delivered_at?->toIso8601String() ?? 'Unconfirmed' }}</dd>
         <dt>Latest result</dt><dd>{{ $delivery->last_error_redacted ?? 'None' }}</dd>
         <dt>Retry eligible at</dt><dd>{{ $delivery->next_retry_at?->toIso8601String() ?? 'Not scheduled' }}</dd>
+        @if ($delivery->provider_media_json)
+            <dt>Provider media</dt><dd>{{ $delivery->provider_media_json['ready'] ? 'Ready' : 'Processing' }} · #{{ $delivery->provider_media_json['id'] }}</dd>
+        @endif
         @if ($delivery->remote_post_id)<dt>Provider post ID</dt><dd>{{ $delivery->remote_post_id }}</dd>@endif
         @if ($delivery->remote_post_url && preg_match('~^https://(?:x\.com/i/status/[0-9]+|t\.me/[A-Za-z0-9_]+/[0-9]+)$~D', $delivery->remote_post_url))
             <dt>Publication link</dt><dd><a rel="noopener noreferrer" target="_blank" href="{{ $delivery->remote_post_url }}">Open provider post</a></dd>
         @endif
     </dl>
+    @if ($delivery->payload_json)
+        <details class="border rounded p-3 mb-3 text-break">
+            <summary>Delivery payload preview</summary>
+            <p class="mt-2">{{ $delivery->payload_json['text'] ?: $delivery->payload_json['headline'] }}</p>
+            @if ($delivery->payload_json['image_credit'] ?? null)<p>{{ $delivery->payload_json['image_credit'] }}</p>@endif
+            <p class="mb-0">{{ $delivery->payload_json['url'] }}</p>
+        </details>
+    @endif
     <h2 class="h5">Attempts</h2>
     <ul>@forelse ($delivery->attempts as $attempt)
         <li>#{{ $attempt->attempt_no }} · {{ $attempt->created_at->toIso8601String() }} · {{ str_replace('_', ' ', $attempt->result_category->value) }}{{ $attempt->http_status ? ' (HTTP '.$attempt->http_status.')' : '' }}</li>
@@ -42,7 +53,7 @@
     @if ($delivery->status->value === 'unknown')
         <form method="POST" action="{{ route('admin.social.delivery.action', [$delivery, 'reconcile']) }}">
             @csrf
-            @if ($delivery->socialAccount->platform === 'x')
+            @if ($delivery->socialAccount->platform === 'x' && ! isset($delivery->payload_json['image_url']))
                 <label for="social-reference" class="form-label">Known X post ID (optional)</label>
                 <input name="reference" id="social-reference" class="form-control mb-2" maxlength="22" inputmode="numeric">
             @endif

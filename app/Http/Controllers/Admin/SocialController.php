@@ -34,6 +34,7 @@ final class SocialController extends Controller
             'accounts' => SocialAccount::orderBy('platform')->orderBy('account_name')->paginate(20),
             'choices' => $this->oauth->choices($request),
             'platforms' => $this->registry->platforms(),
+            'registry' => $this->registry,
             'locales' => Locale::where('is_active', true)->orderBy('code')->get(),
             'transport' => $this->transport,
         ]);
@@ -53,7 +54,7 @@ final class SocialController extends Controller
     {
         $data = $request->validate([
             'version' => ['required', 'integer', 'min:0'], 'enabled' => ['required', 'boolean'],
-            'platforms' => ['array', 'max:3'], 'platforms.*' => ['distinct', Rule::in(array_keys($this->registry->platforms()))],
+            'platforms' => ['array', 'max:'.count($this->registry->platforms())], 'platforms.*' => ['distinct', Rule::in(array_keys($this->registry->platforms()))],
             'categories' => ['array', 'max:100'], 'categories.*' => ['integer', 'distinct', Rule::exists('categories', 'id')->where('is_active', true)],
             'locales' => ['array', 'max:20'], 'locales.*' => ['distinct', Rule::exists('locales', 'code')->where('is_active', true)],
             'delay_minutes' => ['required', 'integer', 'between:0,1440'],
@@ -90,7 +91,7 @@ final class SocialController extends Controller
 
     public function confirm(Request $request)
     {
-        $data = $request->validate(['destination' => ['required', 'string', 'regex:/^[0-9]{1,30}$/D'], 'confirm' => ['required', 'accepted']]);
+        $data = $request->validate(['destination' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{1,64}$/D'], 'confirm' => ['required', 'accepted']]);
         $this->oauth->confirm($data['destination'], $request);
 
         return redirect()->route('admin.social.index')->with('status', 'Destination verified. Posting is disabled.');

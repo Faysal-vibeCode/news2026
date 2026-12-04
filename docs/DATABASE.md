@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 13.1 social integration (2026-12-05)
+
+Additive migration 2026_12_05_000118_add_social_delivery_preparation adds nullable provider_media_json to social_deliveries. The worker persists the verified media identifier, readiness, preparation count and optional expiration under the existing delivery lock. No new table. Phase 13.1 ends with 22 migrations and 48 tables. The existing event/destination uniqueness, due/recovery indexes and restricted publication and retention links were checked in isolated MySQL.
+
 ## Phase 13 social distribution (2026-12-05)
 
 Migration 2026_12_05_000117_activate_social_distribution_schema adds short-lived social_oauth_attempts, destination verification/expiry/lease/version/watermark fields and delivery payload/recovery fields. Existing unique platform/destination, publication event, event/account and delivery/attempt constraints remain authoritative. The delivery claim uses a locked private settings row plus row-level delivery and destination locks. See [Phase 13 ERD](ERD.md#phase-13-social-distribution-2026-12-05).

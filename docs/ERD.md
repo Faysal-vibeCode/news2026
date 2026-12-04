@@ -1,5 +1,9 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 13.1 social integration (2026-12-05)
+
+SOCIAL_DELIVERIES has one optional provider_media_json object containing the provider-issued media ID, readiness, bounded preparation-step count and optional expiry. It is part of the existing delivery entity. No new relation. The publication event, destination, delivery attempt and retention references retain their existing keys and deletion rules.
+
 ## Phase 13 social distribution (2026-12-05)
 
 ~~~mermaid

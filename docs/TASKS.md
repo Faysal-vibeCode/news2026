@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 13.1 social integration (2026-12-05)
+
+Phase 13.1 completes the scoped adapters for Instagram single-photo, LinkedIn member articles, Threads text/photo and Pinterest image Pins in isolation. It adds bounded Facebook Page selection and Facebook/X still-image publishing. Conditional destinations, out-of-scope media/organization operations, approved live tests and production activation remain open. The previous Phase 13 checklist stays as a historical audit. See [current acceptance evidence](TESTING.md#phase-131-social-integration-2026-12-05).
+
 ## Phase 13 social distribution (2026-12-05)
 
 Phase 13 is **PARTIALLY COMPLETE**. The Facebook Pages, X and Telegram slice has isolated verification. Candidate adapters, owner-approved external-post lifecycle, live account/media/delivery and host activation remain open. The [Phase 13 acceptance matrix](TESTING.md#v-phase-13-acceptance-matrix) tracks independent gaps and external dependencies. Phase 14 has not started.

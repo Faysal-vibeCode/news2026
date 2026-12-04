@@ -14,6 +14,7 @@ use App\Services\Social\SocialDistribution;
 use Database\Seeders\FoundationReferenceSeeder;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ if (! $app->environment('testing') || DB::connection()->getDatabaseName() !== 'n
 }
 
 $mode = $argv[1] ?? 'inspect';
-$out = storage_path('app/phase13');
+$out = storage_path(getenv('SOCIAL_PHASE131_QA') === '1' ? 'app/phase13-1' : 'app/phase13');
 $statePath = $out.'/fixture-state.json';
 if (! is_dir($out)) {
     mkdir($out, 0700, true);
@@ -96,6 +97,10 @@ if ($mode === 'publish') {
     Artisan::call('news:social-tick');
     echo Artisan::output();
 } elseif ($mode === 'workers') {
+    if (($argv[2] ?? '') === 'advance-media' && getenv('SOCIAL_PHASE131_QA') === '1') {
+        Carbon::setTestNow(now()->addSeconds(75));
+        app(SocialDistribution::class)->tick();
+    }
     $processed = 0;
     while ($processed < 12 && DB::table('jobs')->where('queue', 'social')->exists()) {
         if (Artisan::call('queue:work', ['connection' => 'social_database', '--queue' => 'social', '--once' => true, '--tries' => 1, '--timeout' => 75]) !== 0) {
@@ -164,6 +169,6 @@ if ($mode === 'publish') {
     result(['owner_fixtures' => User::whereIn('id', [$state['owner_id'], $state['editor_id']])->count(), 'accounts' => SocialAccount::count(), 'deliveries' => SocialDelivery::count(), 'oauth_attempts' => DB::table('social_oauth_attempts')->count()]);
 } else {
     result(['accounts' => SocialAccount::orderBy('id')->get(['id', 'platform', 'permission_state', 'is_active']),
-        'deliveries' => SocialDelivery::orderBy('id')->with('socialAccount:id,platform')->get(['id', 'publication_event_id', 'social_account_id', 'status', 'attempt_count', 'remote_post_id']),
+        'deliveries' => SocialDelivery::orderBy('id')->with('socialAccount:id,platform')->get(['id', 'publication_event_id', 'social_account_id', 'status', 'attempt_count', 'remote_post_id', 'provider_media_json']),
         'attempts' => DB::table('social_attempts')->count(), 'failed_jobs' => DB::table('failed_jobs')->where('queue', 'social')->count()]);
 }

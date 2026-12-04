@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const {promisify} = require('node:util');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const root = 'storage/app/phase13';
+const extended = process.env.SOCIAL_PHASE131_QA === '1';
+const root = extended ? 'storage/app/phase13-1' : 'storage/app/phase13';
 const origin = 'http://127.0.0.1:8013';
 const login = JSON.parse(fs.readFileSync(root + '/browser-login.json'));
 const fixture = (...args) => JSON.parse(execFileSync('php', ['tests/Browser/social-fixtures.php', ...args], {encoding: 'utf8', windowsHide: true}));
@@ -183,6 +184,58 @@ let page;
     await load('/');
     assert.equal(await page.locator('footer').getByRole('link', {name: 'Fixture public profile'}).getAttribute('href'), 'https://t.me/fixture_news');
     pass('Existing settings interface and public footer profile link');
+
+    if (extended) {
+        for (const [provider, label, host, name] of [
+            ['instagram', 'Instagram', 'www.instagram.com', 'fixture_instagram'],
+            ['linkedin', 'LinkedIn', 'www.linkedin.com', 'Fixture LinkedIn Member'],
+            ['threads', 'Threads', 'threads.com', 'fixture_threads'],
+            ['pinterest', 'Pinterest', 'www.pinterest.com', 'Fixture Public Board'],
+        ]) {
+            fixture('clear-admin-limit');
+            await oauth(provider, label, host, name);
+        }
+        await load(destination);
+        for (const name of ['fixture_instagram', 'Fixture Public Board']) {
+            await account(name).locator('summary').click();
+            assert.match(await account(name).innerText(), /approved public image is required/);
+        }
+        assert.doesNotMatch(await page.locator('html').innerHTML(), /synthetic-(instagram|threads|linkedin|pinterest)-(long|secret|refresh)/);
+        pass('Four priority OAuth grants, explicit destination confirmation, replay rejection, and image requirement');
+
+        fixture('clear-admin-limit');
+        for (const name of ['fixture_threads', 'Fixture LinkedIn Member']) {
+            await load(destination);
+            await account(name).locator('summary').click();
+            await account(name).getByLabel('Enable for new publication events').check();
+            await confirm('Save destination', account(name));
+            await click('Save destination', account(name));
+            assert.match(await account(name).locator('summary').innerText(), /Posting enabled/);
+        }
+        await load(settings);
+        for (const id of ['facebook', 'telegram', 'x']) await page.locator('[name="platforms[]"][value="' + id + '"]').uncheck();
+        for (const id of ['threads', 'linkedin']) await page.locator('[name="platforms[]"][value="' + id + '"]').check();
+        await confirm('Save distribution settings');
+        await click('Save distribution settings');
+        const extension = fixture('publish', 'synthetic-p13-priority');
+        assert.equal(extension.queued, 1);
+        assert.equal(fixture('workers').remaining, 0);
+        const rows = () => fixture('inspect').deliveries.filter(row => row.publication_event_id === extension.event);
+        assert.equal(rows().length, 2);
+        const thread = rows().find(row => row.social_account.platform === 'threads');
+        assert.equal(thread.status, 'queued');
+        assert.equal(thread.remote_post_id, null);
+        const threadDetail = history + '/' + thread.id;
+        await load(threadDetail);
+        assert.match(await primary(), /Provider media\s+Ready/);
+        await page.getByText('Delivery payload preview', {exact: true}).click();
+        assert.match(await primary(), /synthetic-p13-priority\?locale=en/);
+        assert.equal(fixture('workers', 'advance-media').remaining, 0);
+        assert(rows().every(row => row.status === 'delivered' && row.remote_post_id));
+        assert.equal(fixture('inspect').failed_jobs, 0);
+        evidence.priorityReceipts = rows().map(row => ({platform: row.social_account.platform, status: row.status, attempts: row.attempt_count}));
+        pass('Priority platform opt-in, managed payload preview, staged queue recovery, and independent final receipts');
+    }
 
     for (const width of [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1366, 1440, 1920]) {
         await page.setViewportSize({width, height: 900});

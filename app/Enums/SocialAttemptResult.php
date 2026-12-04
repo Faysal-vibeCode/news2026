@@ -13,4 +13,5 @@ enum SocialAttemptResult: string
     case PermanentError = 'permanent_error';
     case Timeout = 'timeout';
     case UnknownOutcome = 'unknown_outcome';
+    case MediaPreparation = 'media_preparation';
 }

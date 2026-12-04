@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\Security\PasswordController;
 use App\Http\Controllers\Admin\SocialController;
 use App\Http\Controllers\Admin\WebsiteSettingsController;
 use App\Services\ArticleCmsService;
+use App\Services\Social\SocialRegistry;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -77,8 +78,9 @@ Route::prefix('admin')
                 Route::get('/', 'index')->name('index');
                 Route::get('/settings', 'settings')->name('settings');
                 Route::put('/settings', 'saveSettings')->middleware('throttle:admin-sensitive')->name('settings.save');
-                Route::post('/connect/{provider}', 'connect')->whereIn('provider', ['facebook', 'x'])->middleware('throttle:admin-sensitive')->name('connect');
-                Route::get('/callback/{provider}', 'callback')->whereIn('provider', ['facebook', 'x'])->middleware('throttle:admin-sensitive')->name('callback');
+                $oauthPlatforms = app(SocialRegistry::class)->oauthPlatforms();
+                Route::post('/connect/{provider}', 'connect')->whereIn('provider', $oauthPlatforms)->middleware('throttle:admin-sensitive')->name('connect');
+                Route::get('/callback/{provider}', 'callback')->whereIn('provider', $oauthPlatforms)->middleware('throttle:admin-sensitive')->name('callback');
                 Route::post('/confirm', 'confirm')->middleware('throttle:admin-sensitive')->name('confirm');
                 Route::post('/telegram', 'telegram')->middleware('throttle:admin-sensitive')->name('telegram');
                 Route::post('/accounts/{account}/{action}', 'accountAction')->whereIn('action', ['configure', 'verify', 'refresh', 'disconnect', 'revoke'])->middleware('throttle:admin-sensitive')->name('accounts.action');

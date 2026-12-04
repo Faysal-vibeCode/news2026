@@ -1,5 +1,9 @@
 # API & Integration Contracts
 
+## Phase 13.1 social integration (2026-12-05)
+
+Existing authenticated social connection and callback routes now cover Instagram, LinkedIn, Threads and Pinterest. The eligible destination list can include a LinkedIn member ID or a Pinterest board ID. The X media path uses an independently enabled media.write grant. Official provider endpoints and receipt requirements are listed in [social automation](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization).
+
 ## Phase 13 social distribution (2026-12-05)
 
 The authenticated Blade administration exposes GET /admin/social, /admin/social/settings and /admin/social/deliveries with a delivery detail route. PUT settings and POST connection, confirmation, Telegram verification, account actions and delivery actions require CSRF. Meta and X GET callbacks use one-use state and the same authenticated actor/session. Mutations use existing throttle/no-store/RBAC controls and sanitized responses. Provider endpoints and scopes are listed in [social distribution](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization).

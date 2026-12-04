@@ -1,5 +1,9 @@
 # Performance & Global Delivery
 
+## Phase 13.1 social integration (2026-12-05)
+
+Facebook discovery fetches at most five pages of 25 records. Worker media preparation yields to the scheduler between stages and retains the provider identifier to avoid repeated uploads. Each preparation step counts toward daily limits. Public article rendering uses the existing CMS path, independently of provider processing.
+
 ## Phase 13 social distribution (2026-12-05)
 
 Social HTTP is performed by dedicated queue workers. Publication commits first, with a small post-commit enqueue and scheduled recovery for missed dispatch. Due and interrupted deliveries have indexed status/time lookups, bounded scheduler batches, per-destination single-flight and owner-configured daily and concurrent caps. Browser/worker fixtures do not establish production throughput or remote latency.

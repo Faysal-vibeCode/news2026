@@ -47,7 +47,7 @@ final class TelegramChannels implements SocialProvider
         $text = trim($payload['text']."\n".$payload['url']);
         $data = ['chat_id' => $account->remote_account_key, 'allow_paid_broadcast' => false];
         if (isset($payload['image_url'])) {
-            $data += ['caption' => $text, 'photo' => $payload['image_url']];
+            $data += ['caption' => SocialCaption::withLink($payload), 'photo' => $payload['image_url']];
         } else {
             $data += ['text' => $text];
         }

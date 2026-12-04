@@ -19,7 +19,7 @@
     @endif
 
     <div class="d-flex flex-wrap gap-3 mb-3">
-        @foreach (['facebook', 'x'] as $provider)
+        @foreach ($registry->oauthPlatforms() as $provider)
             <form method="POST" action="{{ route('admin.social.connect', $provider) }}" class="border rounded p-3">
                 @csrf
                 <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="confirm" value="yes" required> Authorize an owned destination</label>
@@ -57,15 +57,19 @@
                 <select id="social-locale-{{ $account->id }}" name="locale" class="form-select mb-2" required>
                     @foreach ($locales as $locale)<option value="{{ $locale->code }}" @selected(($account->distribution_json['locale'] ?? 'en') === $locale->code)>{{ $locale->native_name }}</option>@endforeach
                 </select>
-                @if ($account->platform === 'telegram')
-                    <label class="form-check mb-2"><input type="checkbox" class="form-check-input" name="image" value="1" @checked($account->distribution_json['image'] ?? false)> Require approved public image</label>
+                @if ($registry->supportsImage($account->platform))
+                    @if ($registry->requiresImage($account->platform))
+                        <p class="small">An approved public image is required for this destination.</p>
+                    @else
+                        <label class="form-check mb-2"><input type="checkbox" class="form-check-input" name="image" value="1" @checked($account->distribution_json['image'] ?? false)> Require approved public image</label>
+                    @endif
                 @endif
                 <label class="form-check mb-2"><input type="checkbox" class="form-check-input" name="confirm" value="yes" required> Apply this destination configuration</label>
                 <button class="btn btn-outline-dark mb-3" type="submit">Save destination</button>
             </form>
             <div class="d-flex flex-wrap gap-3">
                 @foreach (['verify' => 'Verify permissions', 'refresh' => 'Refresh credential', 'disconnect' => 'Disconnect locally', 'revoke' => 'Revoke X grant'] as $action => $label)
-                    @if (($action === 'refresh' || $action === 'revoke') && $account->platform !== 'x') @continue @endif
+                    @if (($action === 'refresh' && ! $registry->supportsRefresh($account->platform)) || ($action === 'revoke' && $account->platform !== 'x')) @continue @endif
                     @if ($account->permission_state === 'disconnected' || $account->permission_state === 'revoked') @continue @endif
                     <form method="POST" action="{{ route('admin.social.accounts.action', [$account, $action]) }}">
                         @csrf

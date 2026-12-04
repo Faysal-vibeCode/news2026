@@ -1,5 +1,9 @@
 # cPanel Production Deployment Runbook
 
+## Phase 13.1 social integration (2026-12-05)
+
+Apply additive migration 000118 before serving the Phase 13.1 admin and starting social workers. Register only approved provider callbacks. Use the existing shared cache, per-minute scheduler and queue visibility configuration. Actual live permissions, costs, CDN fetch and cPanel execution require separate approval and verification. X photo upload has an additional disabled-by-default media option and requires media.write. Keep test fixture servers bound to loopback.
+
 ## Phase 13 social shared-host planning (2026-12-05)
 
 Social production access defaults off. The environment example includes an independent live flag, explicit provider allowlist, trusted HTTPS website/CDN origins and blank app keys. Register the exact current callback paths only for authorized apps. Store secrets outside source control and verify protected APP_KEY and MySQL backup/restore. Exclude tests/Browser fixture routers from public serving.

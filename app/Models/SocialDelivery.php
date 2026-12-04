@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'next_retry_at',
     'delivered_at',
     'last_error_redacted',
-    'payload_json', 'attempt_started_at', 'is_simulated',
+    'payload_json', 'attempt_started_at', 'is_simulated', 'provider_media_json',
 ])]
 class SocialDelivery extends Model
 {
@@ -37,6 +37,7 @@ class SocialDelivery extends Model
             'next_retry_at' => 'datetime',
             'delivered_at' => 'datetime',
             'payload_json' => 'array',
+            'provider_media_json' => 'array',
             'attempt_started_at' => 'datetime',
             'is_simulated' => 'boolean',
         ];
