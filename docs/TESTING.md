@@ -2,6 +2,69 @@
 
 Current evidence: conditional Phase12 independent implementation passes isolated QA; Phases09–12 remain PARTIAL for live/policy/broader-prior-scope acceptance. Earlier reports are historical.
 
+## Phase 12 Owner Checklist Audit (2026-12-05)
+
+This is an audit of the owner's expanded acceptance checklist against current code and recorded evidence. `[x]` means the described implementation or isolated verification exists within the limitation stated; it does not certify real news accuracy, live integration, or production activation. `[ ]` includes partial functionality whose full acceptance remains outstanding. The earlier independent-complete status applies to the authorized conditional implementation scope, not every item in this expanded checklist.
+
+Current read-only configuration check: development database `news_app_dev`; active approved sources 0; provider/model records 0; automation master, AI/source live requests, automated publication, retention policy approval and destructive retention all false; R2 `NOT CONFIGURED`. Recorded regression remains **152 tests / 2564 assertions PASS**, Chromium **15 workflow groups / 65 geometry cases**. Tests were not rerun for this documentation-only audit.
+
+- [ ] Previous phase acceptance gates — Phases 09–11 retain live requirements and documented broader Phase 11 gaps.
+- [x] Consolidated Phase 09–11 dependency verification — register and current configuration inspected; dependencies remain unresolved.
+- [x] Automation architecture.
+- [x] Global automation ON/OFF — implementation verified; current master OFF.
+- [x] Approved execution modes — conditional `draft_only` and activation-gated `approved_revisions`.
+- [x] Daily category-based generation — scheduling/orchestration tested with fixtures; human review is a required pause.
+- [x] Laravel Scheduler implementation.
+- [x] Timezone and scheduling validation.
+- [x] Actual isolated scheduler execution.
+- [x] Queue job implementation.
+- [x] Actual queue-worker execution.
+- [x] Job timeout and retry management — configured timeouts/visibility and no automatic expensive retry; OS hard-timeout enforcement remains unverified.
+- [x] Duplicate job prevention — cache uniqueness, run identities and database state guards.
+- [ ] Authentic news discovery integration — service integration is fixture-tested; actual approved publishers and authentic live retrieval are not verified.
+- [x] Independent fact-checking integration — existing human claim/evidence/independence gates; no autonomous truth certification.
+- [ ] Approved multi-AI review — primary/secondary contracts and optional research UI exist; automation does not mandate or orchestrate both reviews, and live models/review policy remain unverified.
+- [x] Evidence-grounded article generation — supplied-evidence draft path tested with synthetic AI output.
+- [ ] Post-generation factual validation — schema/reference/fingerprint checks and subsequent manual CMS review exist; semantic checking of every newly generated claim is not implemented or quality-evaluated.
+- [ ] Approved image and R2 integration — live media and AI-image requirements remain pending.
+- [x] Automatic SEO metadata — generated meta title/description validate and persist; advanced SEO acceptance is separate.
+- [x] Multilingual content integration — configured locale/category flow and output-language validation; live translation/reporting quality unverified.
+- [ ] Duplicate article prevention — exact request/publication idempotency and bounded normalized-headline/source-hash candidates exist; new requests can still produce a semantically duplicate story, so comprehensive prevention is not accepted.
+- [x] Required editorial approval protection.
+- [x] Scheduled approved article publication — exact-revision isolated test gate only; production activation unapproved.
+- [x] Atomic publication transaction.
+- [x] Unique publication-event protection — first event unique; concurrent correction does not repeat it.
+- [x] Public frontend automatic updates — existing article/search visibility after isolated approved publication; drafts remain excluded.
+- [x] Phase 13 event readiness — pending-event contract verified; no social consumer/account/delivery acceptance.
+- [x] AI-generated content-origin classification — explicit human assessment of one exact revision plus recorded generation; not inferred from the assisted flag alone.
+- [x] Seven-day expiration calculation — read-only proposed-anchor scenarios; production anchor remains D09 pending.
+- [x] Retention dry-run verification.
+- [ ] Authorized retention deletion — no destructive executor or approved production deletion policy.
+- [x] Manual article and legal page protection.
+- [x] Shared media protection.
+- [ ] SEO-safe content expiration — no approved expiry removal, 404/410/redirect/sitemap or indexing lifecycle policy implemented for retention.
+- [x] AI token and cost controls — request/token reservations and application limits; actual provider pricing, billing/privacy and account budget verification pending.
+- [x] Failure recovery and reconciliation — confirmed completed child can be adopted without another request; unknown outcomes require investigation.
+- [x] Automation history.
+- [x] Authentication and RBAC.
+- [x] Database and ERD verification.
+- [x] cPanel compatibility planning — runbook and queue/cron requirements documented; actual host compatibility not verified.
+- [x] All buttons and functions verification — implemented controls covered by feature/API/browser evidence; this does not include absent or deferred functionality.
+- [x] Responsive administrative testing.
+- [x] Automated tests.
+- [x] Scheduler and worker execution tests.
+- [x] End-to-end automation testing — conditional research/human-review/draft flow and separate approved-publication/retention-preview paths; no fully unattended live generation-to-deletion acceptance.
+- [ ] Authorized live integration testing.
+- [x] Real browser testing.
+- [x] Systematic debugging and bug fixing.
+- [x] Full previous phase regression — recorded local/isolated suite; previous live gates remain partial.
+- [x] Documentation synchronization — implemented scope and expanded-checklist limitations recorded.
+- [ ] Final acceptance gate.
+
+The unresolved items include both external/policy dependencies and implementation/evaluation gaps. They must not all be reported as credential blockers. No live flag, approval, publication or deletion was activated by this audit. Phase 13 remains unstarted.
+
+**PHASE 12 — PARTIALLY COMPLETE**
+
 ## Phase 12 Final Execution Report (2026-12-05)
 
 **PHASE 12 INDEPENDENT IMPLEMENTATION — COMPLETED**
