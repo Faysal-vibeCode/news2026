@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ArticleStatus;
 use App\Enums\VerificationStatus;
+use App\Jobs\FanOutSocialPublication;
 use App\Models\Article;
 use App\Models\ArticleRevision;
 use App\Models\ArticleTranslation;
@@ -16,6 +17,8 @@ use App\Models\RetentionCase;
 use App\Models\User;
 use App\Services\Research\DuplicateCandidateIndex;
 use App\Services\Research\ResearchService;
+use App\Services\Social\SocialConfiguration;
+use App\Services\Social\SocialTransport;
 use App\Support\CmsContent;
 use App\Support\InputSanitizer;
 use Illuminate\Support\Arr;
@@ -197,7 +200,19 @@ class ArticleCmsService
             if ($action === 'publish') {
                 $this->apply($article, $copy, true, $revision->id);
                 if ($firstPublication) {
-                    PublicationEvent::create(['article_id' => $article->id, 'revision_id' => $revision->id, 'event_key' => 'article:'.$article->id.':publish', 'event_type' => 'publish', 'state' => 'pending']);
+                    $event = PublicationEvent::create(['article_id' => $article->id, 'revision_id' => $revision->id, 'event_key' => 'article:'.$article->id.':publish', 'event_type' => 'publish', 'state' => 'pending']);
+                    DB::afterCommit(static function () use ($event): void {
+                        try {
+                            // The scheduler can recover a committed event if enqueue fails.
+                            $settings = app(SocialConfiguration::class)->current();
+                            $transport = app(SocialTransport::class);
+                            if ($settings['enabled'] && array_filter($settings['platforms'], $transport->enabled(...))) {
+                                FanOutSocialPublication::dispatch($event->id);
+                            }
+                        } catch (\Throwable) {
+                            // Website publication is already committed.
+                        }
+                    });
                 }
             } elseif (! $article->published_at) {
                 $article->status = ArticleStatus::from($copy['status']);

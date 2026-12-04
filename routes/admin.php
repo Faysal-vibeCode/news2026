@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PageCmsController;
 use App\Http\Controllers\Admin\ResearchController;
 use App\Http\Controllers\Admin\Security\AccessOverviewController;
 use App\Http\Controllers\Admin\Security\PasswordController;
+use App\Http\Controllers\Admin\SocialController;
 use App\Http\Controllers\Admin\WebsiteSettingsController;
 use App\Services\ArticleCmsService;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +72,19 @@ Route::prefix('admin')
                 Route::get('/', [$controller, 'index'])->name('index');
                 Route::get('/{automation}', [$controller, 'show'])->name('show');
                 Route::post('/{automation}/{action}', [$controller, 'action'])->whereIn('action', ['advance', 'resume', 'cancel', 'reconcile'])->middleware('throttle:admin-sensitive')->name('action');
+            });
+            Route::prefix('social')->name('social.')->middleware('can:social.manage')->controller(SocialController::class)->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/settings', 'settings')->name('settings');
+                Route::put('/settings', 'saveSettings')->middleware('throttle:admin-sensitive')->name('settings.save');
+                Route::post('/connect/{provider}', 'connect')->whereIn('provider', ['facebook', 'x'])->middleware('throttle:admin-sensitive')->name('connect');
+                Route::get('/callback/{provider}', 'callback')->whereIn('provider', ['facebook', 'x'])->middleware('throttle:admin-sensitive')->name('callback');
+                Route::post('/confirm', 'confirm')->middleware('throttle:admin-sensitive')->name('confirm');
+                Route::post('/telegram', 'telegram')->middleware('throttle:admin-sensitive')->name('telegram');
+                Route::post('/accounts/{account}/{action}', 'accountAction')->whereIn('action', ['configure', 'verify', 'refresh', 'disconnect', 'revoke'])->middleware('throttle:admin-sensitive')->name('accounts.action');
+                Route::get('/deliveries', 'deliveries')->name('deliveries');
+                Route::get('/deliveries/{delivery}', 'delivery')->name('delivery');
+                Route::post('/deliveries/{delivery}/{action}', 'deliveryAction')->whereIn('action', ['retry', 'cancel', 'reconcile'])->middleware('throttle:admin-sensitive')->name('delivery.action');
             });
             Route::prefix('research')->name('research.')->middleware('can:ai.manage')->group(function (): void {
                 $controller = ResearchController::class;

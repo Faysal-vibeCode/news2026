@@ -324,9 +324,20 @@ class AdminDashboardTest extends TestCase
             'menu_group' => 'social',
             'destination_type' => 'external',
             'route_key' => '',
-            'external_url' => 'https://example.com/harbor-desk',
+            'external_url' => 'https://x.com/harbor_desk',
             'open_in_new_tab' => '1',
         ]))->assertSessionHas('status', 'Navigation item saved.');
+
+        $this->actingAs($owner)
+            ->from('/admin/settings/navigation')
+            ->post('/admin/settings/navigation', $this->navigationItem([
+                'label' => 'Invalid social profile',
+                'menu_group' => 'social',
+                'destination_type' => 'external',
+                'route_key' => '',
+                'external_url' => 'https://example.com/harbor-desk',
+            ]))
+            ->assertSessionHasErrors('external_url');
 
         $this->actingAs($owner)
             ->from('/admin/settings/navigation')
@@ -359,7 +370,8 @@ class AdminDashboardTest extends TestCase
         $public->assertSee('About Desk', false);
         $public->assertSee('/category/world-desk', false);
         $public->assertSee('Harbor Wire', false);
-        $public->assertSee('https://example.com/harbor-desk', false);
+        $public->assertSee('https://x.com/harbor_desk', false);
+        $public->assertDontSee('Invalid social profile', false);
         $public->assertDontSee('javascript:', false);
         $public->assertDontSee('Script Link', false);
         $public->assertDontSee('Admin Leak', false);

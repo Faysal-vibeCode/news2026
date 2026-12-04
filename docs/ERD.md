@@ -1,5 +1,20 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 13 social distribution (2026-12-05)
+
+~~~mermaid
+erDiagram
+    ARTICLES ||--o{ PUBLICATION_EVENTS : emits
+    ARTICLE_REVISIONS ||--o{ PUBLICATION_EVENTS : approved_revision
+    USERS o|--o{ SOCIAL_ACCOUNTS : authorizes
+    USERS ||--o{ SOCIAL_OAUTH_ATTEMPTS : owns_short_lived_state
+    PUBLICATION_EVENTS ||--o{ SOCIAL_DELIVERIES : fans_out
+    SOCIAL_ACCOUNTS ||--o{ SOCIAL_DELIVERIES : destination
+    SOCIAL_DELIVERIES ||--o{ SOCIAL_ATTEMPTS : audit_history
+~~~
+
+Publication and delivery-history foreign keys restrict deletion. The nullable destination authorizer uses SET NULL and closes authority upon deletion. Short-lived OAuth attempts cascade with their actor. Account authorization versions and event watermarks are scalar guards.
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 The derived lookup has one cascade-owned set of hashed keys per saved translation. It has no article ownership, publication-event or retention relationship.

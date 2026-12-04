@@ -1,5 +1,9 @@
 # AI News Generation Engine
 
+## Phase 13 social distribution (2026-12-05)
+
+Phase 13 consumes public CMS events and sends approved article text and links without an AI call. Existing AI, image generation and source retrieval approval gates apply independently. Telegram photo mode uses previously approved public media.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 The existing AI engine handles research_extract and article_check with provider capability checks, bounded input, budget reservations and idempotent jobs. Extracted suggestions create no human claim. Exact-revision semantic reviews and primary/secondary opinions remain advisory. Adjudication uses the current evidence fingerprint and original claim-linked evidence.

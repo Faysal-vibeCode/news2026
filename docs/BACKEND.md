@@ -1,5 +1,9 @@
 # Admin Backend & CMS
 
+## Phase 13 social distribution (2026-12-05)
+
+Social destinations, configuration and delivery history use the existing admin shell. social.manage gates access. articles.publish additionally gates enabling distribution and manual retry. Destinations use explicit opt-in and owner-configured limits. Credential values are write-only. Existing publication decisions remain in the CMS.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Existing research, AI and CMS services implement credibility, extraction, exact revision review and bounded reassessment. Automation cancels queued advisory children and reconciles confirmed completed child results without a duplicate request. RetentionService previews 168 UTC elapsed hours and exposes the proposed D09 terms.

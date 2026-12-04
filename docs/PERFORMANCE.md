@@ -1,5 +1,9 @@
 # Performance & Global Delivery
 
+## Phase 13 social distribution (2026-12-05)
+
+Social HTTP is performed by dedicated queue workers. Publication commits first, with a small post-commit enqueue and scheduled recovery for missed dispatch. Due and interrupted deliveries have indexed status/time lookups, bounded scheduler batches, per-destination single-flight and owner-configured daily and concurrent caps. Browser/worker fixtures do not establish production throughput or remote latency.
+
 ## Phase 10 implementation status (2026-12-04)
 
 One bounded text request generates copy/headline/summary/metadata; no redundant secondary-model calls or image calls. No automatic retries/fallback. Input is bounded to 32KB at the controller, eight excerpts up to 3000 characters, output limits 256–8000, response body 256KiB and timeout 5–90s/connect 5s. Models first-page discovery is bounded to 200 IDs. Provider request count, estimated input/output token reservations and concurrent queue state are enforced under a row lock. Reservations include mandatory prompt/schema overhead but cannot cap unreported reasoning/provider charges; real billing must also be constrained at the provider. Measured local deterministic timings are not live vendor latency or world performance.

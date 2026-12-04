@@ -1,5 +1,9 @@
 # Editorial Governance & Authenticity
 
+## Phase 13 social distribution (2026-12-05)
+
+Only the exact verified and human-approved public news revision is eligible for social delivery. The publisher uses approved copy and a link to that article. No AI caption rewrite occurs. A correction or withdrawal closes eligibility for a queued prior revision. Remote edit/deletion policy and D09 remain owner decisions tracked in the [dependency register](TESTING.md#u-consolidated-phase-0913-dependency-register).
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 The factual checker may label a tightly matched paraphrase as supported advisory. It retains the original proposition, attribution, qualifiers and literal number/date/quotation checks. The completed-study rule is limited to the same intervention and an affirmative source statement. Reviewers still compare the actual evidence, resolve conflicts and approve the exact revision. A duplicate, translation or follow-up match is an editorial candidate. Distinct places, materially different actions and distinct event dates are weighed before advisory similarity. D09 approval remains pending.

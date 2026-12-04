@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 13 social distribution (2026-12-05)
+
+Implemented event-driven social distribution, Meta/X authorization callbacks, Telegram channel verification, destination/master gates, three provider adapters, queue recovery and reconciliation, and admin delivery history. Added the additive OAuth migration, public social profile URL guards and isolated browser/worker tests. Phase 13 is partially complete pending the [remaining acceptance requirements](TESTING.md#v-phase-13-acceptance-matrix).
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 Corrected exact-substring certainty rejection with bounded, evidence-linked context rules. Added an indexed, backfilled article candidate lookup with English/Bengali event aliases and source and date signals. CMS updates refresh keys transactionally. Expanded the controlled evaluation from 26 to 42 comparison cases and added an older-corpus integration test. See TESTING.md for measured results and limitations.

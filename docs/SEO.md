@@ -1,5 +1,9 @@
 # Technical, On-Page & News SEO
 
+## Phase 13 social distribution (2026-12-05)
+
+Social posts link to the approved article route and locale on a configured HTTPS origin. Public article canonical and Open Graph metadata still come from the existing article resolver. External preview crawls and D09 HTTP 410 remain pending their applicable live and owner approvals.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Exact revision assessment includes SEO and Open Graph text in all saved languages. D09 proposes HTTP 410 after approved permanent article-content removal. An approved executor must remove eligibility from article routes, homepage, category listings and search atomically, handle sitemap integration where available, and invalidate relevant caches. Existing public expiry behavior is unchanged.

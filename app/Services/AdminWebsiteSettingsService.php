@@ -13,6 +13,7 @@ use App\Support\CmsContent;
 use App\Support\InputSanitizer;
 use App\Support\PublicMediaPresenter;
 use App\Support\PublicNavigation;
+use App\Support\PublicSocialProfile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -411,6 +412,9 @@ class AdminWebsiteSettingsService
             throw ValidationException::withMessages(['destination_type' => 'Select a destination.']);
         }
 
+        if ($group === 'social' && ($type !== 'external' || ! PublicSocialProfile::valid($url ?? ''))) {
+            throw ValidationException::withMessages(['external_url' => 'Enter a supported HTTPS social profile or public channel URL.']);
+        }
         $this->assertUniqueLabel($label, $locale, $group, $ignoreId);
 
         return [

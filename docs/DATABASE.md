@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 13 social distribution (2026-12-05)
+
+Migration 2026_12_05_000117_activate_social_distribution_schema adds short-lived social_oauth_attempts, destination verification/expiry/lease/version/watermark fields and delivery payload/recovery fields. Existing unique platform/destination, publication event, event/account and delivery/attempt constraints remain authoritative. The delivery claim uses a locked private settings row plus row-level delivery and destination locks. See [Phase 13 ERD](ERD.md#phase-13-social-distribution-2026-12-05).
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 Migration 2026_12_05_000116_index_article_duplicate_candidates adds article_duplicate_keys, a derived index with primary key (term, translation_id), a reverse translation index and a cascade FK to article_translations. It backfills existing rows in batches of 100 articles. Each translation has at most 36 hashed keys. CMS apply refreshes keys transactionally with translations and sources. Rollback drops only derived keys. Development has 20 applied migrations and 47 tables. Run the additive migration before serving traffic on the new code. Direct imports must refresh keys in the same transaction.

@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.12 | **Date:** 2026-12-05 | **Status:** Phases01–08 complete; Phases09–12 PARTIAL. Phase12 conditional independent implementation passes isolated QA: **152 tests / 2564 assertions**, 15 browser workflow groups/65 responsive cases; real isolated scheduler/queues/concurrency. Live AI/source/R2, production publication and retention-policy/deletion acceptance remain pending. Phase13 unstarted. [Current report and Phase09–12 dependencies](docs/TESTING.md#phase-12-final-execution-report-2026-12-05).
+**Revision:** 1.13 | **Date:** 2026-12-05 | **Status:** Phases 01–08 complete. Phases 09–13 partially complete. Phase 13 implements Facebook Pages, X and Telegram with isolated verification. Live provider authorization, CDN, production activation and D09 remain gated. [Current execution report and dependencies](docs/TESTING.md#phase-13-social-distribution-2026-12-05).
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 

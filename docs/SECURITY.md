@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 13 social distribution (2026-12-05)
+
+Social authorization requires existing admin session, active RBAC and CSRF. State is consumed once and bound to actor, session, provider and redirect. X uses PKCE S256. Stored grants and transient staged selections use APP_KEY encryption. Fixed HTTPS provider hosts use validated public DNS, TLS verification, pinned IP, bounded responses and disabled redirects. Only sanitized receipt/status fields reach delivery history. Public profile URLs have independent validation. See the [security evidence](TESTING.md#n-security).
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 Duplicate lookup binds opaque digest keys as SQL parameters and stores a derived index only. No network call is made by contextual fact or duplicate comparisons. Existing roles, confirmation, CSRF, rate limits, fingerprint checks, literal safeguards, revision gates and publication-event uniqueness remain authoritative.

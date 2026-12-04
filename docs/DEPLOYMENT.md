@@ -1,5 +1,18 @@
 # cPanel Production Deployment Runbook
 
+## Phase 13 social shared-host planning (2026-12-05)
+
+Social production access defaults off. The environment example includes an independent live flag, explicit provider allowlist, trusted HTTPS website/CDN origins and blank app keys. Register the exact current callback paths only for authorized apps. Store secrets outside source control and verify protected APP_KEY and MySQL backup/restore. Exclude tests/Browser fixture routers from public serving.
+
+Plan one shared-cache Laravel scheduler invocation per minute and a dedicated social worker. Verify actual cPanel/CLI PHP, pcntl/worker supervision, cURL pinned DNS and TLS, shell/cron quotas, database locks, request timeouts, log protection and backups before activation.
+
+~~~bash
+php artisan schedule:run
+php artisan queue:work social_database --queue=social --once --tries=1 --timeout=75
+~~~
+
+Those commands are a production plan. Phase 13 exercised the scheduler and database --once worker in isolated MySQL using Windows and synthetic provider contracts. The social queue visibility timeout is 120 seconds. Public and queue hosting, platform credentials, live receipt tests and production start remain separately gated.
+
 ## Phase 12 current implementation (2026-12-05)
 
 No cPanel cron, permanent worker, production deployment, resource, DNS, paid service or destructive job was activated. Existing global queue remains sync; actual .env/APP_KEY unchanged. Automation configuration defaults OFF; source/AI live flags remain false. New env example only AUTOMATION_QUEUE_CONNECTION=sync. Production queue plans must preserve per-queue timeout/visibility separation: automation300/360, AI110/180, research150/210; use a shared cache for scheduler/unique locks and supervisor/cron only after authorized host verification.

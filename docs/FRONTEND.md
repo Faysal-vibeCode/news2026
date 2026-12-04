@@ -1,5 +1,9 @@
 # Public Frontend & Editable Page Contract
 
+## Phase 13 social distribution (2026-12-05)
+
+The existing footer renders enabled public social profiles from Website Settings navigation. The save and render paths validate provider/profile URLs, and the footer retains its current structure. Article metadata uses the existing canonical and Open Graph fields. Social workers consume first-publication events independently of public rendering.
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Research screens add credibility criteria, claim suggestions, pair comparison, human adjudication, a bounded additional retrieval and developing-news context. Article editing links to claim assessment, duplicate candidates and independent risk endorsement. Automation settings expose review policy and secondary provider. The same admin layout and native disclosure controls are used.

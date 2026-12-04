@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 13 social distribution (2026-12-05)
+
+The CMS first-publication transaction writes the existing unique event and schedules its consumer after commit. Social distribution independently creates one delivery per authorized destination and claims sends in MySQL. The scheduler recovers committed events and due deliveries. Exact approval, revision and public visibility are checked again before remote I/O. See [social distribution](SOCIAL_AUTOMATION.md#lifecycle).
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 Editorial duplicate lookup uses keyed MySQL ranges across saved translation history. It compares a ranked shortlist using local event concepts, place and entity clues, known dates and source identity. Each lookup is capped at 24 hits per term, 72 terms per article, 96 shortlisted translations and 20 displayed articles. CMS commits index updates with published or draft material. Pending revisions use their exact revision content against saved candidates. There are no provider or infrastructure dependencies.

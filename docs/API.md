@@ -1,5 +1,9 @@
 # API & Integration Contracts
 
+## Phase 13 social distribution (2026-12-05)
+
+The authenticated Blade administration exposes GET /admin/social, /admin/social/settings and /admin/social/deliveries with a delivery detail route. PUT settings and POST connection, confirmation, Telegram verification, account actions and delivery actions require CSRF. Meta and X GET callbacks use one-use state and the same authenticated actor/session. Mutations use existing throttle/no-store/RBAC controls and sanitized responses. Provider endpoints and scopes are listed in [social distribution](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization).
+
 ## Phase 12.1 corrective scope (2026-12-05)
 
 Admin routes: GET /admin/articles/{article}/validation and POST /admin/articles/{article}/validation/{analyze|assess|risk|advisory}. Research adds POST /admin/research/{research}/corrective/{extract|adjudicate|additional|attach|context}. Session, CSRF, throttles, confirmation, applicable revision/version and permissions are enforced. Risk endorsement also requires publication authority. No public API added.

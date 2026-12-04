@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'permissions_json',
     'permission_state',
     'is_active',
+    'authorized_by', 'verified_at', 'credential_expires_at', 'refresh_started_at',
+    'authorization_version', 'start_event_id', 'is_simulated', 'distribution_json',
 ])]
 #[Hidden(['encrypted_credentials'])]
 class SocialAccount extends Model
@@ -31,6 +33,13 @@ class SocialAccount extends Model
             'encrypted_credentials' => 'encrypted:array',
             'permissions_json' => 'array',
             'is_active' => 'boolean',
+            'is_simulated' => 'boolean',
+            'verified_at' => 'datetime',
+            'credential_expires_at' => 'datetime',
+            'refresh_started_at' => 'datetime',
+            'authorization_version' => 'integer',
+            'start_event_id' => 'integer',
+            'distribution_json' => 'array',
         ];
     }
 

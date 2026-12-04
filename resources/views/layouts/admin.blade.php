@@ -58,6 +58,9 @@
                     <a href="{{ route('admin.research.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.research.*') ? 'is-active' : '' }}">Research</a>
                     <a href="{{ route('admin.automation.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.automation.*') ? 'is-active' : '' }}">Automation</a>
                     @endcan
+                    @can('social.manage')
+                    <a href="{{ route('admin.social.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.social.*') ? 'is-active' : '' }}">Social Distribution</a>
+                    @endcan
                     @can('settings.manage')
                     <p class="admin-nav-label mb-0">Website</p>
                     <a href="{{ route('admin.settings.branding') }}"

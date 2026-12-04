@@ -1,5 +1,9 @@
 # Technology Stack and Compatibility
 
+## Phase 13 social distribution (2026-12-05)
+
+Phase 13 uses the existing Laravel 13, PHP, MySQL, Blade, Bootstrap and Laravel database queue stack. Provider requests use native application HTTP and cURL transport. No dependency lock or package changes. Local verification uses existing Composer, Pint and Playwright tooling.
+
 ## Phase 10 implementation status (2026-12-04)
 
 Native Laravel 13 HTTP Client, encryption, Eloquent transactions and queued jobs implement the approved five-provider text foundation. No SDK/package/framework upgrade was added. Protocols: OpenAI and xAI Responses; Anthropic Messages (version 2026-10-21, Bearer auth); Gemini generateContent (x-goog-api-key); Perplexity Agent /v1/agent. Actual account/model availability is NOT VERIFIED; all deterministic fixtures use synthetic model identifiers. Existing PHP >=8.4.1 lock/cPanel parity requirements remain.

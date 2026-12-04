@@ -1,5 +1,203 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 13 social distribution (2026-12-05)
+
+**PHASE 13 — PARTIALLY COMPLETE**
+
+### A. Phase summary
+
+Workspace E:\news new. Laravel 13.45.0, PHP 8.5.13 and MySQL 8.4.9. Fresh baseline was 171 tests and 2,761 assertions. Phase 12 remains 44/52 passed within its isolated scope. The Phase 13 implementation covers the first-publication consumer, Facebook Pages, X, Telegram and the existing public footer. The complete platform backlog, live delivery and production acceptance remain open. All live transport, R2, live AI, source retrieval, production automation and D09 operations were outside this isolated execution.
+
+### B–C. Capability and account authorization
+
+| Destination | Working provider operation | Account authorization and verification | Result and limitation |
+|---|---|---|---|
+| Facebook Pages | Page feed text/link, returned Page post ID | Owner consent code, explicit authorized Page selection, verified app/Page token, content creation task, page scopes and applicable target grants | Fixture passed. Live app review, Page consent and delivery remain pending. No Facebook media upload or inferred post URL. |
+| X | Text/link, credential rotation/revocation, known-post lookup | Confidential OAuth code with PKCE S256, authenticated account ID, read/write/users/offline scopes | Fixture passed. Live account, write/billing entitlement and delivery remain pending. No media upload or open-ended timeline search. |
+| Telegram channels | Text/link and eligible public photo, returned chat/message ID | Explicit bot token and channel, verified bot identity, channel type and posting admin privilege | Fixture passed for both forms. Live channel consent and photo fetch remain pending. No token refresh or platform revocation. |
+
+The [provider matrix and official sources](SOCIAL_AUTOMATION.md#provider-capabilities-and-authorization) describe the implemented adapters and candidate gaps. The current Meta flow inspects the first 25 Page records. Larger Page portfolios may require additional selection support.
+
+### D–E. OAuth and credential lifecycle
+
+| Control | Tested result |
+|---|---|
+| State and callback binding | State hash bound to actor, session, provider and redirect. Expired, denied, wrong-provider, replay and changed-session callbacks fail before code exchange. Meta and X browser fixtures completed callback and confirmation through the real routes. |
+| PKCE and confirmation | X sends an S256 challenge. A consumed state can stage only authorized destinations, and explicit confirmation consumes the selection. The account starts with posting disabled. |
+| Secret storage | Server-side APP_KEY encryption protects grants and staged OAuth data. Test inspected ciphertext, hidden model field and no credential in the account screen. OAuth state rows expire after 10 minutes. |
+| Permission loss and expiry | Eligibility requires a current active actor and valid permission state. Definite re-verification loss disables the destination. Expired non-refreshable grants block sending. |
+| Refresh and revoke | X rotates the encrypted credential set behind a lease. Concurrent refresh is rejected. Local disconnect clears the stored grant. X attempts remote revocation and records confirmed or unconfirmed status. |
+
+### F–H. Publication event, delivery and duplicates
+
+| Requirement | Evidence |
+|---|---|
+| Atomic first-publication event | Existing CMS transaction writes the exact approved revision event. Successful commit queues fan-out by ID. Isolated queue recovery processed an event whose initial enqueue was deliberately interrupted. |
+| Editorial and site independence | Browser showed the published article before scheduler recovery. Draft, revoked authorization, withdrawal, changed revision and expired credential tests prevented sends. No correction creates another first-publication event. |
+| Payload | An allowlisted news category and active locale, approved copy, fixed HTTPS origin and locale-qualified article route. The worker re-derives and checks the payload hash before dispatch. Long fields are omitted whole. |
+| Delivery | Three real database-worker fixture sends produced one confirmed receipt each. Receipt types were a Facebook Page post ID, a public Telegram message ID/URL and an X post ID/URL. These were synthetic receipts. |
+| Unique identity | Database keys protect event, delivery and attempt identity. Replaying the event created zero deliveries. Two PHP processes raced one Telegram row and produced exactly one send, with one confirmed outcome. |
+| Lifecycle | Account/master event watermarks prevent historical fan-out. Reconnect and scope changes require newly eligible events. Unknown delivery has no replay action. |
+
+### I–J. Scheduler, queue and failure handling
+
+The actual scheduled invocation ran on local MySQL with the child command bootstrapped into the isolated fixture transport. Laravel schedule:run recovered one pending event and queued three deliveries; three queue:work --once invocations completed those rows. The later article queued its fan-out automatically after commit. The database queue payload is an ID, the delivery timeout is 75 seconds, visibility timeout 120 seconds and Laravel worker tries one. A shared scheduler cache handles singleton and overlapping runs. Application controls cover retry-after, three-attempt cap, UTC day caps, a local posting window and per-account single-flight.
+
+A confirmed 429 enters retry wait. A permanent permission failure blocks the grant. An ambiguous 5xx, invalid success receipt or interrupted send becomes unknown. An isolated interruption produced an attempt record and stayed unknown after operator investigation. X lookup required the existing expected account, text, expanded link and time; a wrong author was rejected. cPanel worker persistence and hard timeout enforcement were outside the Windows fixture environment.
+
+### K–M. Media, public frontend and retention
+
+The Telegram sendPhoto test used a rights-cleared public manifest and a synthetic HTTPS CDN URL. Invalid/absent manifests and private media were excluded. No external R2/CDN request or remote provider fetch was exercised. Facebook and X use links in this implementation.
+
+The browser verified existing Website Settings can save an eligible profile link and the public footer renders it. The public article kept its canonical link and article Open Graph metadata. The existing reference design has no implemented public article-share control in this scope. No additional sharing widget was inserted. Public profile configuration provides no publishing authority.
+
+D09 remains pending. Expiry, withdrawal and revision checks prevent queued distribution of ineligible content. Existing confirmed external posts are not automatically changed or removed. Publication and delivery histories retain their restrictive relationships.
+
+### N. Security
+
+The real browser proved CSRF rejection and an authenticated editor without social.manage was denied on read and mutation. Existing administrator authentication, active-account checks and no-store middleware serve all social admin routes. Production transport is allowlisted, fixed-host, TLS-verified, public-DNS checked, cURL pinned and nonredirecting. Platform requests have time and response size ceilings. The fixture transport rejects stray requests. Only sanitized statuses and confirmed identifiers enter delivery records. Queue payloads carry IDs. No inbound webhook is required for the implemented operations. No live provider or hosting security certification is implied.
+
+### O–P. Automated and browser evidence
+
+| Check | Observed result |
+|---|---|
+| Fresh pre-change regression | 171 tests passed, 2,761 assertions |
+| Phase 13 automated and full regression | 187 tests passed, 2,921 assertions, zero failures, errors or skips. Social tests contributed 16 passes and 143 assertions. Full runtime 48.42 seconds. |
+| Chromium real browser | 159.0.8154.6 on http://127.0.0.1:8013. Ten workflow groups and 65 geometry checks across five pages at 13 widths from 320 to 1920 px. One main heading and no horizontal overflow. Zero console errors and zero failing page responses. Intentional CSRF 419 and RBAC 403 were verified separately through the browser session. |
+| Responsive evidence | Private screenshots destinations-375.png, destinations-1440.png, deliveries-375.png and deliveries-1440.png under storage/app/phase13. No credential fixture or screenshot is committed. |
+| Scheduler/worker/race | Isolated scheduler 1 event and 3 queued deliveries. Three initial successful workers, zero remaining rows in the queue after the scenario and zero failed social jobs. The simultaneous workers made 1 and 0 requests for the same delivery. |
+| Cleanup | Temporary fixture actors, destinations, deliveries and OAuth attempts verified at zero. Private login and state files removed. Loopback QA server stopped. |
+| Tooling | Composer validate --strict, check-platform-reqs and audit --locked exited 0. No advisory was returned for the audited lock. Node syntax passed. 128 routes including 11 social routes and the scheduled social tick were verified. Pint passed for application PHP and new tests. The existing PublicFrontendTest.php has baseline concat-spacing deviations and passed PHP lint and regression. Blade cache compile/clear exited 0. |
+
+Run php artisan test for automated regression. For browser QA, require a clean isolated news_app_test database, run php tests/Browser/social-fixtures.php setup, serve php -S 127.0.0.1:8013 -t public tests/Browser/social-server.php, run node tests/Browser/social.cjs with existing Playwright, stop that server, then run php tests/Browser/social-fixtures.php cleanup. The fixture command is not a production provider mode.
+
+### Q. Live integration
+
+Facebook, X and Telegram actual connection, permissions and posting remain unverified. Owner authorization covered development and isolated fixtures. No actual social accounts, developer apps, paid features, remote posts or external R2 operations were initiated. Any actual account consent and separate minimal live delivery must be approved before production.
+
+### R. Defects found and corrected
+
+| Finding | Root cause | Correction and retest |
+|---|---|---|
+| Callback/retry/RBAC fixture assertions initially failed | Missing test session-cookie continuity, HTTP fixture override order and a test identity without a matching pinned session | Explicit session handling and a fresh isolated HTTP factory. Browser used a separate real authenticated editor with a temporary editorial-only grant. Callback replay, rate limit and RBAC passed. |
+| First responsive run stopped at footer form | Public navigation has two distinct Group controls and the test selector matched both | Bound the test selector to the navigation edit form. The profile rendered in the footer and all 65 geometry checks passed. |
+| Two prior footer tests used non-provider fixture links | Arbitrary HTTPS links had been accepted by the social navigation group | Use supported profile URLs and verify rejection of unapproved and legacy webhook URLs. Both tests passed in full regression. Existing unsupported social entries are hidden until corrected. |
+| Verified destination could retain authority after a definite reverification rejection | Failure returned before closing the stored authorization | Invalidate the same authorization version and block pending work. Verified with Telegram permission-loss fixture. |
+| A long headline or summary could be sliced mid-statement | Length limit was applied by truncating copy | Whole-field omission within provider bounds. The trusted article link remains in the payload. |
+
+### S. Database and ERD
+
+The existing event, destination, delivery and attempt tables and restrictive relationships were inspected. Additive migration 000117 creates OAuth attempt state and adds delivery recovery and account authority fields. In isolated MySQL, rollback removed the new table and columns (21 to 20 migrations) and reapply restored them (21 migrations, 48 tables). Information schema confirmed the unique keys, due/recovery indexes and RESTRICT, SET NULL and CASCADE rules. Development independently reported 21 applied migrations and 48 tables. Its social, AI, research, automation and D09 gates were off. See the [updated ERD](ERD.md#phase-13-social-distribution-2026-12-05).
+
+### T. File modification report
+
+| Change | Paths |
+|---|---|
+| Modified | .env.example |
+| Modified | README.md |
+| Modified | app/Enums/SocialAttemptResult.php |
+| Modified | app/Models/SocialAccount.php |
+| Modified | app/Models/SocialDelivery.php |
+| Modified | app/Services/AdminWebsiteSettingsService.php |
+| Modified | app/Services/ArticleCmsService.php |
+| Modified | app/Support/PublicSitePresenter.php |
+| Modified | bootstrap/app.php |
+| Modified | config/queue.php |
+| Modified | docs/AI_ENGINE.md |
+| Modified | docs/API.md |
+| Modified | docs/ARCHITECTURE.md |
+| Modified | docs/BACKEND.md |
+| Modified | docs/CHANGELOG.md |
+| Modified | docs/DATABASE.md |
+| Modified | docs/DEPLOYMENT.md |
+| Modified | docs/EDITORIAL_POLICY.md |
+| Modified | docs/ERD.md |
+| Modified | docs/FRONTEND.md |
+| Modified | docs/PERFORMANCE.md |
+| Modified | docs/SECURITY.md |
+| Modified | docs/SEO.md |
+| Modified | docs/SOCIAL_AUTOMATION.md |
+| Modified | docs/TASKS.md |
+| Modified | docs/TECH_STACK.md |
+| Modified | docs/TESTING.md |
+| Modified | docs/UI_UX.md |
+| Modified | resources/views/admin/settings/navigation.blade.php |
+| Modified | resources/views/layouts/admin.blade.php |
+| Modified | routes/admin.php |
+| Modified | routes/console.php |
+| Modified | tests/Feature/AdminDashboardTest.php |
+| Modified | tests/Feature/PublicFrontendTest.php |
+| Modified | tests/bootstrap.php |
+| Created | app/Console/Commands/SocialTickCommand.php |
+| Created | app/Http/Controllers/Admin/SocialController.php |
+| Created | app/Jobs/DeliverSocialPost.php |
+| Created | app/Jobs/FanOutSocialPublication.php |
+| Created | app/Services/Social/FacebookPages.php |
+| Created | app/Services/Social/OAuthProvider.php |
+| Created | app/Services/Social/SocialAccounts.php |
+| Created | app/Services/Social/SocialConfiguration.php |
+| Created | app/Services/Social/SocialDistribution.php |
+| Created | app/Services/Social/SocialFailure.php |
+| Created | app/Services/Social/SocialOAuth.php |
+| Created | app/Services/Social/SocialPayload.php |
+| Created | app/Services/Social/SocialProvider.php |
+| Created | app/Services/Social/SocialRegistry.php |
+| Created | app/Services/Social/SocialTransport.php |
+| Created | app/Services/Social/TelegramChannels.php |
+| Created | app/Services/Social/XPosts.php |
+| Created | app/Support/PublicSocialProfile.php |
+| Created | config/social.php |
+| Created | database/migrations/2026_12_05_000117_activate_social_distribution_schema.php |
+| Created | resources/views/admin/social/deliveries.blade.php |
+| Created | resources/views/admin/social/delivery.blade.php |
+| Created | resources/views/admin/social/index.blade.php |
+| Created | resources/views/admin/social/nav.blade.php |
+| Created | resources/views/admin/social/settings.blade.php |
+| Created | tests/Browser/social-fixtures.php |
+| Created | tests/Browser/social-server.php |
+| Created | tests/Browser/social.cjs |
+| Created | tests/Feature/SocialDistributionTest.php |
+| Created | tests/Support/SocialFixtures.php |
+
+### U. Consolidated Phase 09–13 dependency register
+
+| Requirement | Current classification | Required action | Phase |
+|---|---|---|---|
+| R2 private/public buckets and CDN lifecycle | External configuration and live verification pending | Approve credentials, access, HTTPS CDN and actual lifecycle tests | 09 |
+| AI credentials, capabilities, live billing and fallback | External configuration and cost/privacy authorization pending | Select approved model pair, verify encrypted credentials, budgets and capabilities, separately approve paid retry/fallback | 10–12 |
+| Approved feeds/search and fact-checking | Live source scope and verified model review pending | Approve sources/access and evaluate against live evidence under bounded authorization | 11–12 |
+| Long-tail duplicate detection | Independent scope is partial | Review measured limitations in the Phase 12.2 evaluation and collect more adjudicated cases | 12.2 |
+| AI image generation, rights and ingest | Implementation/live provider and storage dependencies remain | Select approved model, cost, rights and verified media operation | 10–12 |
+| Automated production publication | Host and activation authorization pending | Verify operational gates before separate production start | 12 |
+| D09 permanent retention and 410 | Owner decision, recovery evidence and executor pending | Explicitly approve exact policy, protect linked records and verify backup/restore and production behavior | 12 |
+| Social platform coverage | Three isolated adapters implemented. Remaining listed adapters are independent implementation gaps | Confirm priority and applicable provider/API policy before expanding the roster | 13 |
+| Social app registrations, OAuth and destination authorization | External access, review and consent pending | Supply approved apps, exact callback registrations, account grants and owned Page/channel permissions | 13 |
+| Live social delivery and media | External authorized testing pending | Approve minimal provider-specific requests, budgets and verified CDN fetch | 13 |
+| External-post correction, removal and retention | Owner lifecycle policy pending | Decide the policy and separately authorize supported external actions | 13 |
+| cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–13/22 |
+
+### V. Phase 13 acceptance matrix
+
+| Requirement | Evidence | Status | Remaining action |
+|---|---|---|---|
+| Registry, adapters, existing stack, event recovery | Three real adapter implementations with fixture tests, shared MySQL event, native Laravel worker | Pass in isolated scope | Candidate adapter coverage remains open |
+| Consent, callback security, destination identity, insufficient access | Meta/X callback replay checks, private grant staging, Telegram posting-permission checks | Pass in isolated scope | Obtain live owner consent and verify each platform |
+| Encrypted credential lifecycle | Encryption, hidden model and UI fields, expiry, leased X rotation and disconnect/revocation | Pass in isolated scope | Verify real account grants and revocation behavior |
+| Eligible exact publication and locale | Draft, withdrawal, correction, locale, settings and revision checks | Pass in isolated scope | Live public preview and eligibility checks |
+| Supported media | Deterministic Telegram public-photo payload and invalid media rejection | Pass in isolated scope | Live Telegram fetch and CDN; other attachment operations remain open |
+| Actual scheduler, worker, per-destination outcome | Scheduler 1 event/3 deliveries, three database workers, recorded receipts | Pass in isolated scope | Authorized live operations and production runtime verification |
+| Unique event, fan-out, parallel send and reactivation | Database keys, replay created zero, two processes made one request, watermarks | Pass in isolated scope | Host shared-lock verification |
+| Retry, unknown and reconciliation | 429 delay, permanent rejection, interrupted-lease recovery and X known-ID evidence | Pass in isolated scope | Provider-specific live reconciliation evidence where supported |
+| CMS, public design, editorial gates and footer | Browser public route and footer; existing suite; exact approved revision | Pass in isolated scope | Conditional additional sharing UI not implemented |
+| Retention and external post lifecycle | Retention remains read-only; protected relationships; no queued sharing of ineligible content | Policy pending | Decide D09 and external edit/removal policy |
+| Automated, browser, schema, code and dependencies | Recorded targeted/full suite, browser, migration and Composer evidence | Pass in isolated scope | Track stated scope limits |
+| Live capability, permissions, post and media approval | Isolated provider fixtures only | Pending external verification | Reviewed apps, consent, entitlement and separately authorized live tests |
+| Production start, owner schedules and recoverability | Runtime plan only | Pending production verification and owner activation | Verify cPanel/runtime, backups, provider access, windows, limits and activation |
+
+### W. Phase 14 readiness
+
+The project retains its existing ad-placement storage and public rendering boundaries. Those provide a basis for independently authorized Phase 14 development. Actual ad network selection, consent/policy, format and account approval, live tests and production activation remain separate. Phase 14 has not started.
+
 ## Phase 12.2 targeted factual validation and duplicate detection (2026-12-05)
 
 **PHASE 12.2 — TARGETED CORRECTION COMPLETED**
@@ -103,16 +301,7 @@ The confirmed baseline was 152 passing tests and 2,564 assertions on isolated My
 
 ### Consolidated Phase 09–12 dependency register
 
-| Dependency | Current state | Required action |
-|---|---|---|
-| 09 R2 private/public and CDN | BLOCKED — EXTERNAL CONFIGURATION | Approved credentials, buckets, HTTPS domain and real lifecycle/CDN validation |
-| 10–12 AI credentials and actual model capabilities | BLOCKED — EXTERNAL CONFIGURATION | Verify model pair, bounded live access, billing, privacy and budgets |
-| 10 paid retries/fallback | DEFERRED — EXPLICITLY AUTHORIZED | Separate approval before activation |
-| 11 approved feeds/search and publisher-access scope | BLOCKED — EXTERNAL CONFIGURATION | Source approval, permitted retrieval and separately authorized live testing |
-| 11/12 image rights, generation and ingest | DEFERRED — EXPLICITLY AUTHORIZED | Approved model/cost/rights and live media verification |
-| 12 production automated publication | DEFERRED — EXPLICITLY AUTHORIZED | Separate activation and host acceptance |
-| 12 D09 deletion and SEO expiry | BLOCKED — OWNER POLICY DECISION | Explicit approval, protected-record boundary and verified backup, restore and relationships |
-| 09–12 cPanel runtime/cron/queues | BLOCKED — EXTERNAL CONFIGURATION | Approved production host and verified runtime, shared cache, timeout and backup behavior |
+The [current Phase 09–13 register](#u-consolidated-phase-0913-dependency-register) supersedes this earlier register.
 
 ### Phase 12 acceptance matrix (revalidated for Phase 12.2)
 

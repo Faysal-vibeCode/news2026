@@ -12,4 +12,5 @@ enum SocialAttemptResult: string
     case TransientError = 'transient_error';
     case PermanentError = 'permanent_error';
     case Timeout = 'timeout';
+    case UnknownOutcome = 'unknown_outcome';
 }

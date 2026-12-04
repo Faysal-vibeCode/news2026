@@ -18,7 +18,7 @@ $localeValue = old('locale', $item?->locale ?? 'en');
 <div class="admin-card p-4 mb-4">
     <h1 class="h4 fw-bold mb-2">{{ $item ? 'Edit navigation item' : 'Add navigation item' }}</h1>
     <p class="small text-secondary mb-4">
-        Public menu links only. Social account connections are a later phase. New tab applies only to external links.
+        Manage public navigation and social profile links. New tab applies to external links.
     </p>
 
     <form method="POST" action="{{ $item ? route('admin.settings.navigation.update', $item) : route('admin.settings.navigation.store') }}" novalidate data-single-submit>

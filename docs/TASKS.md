@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 13 social distribution (2026-12-05)
+
+Phase 13 is **PARTIALLY COMPLETE**. The Facebook Pages, X and Telegram slice has isolated verification. Candidate adapters, owner-approved external-post lifecycle, live account/media/delivery and host activation remain open. The [Phase 13 acceptance matrix](TESTING.md#v-phase-13-acceptance-matrix) tracks independent gaps and external dependencies. Phase 14 has not started.
+
 ## Phase 12.2 targeted hardening (2026-12-05)
 
 Phase 12.2 corrects the two observed Phase 12.1 fixture defects. The current 52-item acceptance matrix remains in TESTING.md. The duplicate-prevention item stays partial because the indexed shortlist and bounded event vocabulary can miss stories. Phase 13 implementation remains unopened.

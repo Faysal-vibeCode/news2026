@@ -34,7 +34,7 @@ final class PublicSitePresenter
             'header_links' => $this->links($navigation['header'] ?? []),
             'footer_links' => $this->links($navigation['footer'] ?? []),
             'legal_links' => $this->links($navigation['legal'] ?? []),
-            'social_links' => $this->links($navigation['social'] ?? []),
+            'social_links' => array_values(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href']))),
             'locales' => is_array($bundle['active_locales'] ?? null) ? $bundle['active_locales'] : [],
             'settings' => $settings,
             'active_ad_keys' => AdPlacement::query()->where('is_active', true)->pluck('placement_key')->all(),

@@ -62,6 +62,15 @@ return [
             'after_commit' => true,
         ],
 
+        'social_database' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'social',
+            'retry_after' => 120,
+            'after_commit' => true,
+        ],
+
         'automation_database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),

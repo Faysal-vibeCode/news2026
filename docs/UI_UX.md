@@ -1,5 +1,9 @@
 # UI/UX Design Authority
 
+## Phase 13 social distribution (2026-12-05)
+
+The social administration uses the existing red, white and black controls, responsive cards and list-style history. It shows destination permission and posting state separately, with labelled controls for owner confirmation and investigation. The public profile links stay in the existing footer layout. See [browser evidence](TESTING.md#o-p-automated-and-browser-evidence).
+
 ## Phase 12 current implementation (2026-12-05)
 
 Automation adds simple red/white/black sidebar/list/forms for settings/master control, run history/detail and retention preview. Native labeled inputs, checkboxes, tables with contained keyboard-accessible scrolling and native details preserve the existing admin design. Source/provider absence and waiting_review/waiting_activation/needs_reconciliation are explicit, without fake progress or publication claims. Master OFF has a dedicated form; disabled resume reflects actual master state. Review links use existing research/AI/CMS interfaces. Deletion review is labeled as a policy hold and never promises deletion. Four admin screens plus a public article passed13-width geometry and real Chromium workflow testing; full WCAG/pixel-match certification is not claimed.

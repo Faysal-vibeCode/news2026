@@ -445,9 +445,17 @@ class PublicFrontendTest extends TestCase
             'menu_group' => 'social',
             'locale' => $locale->code,
             'label' => 'Wire Desk',
-            'url' => 'https://example.test/wire-desk',
+            'url' => 'https://x.com/wire_desk',
             'open_in_new_tab' => true,
             'sort_order' => 1,
+            'is_enabled' => true,
+        ]);
+        NavigationItem::query()->create([
+            'menu_group' => 'social',
+            'locale' => $locale->code,
+            'label' => 'Invalid legacy webhook',
+            'url' => 'https://discord.com/api/webhooks/111/fixture-secret',
+            'sort_order' => 2,
             'is_enabled' => true,
         ]);
 
@@ -457,7 +465,8 @@ class PublicFrontendTest extends TestCase
         $response->assertSee(route('stories.index'), false);
         $response->assertSee('Privacy Desk', false);
         $response->assertSee('Wire Desk', false);
-        $response->assertSee('https://example.test/wire-desk', false);
+        $response->assertSee('https://x.com/wire_desk', false);
+        $response->assertDontSee('fixture-secret', false);
         $response->assertSee('rel="noopener noreferrer"', false);
         $response->assertSee('mailto:desk@example.test', false);
         $response->assertSee('555-0100', false);
