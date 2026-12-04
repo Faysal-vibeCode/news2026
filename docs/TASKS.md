@@ -1,8 +1,14 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 13.1 final handover
+
+Phase 13 remains **PARTIALLY COMPLETE**. The current [54-item checklist](TESTING.md#owners-54-item-phase-13-checklist-2026-12-05) records 42 verified in the implemented scope, 6 partial, 5 pending and 1 not applicable. The [dependency register](TESTING.md#u-consolidated-phase-0913-dependency-register) names the software backlog, owner lifecycle/disclosure decisions, provider approvals and live verification separately. The owner social activation proposal remains OFF.
+
+Phase 14 is ready for separately authorized development and isolated QA. The read-only audit found the existing ad schema, owner ads.manage grant and inert placement slots, with no active ad configuration or ad routes. No unfinished social dependency blocks this scope. Actual network selection, ads policy and consent, credentials, testing and production acceptance remain Phase 14 work. [Phase 14 prerequisites](TESTING.md#w-phase-14-readiness)
+
 ## Phase 13.1 social integration (2026-12-05)
 
-Phase 13.1 completes the scoped adapters for Instagram single-photo, LinkedIn member articles, Threads text/photo and Pinterest image Pins in isolation. It adds bounded Facebook Page selection and Facebook/X still-image publishing. Conditional destinations, out-of-scope media/organization operations, approved live tests and production activation remain open. The previous Phase 13 checklist stays as a historical audit. See [current acceptance evidence](TESTING.md#phase-131-social-integration-2026-12-05).
+Phase 13.1 implements the scoped adapters for Instagram single-photo, LinkedIn member articles, Threads text/photo and Pinterest image Pins in isolation. It adds bounded Facebook Page selection and Facebook/X still-image publishing. Conditional destinations, out-of-scope media/organization operations, approved live tests and production activation remain open. See [recorded Phase 13.1 execution evidence](TESTING.md#phase-131-social-integration-2026-12-05).
 
 ## Phase 13 social distribution (2026-12-05)
 

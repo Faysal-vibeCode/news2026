@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 13.1 final scope audit and handover
+
+Reconciled the 54-item checklist against the seven-adapter runtime and recorded Phase 13.1 evidence. Separated verified operations, software gaps, provider restrictions, live authorization and policy decisions in the capability matrix and dependency register. A read-only local inspection confirmed social activation OFF and found the independent ads foundation. Phase 13 remains partially complete. Phase 14 is ready for separately authorized development and isolated QA. [Final scope audit](TESTING.md#phase-131-final-scope-audit-and-phase-14-handover)
+
 ## Phase 13.1 social integration (2026-12-05)
 
 Added priority social adapters, Facebook Page pagination and still-photo posting, staged X image upload and delivery preparation state. Extended existing social admin through supported OAuth actions, provider image requirements and a delivery preview. Added isolated fixture verification and retained the owner activation proposal as OFF. See [Phase 13.1 verification](TESTING.md#phase-131-social-integration-2026-12-05).
