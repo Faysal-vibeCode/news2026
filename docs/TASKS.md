@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Current requirements and evidence are tracked in the 52-row Phase 12.1 matrix in TESTING.md. Phase 12 remains partially complete for live/host and D09 acceptance. Phase 13 remains unstarted.
+
 ## Phase 12 current implementation (2026-12-05)
 
 The owner's [expanded Phase 12 acceptance checklist](TESTING.md#phase-12-owner-checklist-audit-2026-12-05) has been audited separately. Full acceptance remains incomplete: optional multi-AI review is not mandatory automation orchestration, post-generation semantic factual validation and comprehensive story-duplicate prevention are not accepted, and image/R2, destructive retention, SEO expiration, live and production-policy requirements remain pending. These are not exclusively credential blockers. Conditional implementation/test completion below retains its narrower scope.

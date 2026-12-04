@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Added source credibility, claim extraction, dual-AI adjudication, bounded additional retrieval, evidence checks for exact material revisions, developing/high-risk endorsement and bounded duplicate comparison. D09 owner proposal specifies publication + 168 hours, permanent article-content deletion and HTTP 410. Activation requires explicit approval and backup, recovery and relationship verification.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Revision1.17: owner-authorized conditional Phase12 automation adds private versioned master/modes/scopes/schedule/caps, daily Scheduler integration and unique ID-only automation jobs, existing research-to-AI-to-draft orchestration with explicit human pause/resume and exact fingerprints, approved scheduled-revision publication behind an isolated-only gate, safe cancellation and completed-child reconciliation. Existing media/editorial/live gates remain. Source freshness now revalidates with current time. No AI engine rebuild, provider addition, paid/native search, automatic human verification or production publication.

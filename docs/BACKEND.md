@@ -1,5 +1,9 @@
 # Admin Backend & CMS
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Existing research, AI and CMS services implement credibility, extraction, exact revision review and bounded reassessment. Automation cancels queued advisory children and reconciles confirmed completed child results without a duplicate request. RetentionService previews 168 UTC elapsed hours and exposes the proposed D09 terms.
+
 ## Phase 12 current implementation (2026-12-05)
 
 AutomationConfiguration persists the private control through existing Setting, without altering global queue or actual .env. AutomationService coordinates existing research/AI/CMS services and state/history. AdvanceAutomationRun carries only an ID, tries1/timeout300, uniqueFor420; new optional automation_database queue has retry_after360/after_commit=true. Existing AI110/180 and research150/210 contracts remain. Default Automation queue connection is sync via AUTOMATION_QUEUE_CONNECTION; database workers are explicitly selected only in isolated QA.

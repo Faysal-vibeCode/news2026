@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'research_request_id',
+    'validation_json',
+    'article_revision_id',
     'ai_provider_id',
     'article_id',
     'run_key',
@@ -36,6 +38,7 @@ class AiRun extends Model
     {
         return [
             'usage_json' => 'array',
+            'validation_json' => 'array',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
             'request_payload' => 'encrypted:array',

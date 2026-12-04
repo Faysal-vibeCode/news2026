@@ -1,5 +1,9 @@
 # Public Frontend & Editable Page Contract
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Research screens add credibility criteria, claim suggestions, pair comparison, human adjudication, a bounded additional retrieval and developing-news context. Article editing links to claim assessment, duplicate candidates and independent risk endorsement. Automation settings expose review policy and secondary provider. The same admin layout and native disclosure controls are used.
+
 ## Phase 12 current implementation (2026-12-05)
 
 No public template, design asset or stylesheet was changed. Draft-only outputs stay draft/pending and are excluded by existing visibility queries. In isolated tests an exact manually approved scheduled revision became visible through existing article/home/search paths, with existing attribution/media; correction publication did not duplicate the initial publication event. Retention preview/holds do not hide or delete any public content, change URLs or assign invented expiry timestamps. Production publication/retention behavior remains unactivated.

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\AiOperationException;
+use App\Exceptions\DomainConflictException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Research\ClaimRequest;
 use App\Http\Requests\Admin\Research\RunRequest;
@@ -17,6 +18,7 @@ use App\Models\ResearchClaim;
 use App\Models\ResearchRequest;
 use App\Models\ResearchSource;
 use App\Services\Ai\AiEngine;
+use App\Services\Research\ClaimExtraction;
 use App\Services\Research\ResearchReview;
 use App\Services\Research\ResearchService;
 use App\Services\Research\SourceTransport;
@@ -123,5 +125,46 @@ class ResearchController extends Controller
         GenerateAiRun::dispatch($run->id);
 
         return back()->with('status', 'Advisory AI review requested. A model opinion cannot verify facts.');
+    }
+
+    public function corrective(Request $request, ResearchRequest $research, string $operation)
+    {
+        $rules = ['version' => ['required', 'integer'], 'confirm' => ['required', Rule::in(['yes'])]];
+        if (in_array($operation, ['additional', 'adjudicate'], true)) {
+            $rules['notes'] = CmsContent::plainRules(2000, true);
+        }
+        if ($operation === 'extract') {
+            $rules += ['provider_id' => ['required', 'integer', 'exists:ai_providers,id'], 'request_token' => ['required', 'uuid']];
+        }
+        if ($operation === 'context') {
+            $rules += ['risk_tags' => ['sometimes', 'array', 'max:5'], 'risk_tags.*' => [Rule::in(['medical', 'financial', 'allegation', 'public_safety', 'developing'])], 'event_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'], 'development_notes' => CmsContent::plainRules(2000, true)];
+        }
+        if ($operation === 'adjudicate') {
+            $rules += ['assessments' => ['required', 'array', 'max:30'], 'assessments.*' => ['array:decision,evidence_id,quote,notes,dates_checked,numbers_checked'], 'assessments.*.decision' => ['required', Rule::in(['supported', 'contradicted', 'unresolved'])], 'assessments.*.evidence_id' => ['nullable', 'integer'], 'assessments.*.quote' => ['nullable', 'string', 'max:1500'], 'assessments.*.notes' => CmsContent::plainRules(1000, true), 'assessments.*.dates_checked' => ['nullable', Rule::in(['yes'])], 'assessments.*.numbers_checked' => ['nullable', Rule::in(['yes'])]];
+        }
+        $data = $request->validate($rules);
+        if ($research->lock_version !== (int) $data['version']) {
+            throw new DomainConflictException('Research changed. Reload first.');
+        }
+        $service = app(ResearchService::class);
+        if ($operation === 'extract') {
+            $context = app(ClaimExtraction::class)->context($research);
+            $run = app(AiEngine::class)->reserve(AiProvider::findOrFail($data['provider_id']), ['request_token' => $data['request_token'], 'locale' => $research->locale, 'extraction_context' => $context], $request->user(), 'research_extract');
+            GenerateAiRun::dispatch($run->id);
+
+            return redirect()->route('admin.ai.runs.show', $run);
+        }
+        if ($operation === 'additional') {
+            $child = $service->additionalResearch($research, (int) $data['version'], $data['notes'], $request->user());
+            DiscoverResearch::dispatch($child->id);
+        } elseif ($operation === 'attach') {
+            $service->attachAdditional($research, (int) $data['version'], $request->user());
+        } elseif ($operation === 'context') {
+            $service->editorialContext($research, (int) $data['version'], $data + ['risk_tags' => []], $request->user());
+        } else {
+            app(ResearchReview::class)->adjudicate($research, (int) $data['version'], $data['assessments'], $data['notes'], $request->user());
+        }
+
+        return back()->with('status', 'Research assessment recorded. Changed evidence invalidates prior advisory review; uncertainty remains protected.');
     }
 }

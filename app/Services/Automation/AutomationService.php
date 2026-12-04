@@ -16,8 +16,10 @@ use App\Models\Locale;
 use App\Models\ResearchRequest;
 use App\Models\User;
 use App\Services\Ai\AiEngine;
+use App\Services\Ai\ProviderConfiguration;
 use App\Services\ArticleCmsService;
 use App\Services\AuditLogService;
+use App\Services\Research\ResearchReview;
 use App\Services\Research\ResearchService;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -29,7 +31,7 @@ class AutomationService
 {
     public const TERMINAL = ['draft_ready', 'published', 'cancelled', 'failed', 'stale'];
 
-    public const RUNNABLE = ['queued', 'researching', 'ready_to_generate', 'generating', 'publication_pending'];
+    public const RUNNABLE = ['queued', 'researching', 'primary_review', 'secondary_review', 'ready_to_generate', 'generating', 'publication_pending'];
 
     public function startDraft(User $actor, string $token, int $category, string $locale, ?string $dailyKey = null): AutomationRun
     {
@@ -212,6 +214,38 @@ class AutomationService
                         throw new AiOperationException('RESEARCH FAILED — EXPLICIT NEW REQUEST REQUIRED');
                     }
                     $this->transition($run, 'waiting_review', 'HUMAN CLAIM AND EVIDENCE REVIEW REQUIRED');
+                } elseif (in_array($run->state, ['primary_review', 'secondary_review'], true)) {
+                    $research = ResearchRequest::findOrFail($run->research_request_id);
+                    if (! hash_equals($run->research_fingerprint, app(ResearchService::class)->fingerprint($research))) {
+                        throw new AiOperationException('RESEARCH FINGERPRINT CHANGED');
+                    }
+                    $primary = $run->state === 'primary_review';
+                    $column = $primary ? 'primary_review_run_id' : 'secondary_review_run_id';
+                    if (! $run->$column) {
+                        $second = AiProvider::find($config['secondary_provider_id']);
+                        if (! $second || ! $second->is_active || ! app(ProviderConfiguration::class)->ready($second)) {
+                            throw new AiOperationException('SECONDARY MODEL CAPABILITY NOT VERIFIED');
+                        }
+                        $provider = AiProvider::findOrFail($primary ? $config['provider_id'] : $config['secondary_provider_id']);
+                        $context = app(ResearchReview::class)->context($research);
+                        $review = app(AiEngine::class)->reserve($provider, ['request_token' => $run->request_token, 'locale' => $run->locale, 'research_context' => $context], $actor, $primary ? 'research_primary' : 'research_secondary');
+                        $this->transition($run, $run->state, null, [$column => $review->id]);
+                        if ($review->wasRecentlyCreated) {
+                            GenerateAiRun::dispatch($review->id);
+                        }
+
+                        return;
+                    }
+                    $review = AiRun::findOrFail($run->$column);
+                    if (in_array($review->status, ['queued', 'processing'], true)) {
+                        return;
+                    }
+                    if ($review->status !== 'completed') {
+                        $this->transition($run, 'needs_reconciliation', 'ADVISORY REVIEW FAILED; NO AUTOMATIC RETRY');
+
+                        return;
+                    }
+                    $this->transition($run, $primary ? 'secondary_review' : 'waiting_adjudication', $primary ? null : 'HUMAN CLAIM-LEVEL ADJUDICATION REQUIRED');
                 } elseif ($run->state === 'ready_to_generate') {
                     $research = ResearchRequest::findOrFail($run->research_request_id);
                     if (! hash_equals($run->research_fingerprint ?? '', app(ResearchService::class)->fingerprint($research))) {
@@ -313,6 +347,18 @@ class AutomationService
                         $ai->update(['status' => 'cancelled', 'finished_at' => now()]);
                     }
                 }
+                foreach (['primary_review_run_id', 'secondary_review_run_id'] as $field) {
+                    if (! $run->$field) {
+                        continue;
+                    }
+                    $review = AiRun::whereKey($run->$field)->lockForUpdate()->firstOrFail();
+                    if ($review->status === 'processing') {
+                        throw new AiOperationException('AI REVIEW IN FLIGHT — CANNOT CANCEL');
+                    }
+                    if ($review->status === 'queued') {
+                        $review->update(['status' => 'cancelled', 'finished_at' => now()]);
+                    }
+                }
                 $this->transition($run, 'cancelled', 'CANCELLED BY AUTHORIZED OPERATOR');
             } elseif ($action === 'resume') {
                 $this->enabled($settings);
@@ -327,6 +373,19 @@ class AutomationService
                     if (app(ResearchService::class)->decision($research) !== 'ready_for_editorial') {
                         throw new AiOperationException('HUMAN RESEARCH REVIEW NOT READY');
                     }
+                    if (($run->configuration_json['review_policy'] ?? 'human_only') === 'primary_secondary') {
+                        $context = $research->editorial_context ?? [];
+                        $context['multi_ai_required'] = true;
+                        $research->update(['editorial_context' => $context, 'lock_version' => $research->lock_version + 1]);
+                        $this->transition($run, 'primary_review', null, ['research_fingerprint' => app(ResearchService::class)->fingerprint($research)]);
+                    } else {
+                        $this->transition($run, 'ready_to_generate', null, ['research_fingerprint' => app(ResearchService::class)->fingerprint($research)]);
+                    }
+                } elseif ($run->state === 'waiting_adjudication') {
+                    $research = ResearchRequest::findOrFail($run->research_request_id);
+                    if (! app(ResearchReview::class)->adjudicated($research) || app(ResearchService::class)->decision($research) !== 'ready_for_editorial') {
+                        throw new AiOperationException('HUMAN AI-REVIEW ADJUDICATION NOT READY');
+                    }
                     $this->transition($run, 'ready_to_generate', null, ['research_fingerprint' => app(ResearchService::class)->fingerprint($research)]);
                 } elseif (in_array($run->state, ['paused', 'blocked_dependencies', 'waiting_activation'], true)) {
                     $this->transition($run, $run->resume_state ?: 'queued');
@@ -339,12 +398,21 @@ class AutomationService
                 if ($run->state === 'generating' && $run->ai_run_id && AiRun::findOrFail($run->ai_run_id)->status === 'queued') {
                     GenerateAiRun::dispatch($run->ai_run_id);
                 }
+                foreach (['primary_review' => 'primary_review_run_id', 'secondary_review' => 'secondary_review_run_id'] as $state => $column) {
+                    if ($run->state === $state && $run->$column && AiRun::findOrFail($run->$column)->status === 'queued') {
+                        GenerateAiRun::dispatch($run->$column);
+                    }
+                }
             } elseif ($action === 'reconcile') {
                 $this->enabled($settings);
-                if ($run->state !== 'needs_reconciliation' || ! $run->ai_run_id || AiRun::findOrFail($run->ai_run_id)->status !== 'completed' || ! hash_equals($run->configuration_hash, app(AutomationConfiguration::class)->fingerprint($settings))) {
+                $resume = in_array($run->resume_state, ['primary_review', 'secondary_review'], true) ? $run->resume_state : 'generating';
+                $childColumn = match ($resume) {
+                    'primary_review' => 'primary_review_run_id', 'secondary_review' => 'secondary_review_run_id', default => 'ai_run_id'
+                };
+                if ($run->state !== 'needs_reconciliation' || ! $run->$childColumn || AiRun::findOrFail($run->$childColumn)->status !== 'completed' || ! hash_equals($run->configuration_hash, app(AutomationConfiguration::class)->fingerprint($settings))) {
                     throw new AiOperationException('NO CONFIRMED COMPLETED CHILD TO RECONCILE');
                 }
-                $this->transition($run, 'generating', 'COMPLETED CHILD CONFIRMED; NO NEW PROVIDER REQUEST');
+                $this->transition($run, $resume, 'COMPLETED CHILD CONFIRMED; NO NEW PROVIDER REQUEST');
             } elseif ($action !== 'advance' || ! in_array($run->state, self::RUNNABLE, true)) {
                 throw new DomainConflictException('No runnable safe stage.');
             }
@@ -367,21 +435,20 @@ class AutomationService
         DB::transaction(function () use ($id): void {
             $run = AutomationRun::whereKey($id)->lockForUpdate()->first();
             if ($run && ! in_array($run->state, self::TERMINAL, true)) {
-                $this->transition($run, 'needs_reconciliation', 'WORKER FAILED — REVIEW CHILD OUTCOME');
+                $this->transition($run, 'needs_reconciliation', 'WORKER FAILED — REVIEW CHILD OUTCOME', ['resume_state' => $run->state === 'needs_reconciliation' ? $run->resume_state : $run->state]);
             }
         });
     }
 
     public function childPermitted(string $kind, int $id): bool
     {
-        $column = $kind === 'research' ? 'research_request_id' : 'ai_run_id';
-        $run = AutomationRun::where($column, $id)->first();
+        $run = $kind === 'research' ? AutomationRun::where('research_request_id', $id)->first() : AutomationRun::where(fn ($q) => $q->where('ai_run_id', $id)->orWhere('primary_review_run_id', $id)->orWhere('secondary_review_run_id', $id))->first();
         if (! $run) {
             return true;
         }
         $settings = app(AutomationConfiguration::class)->current();
 
-        return $settings['enabled'] && in_array($run->state, ['researching', 'generating'], true) && hash_equals($run->configuration_hash, app(AutomationConfiguration::class)->fingerprint($settings));
+        return $settings['enabled'] && in_array($run->state, ['researching', 'generating', 'primary_review', 'secondary_review'], true) && hash_equals($run->configuration_hash, app(AutomationConfiguration::class)->fingerprint($settings));
     }
 
     private function safe(\Throwable $e): string

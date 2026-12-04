@@ -11,7 +11,7 @@ class ResearchRequest extends Model
 
     protected function casts(): array
     {
-        return ['source_snapshot' => 'array', 'report_json' => 'array', 'lock_version' => 'integer', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
+        return ['source_snapshot' => 'array', 'report_json' => 'array', 'editorial_context' => 'array', 'lock_version' => 'integer', 'started_at' => 'datetime', 'finished_at' => 'datetime'];
     }
 
     public function evidence(): HasMany

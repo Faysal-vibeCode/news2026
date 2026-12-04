@@ -42,6 +42,7 @@
 @endcan
 @endif
 <h2 class="h5 mt-4">AI operation history</h2>
+@include('admin.research.corrective')
 @forelse($reviews as $review)
 <div class="border rounded p-3 mb-2"><p>#{{ $review->id }} {{ $review->task }} · {{ $review->status }} · {{ ($review->result_json['simulated'] ?? false) ? 'SIMULATED' : 'Live status not implied' }}</p><a href="{{ route('admin.ai.runs.show',$review) }}">View operation and usage</a>@foreach($review->result_json['reviews'] ?? [] as $item)<p>Claim #{{ $item['claim_id'] }} · {{ $item['verdict'] }} · {{ $item['notes'] }}</p>@endforeach</div>
 @empty

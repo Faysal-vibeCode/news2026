@@ -13,8 +13,10 @@ use App\Models\ResearchRequest;
 use App\Models\ResearchSource;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Support\ContentFingerprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ResearchService
@@ -36,6 +38,7 @@ class ResearchService
                 throw ValidationException::withMessages(['feed_url' => 'This source feed is already registered.']);
             }
             $source->fill(array_intersect_key($data, array_flip(['name', 'source_type', 'ownership_group', 'rights_notes', 'is_active'])));
+            $source->credibility_json = app(SourceCredibility::class)->assess($data, $actor);
             $source->fill(['feed_url' => $url, 'host' => parse_url($url, PHP_URL_HOST), 'url_hash' => hash('sha256', $url), 'approved_by' => $actor->id, 'approved_at' => now(), 'lock_version' => ($source->lock_version ?? 0) + 1])->save();
             $this->audit('research.source_saved', 'research_source', $source->id, $actor);
 
@@ -75,7 +78,7 @@ class ResearchService
                     throw new AiOperationException('SOURCE DAILY REQUEST LIMIT');
                 }
                 $source->update(['quota_date' => now()->utc()->toDateString(), 'reserved_requests' => $count + 1]);
-                $snapshot[] = $source->only(['id', 'name', 'host', 'feed_url', 'source_type', 'ownership_group', 'lock_version', 'rights_notes']);
+                $snapshot[] = $source->only(['id', 'name', 'host', 'feed_url', 'source_type', 'ownership_group', 'lock_version', 'rights_notes', 'credibility_json']);
             }
             $run = ResearchRequest::create(['actor_id' => $actor->id, 'request_key' => $key, 'topic' => $input['topic'], 'locale' => $input['locale'], 'source_snapshot' => $snapshot]);
             $this->audit('research.reserved', 'research_request', $run->id, $actor);
@@ -132,7 +135,7 @@ class ResearchService
                     }
                     $locked->evidence()->create($row);
                 }
-                $locked->update(['status' => 'completed', 'finished_at' => now(), 'report_json' => ['retrievals' => $reports, 'decision_basis' => 'No claim is verified by retrieval alone.'], 'lock_version' => $locked->lock_version + 1]);
+                $locked->update(['status' => 'completed', 'finished_at' => now(), 'report_json' => ['retrievals' => $reports, 'decision_basis' => 'No claim is verified by retrieval alone.'] + ($locked->report_json ?? []), 'lock_version' => $locked->lock_version + 1]);
             });
         } catch (\Throwable $e) {
             ResearchRequest::whereKey($id)->update(['status' => 'failed', 'error_category' => $e instanceof AiOperationException ? $e->category : 'RESEARCH PROCESSING FAILED', 'finished_at' => now()]);
@@ -184,6 +187,13 @@ class ResearchService
                 return 'contradicted';
             }
         }
+        $humanOutcome = app(ResearchReview::class)->humanOutcome($run);
+        if ($humanOutcome !== null && $humanOutcome !== 'ready_for_editorial') {
+            return $humanOutcome;
+        }
+        if (($run->editorial_context['multi_ai_required'] ?? false) && ! app(ResearchReview::class)->adjudicated($run)) {
+            return 'insufficient_evidence';
+        }
         foreach (['research_primary', 'research_secondary'] as $task) {
             $review = AiRun::where('research_request_id', $run->id)->where('task', $task)->latest('id')->first();
             if ($review && in_array($review->status, ['queued', 'processing'], true)) {
@@ -194,10 +204,10 @@ class ResearchService
                     return 'insufficient_evidence';
                 }
                 foreach ($review->result_json['reviews'] as $item) {
-                    if ($item['verdict'] === 'contradicts') {
+                    if ($item['verdict'] === 'contradicts' && ! app(ResearchReview::class)->adjudicated($run, $item['claim_id'])) {
                         return 'contradicted';
                     }
-                    if ($item['verdict'] === 'insufficient') {
+                    if ($item['verdict'] === 'insufficient' && ! app(ResearchReview::class)->adjudicated($run, $item['claim_id'])) {
                         return 'insufficient_evidence';
                     }
                 }
@@ -216,7 +226,7 @@ class ResearchService
             foreach ($claim->evidence as $evidence) {
                 $snapshot = $evidence->provenance_json;
                 $source = ResearchSource::find($evidence->research_source_id);
-                if (! $source || ! $source->is_active || $source->lock_version !== $snapshot['lock_version'] || $evidence->flags_json || $evidence->pivot->stance !== 'supports' || ! $evidence->published_at || $evidence->published_at->lt(now()->utc()->subDays(30)) || $evidence->published_at->gt(now()->utc()->addMinutes(5))) {
+                if (! $source || ! $source->is_active || ! app(SourceCredibility::class)->eligible($source->credibility_json) || $source->lock_version !== $snapshot['lock_version'] || $evidence->flags_json || $evidence->pivot->stance !== 'supports' || ! $evidence->published_at || $evidence->published_at->lt(now()->utc()->subDays(30)) || $evidence->published_at->gt(now()->utc()->addMinutes(5))) {
                     continue;
                 }
                 if (isset($hashes[$evidence->content_hash])) {
@@ -235,6 +245,76 @@ class ResearchService
         return 'ready_for_editorial';
     }
 
+    public function editorialContext(ResearchRequest $record, int $version, array $context, User $actor): void
+    {
+        Gate::forUser($actor)->authorize('ai.manage');
+        Gate::forUser($actor)->authorize('articles.verify');
+        DB::transaction(function () use ($record, $version, $context, $actor): void {
+            $run = $this->lock($record, $version);
+            if ($run->status !== 'completed') {
+                throw new AiOperationException('RESEARCH NOT COMPLETED');
+            }
+            $previous = $run->editorial_context ?? [];
+            $run->update(['editorial_context' => array_intersect_key($context, array_flip(['risk_tags', 'event_date', 'development_notes'])) + array_intersect_key($previous, ['multi_ai_required' => true]), 'lock_version' => $run->lock_version + 1]);
+            $this->audit('research.editorial_context', 'research_request', $run->id, $actor);
+        });
+    }
+
+    public function additionalResearch(ResearchRequest $record, int $version, string $notes, User $actor): ResearchRequest
+    {
+        Gate::forUser($actor)->authorize('ai.manage');
+
+        return DB::transaction(function () use ($record, $version, $notes, $actor) {
+            $run = $this->lock($record, $version);
+            $report = $run->report_json ?? [];
+            if ($run->status !== 'completed' || isset($report['additional_request_id']) || isset($report['additional_parent_id'])) {
+                throw new AiOperationException('ADDITIONAL RESEARCH LIMIT REACHED OR UNAVAILABLE');
+            }
+            foreach ($run->source_snapshot as $snapshot) {
+                $this->currentSource(ResearchSource::findOrFail($snapshot['id']), $snapshot);
+            }
+            $child = $this->reserve(['topic' => $run->topic, 'locale' => $run->locale, 'source_ids' => array_column($run->source_snapshot, 'id'), 'request_token' => (string) Str::uuid()], $actor);
+            $child->update(['report_json' => ['additional_parent_id' => $run->id, 'purpose' => $notes]]);
+            $report['additional_request_id'] = $child->id;
+            $report['additional_notes'] = $notes;
+            $run->update(['report_json' => $report, 'lock_version' => $run->lock_version + 1]);
+            $this->audit('research.additional_requested', 'research_request', $run->id, $actor);
+
+            return $child;
+        });
+    }
+
+    public function attachAdditional(ResearchRequest $record, int $version, User $actor): void
+    {
+        Gate::forUser($actor)->authorize('ai.manage');
+        DB::transaction(function () use ($record, $version, $actor): void {
+            $run = $this->lock($record, $version);
+            $report = $run->report_json ?? [];
+            $child = ResearchRequest::whereKey($report['additional_request_id'] ?? 0)->lockForUpdate()->firstOrFail();
+            if ($run->status !== 'completed' || $child->status !== 'completed' || ($child->report_json['additional_parent_id'] ?? null) !== $run->id || isset($report['additional_imported_at'])) {
+                throw new AiOperationException('ADDITIONAL EVIDENCE NOT READY OR ALREADY IMPORTED');
+            }
+            foreach ($run->source_snapshot as $snapshot) {
+                $this->currentSource(ResearchSource::findOrFail($snapshot['id']), $snapshot);
+            }
+            foreach ($child->evidence()->orderBy('id')->limit(40)->get() as $evidence) {
+                if ($run->evidence()->where('url_hash', $evidence->url_hash)->where('content_hash', $evidence->content_hash)->exists()) {
+                    continue;
+                }
+                if ($run->evidence()->where('url_hash', $evidence->url_hash)->exists()) {
+                    continue;
+                }
+                $data = $evidence->only(['research_source_id', 'url', 'url_hash', 'story_hash', 'content_hash', 'title', 'excerpt', 'published_at', 'updated_source_at', 'retrieved_at', 'flags_json', 'provenance_json']);
+                $data['provenance_json']['additional_evidence_id'] = $evidence->id;
+                $data['provenance_json']['additional_request_id'] = $child->id;
+                $run->evidence()->create($data);
+            }
+            $report['additional_imported_at'] = now()->utc()->toAtomString();
+            $run->update(['report_json' => $report, 'lock_version' => $run->lock_version + 1]);
+            $this->audit('research.additional_attached', 'research_request', $run->id, $actor);
+        });
+    }
+
     private function decide(ResearchRequest $run): void
     {
         $run->update(['decision' => $this->decision($run), 'lock_version' => $run->lock_version + 1]);
@@ -242,7 +322,7 @@ class ResearchService
 
     public function fingerprint(ResearchRequest $run): string
     {
-        return hash('sha256', json_encode([$run->source_snapshot, $run->evidence()->orderBy('id')->get()->toArray(), $run->claims()->with('evidence')->orderBy('id')->get()->toArray()], JSON_THROW_ON_ERROR));
+        return ContentFingerprint::hash([$run->source_snapshot, $run->editorial_context, $run->evidence()->orderBy('id')->get()->toArray(), $run->claims()->with('evidence')->orderBy('id')->get()->toArray()]);
     }
 
     public function draftInput(ResearchRequest $record, array $data, User $actor): array
@@ -262,6 +342,21 @@ class ResearchService
 
     public function assertGeneration(array $input): void
     {
+        foreach (['extraction_context', 'research_context'] as $key) {
+            if (! isset($input[$key])) {
+                continue;
+            }
+            $reviewed = ResearchRequest::findOrFail($input[$key]['research_id']);
+            foreach ($reviewed->source_snapshot as $snapshot) {
+                $this->currentSource(ResearchSource::findOrFail($snapshot['id']), $snapshot);
+            }
+        }
+        if (isset($input['extraction_context'])) {
+            $research = ResearchRequest::find($input['extraction_context']['research_id']);
+            if (! $research || ! hash_equals($input['extraction_context']['research_fingerprint'], $this->fingerprint($research))) {
+                throw new AiOperationException('RESEARCH EXTRACTION CONTEXT CHANGED');
+            }
+        }
         if (isset($input['research_context'])) {
             $r = ResearchRequest::find($input['research_context']['research_id']);
             if (! $r || $r->status !== 'completed' || ! hash_equals($input['research_context']['research_fingerprint'], $this->fingerprint($r))) {

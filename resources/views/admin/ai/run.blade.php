@@ -18,6 +18,10 @@
 <h2 class="h5">Advisory research review</h2><p>Model opinions are unverified analysis. They do not establish factual accuracy.</p>
 @foreach($run->result_json['reviews'] ?? [] as $item)<p>Claim #{{ $item['claim_id'] }} · {{ $item['verdict'] }} · {{ $item['notes'] }}</p>@endforeach
 <a href="{{ route('admin.research.show',$run->research_request_id) }}">Return to research evidence</a>
+@elseif($run->task === 'research_extract')
+<h2 class="h5">Unverified extracted claim suggestions</h2><p>These suggestions create no human finding. Inspect and corroborate evidence before recording a claim assessment.</p>@foreach($run->result_json['claims'] as $claim)<article class="border p-3 mb-2"><p>{{ $claim['claim_text'] }}</p><blockquote>{{ $claim['quote'] }}</blockquote><p>Evidence #{{ $claim['evidence_id'] }}</p></article>@endforeach<a href="{{ route('admin.research.show',$run->research_request_id) }}">Assess suggestions against original research</a>
+@elseif($run->task === 'article_check')
+<h2 class="h5">Advisory exact revision fact review</h2><p>No automatic factual approval. Revision #{{ $run->article_revision_id }}.</p>@foreach($run->result_json['reviews'] as $item)<p>{{ $item['claim_key'] }} · {{ $item['verdict'] }} · {{ $item['notes'] }}</p>@endforeach<a href="{{ route('admin.articles.validation',$run->article_id) }}">Human claim-level assessment</a>
 @elseif($run->task === 'models')<h2 class="h5">Returned model identifiers</h2><ul>@foreach($run->result_json['models'] as $model)<li>{{ $model }}</li>@endforeach</ul><p class="small">Availability listing does not verify text, structured-output or image capabilities.</p>
 @else<p>The selected model returned the required minimal JSON response. No news was generated.</p>
 @endif

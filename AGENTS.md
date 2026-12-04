@@ -7,6 +7,7 @@
 - Preserve human editorial approval, authentication/RBAC, encrypted credentials, source verification, and all live-service/publication/retention gates.
 - Run checks appropriate to the actual change. Report verified results and outstanding dependencies accurately; never invent successful tests, live integrations, or publication readiness.
 - Do not start another implementation phase without authorization.
+- D09 is an owner proposal pending explicit approval. Keep production destructive retention disabled until approval and verification of backup, recovery, and protected record relationships. See `docs/EDITORIAL_POLICY.md`.
 
 ## Mandatory Git completion workflow
 

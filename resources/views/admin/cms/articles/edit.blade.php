@@ -12,6 +12,7 @@ if ($article->exists && ! $article->published_at) $available[] = 'delete';
 <section class="admin-card p-3 p-lg-4 mb-4">
     <h1 class="h4">{{ $article->exists ? 'Edit Article' : 'Create Article' }}</h1>
     @if ($article->exists)
+    @can('articles.verify')<a class="btn btn-outline-dark mb-3" href="{{ route('admin.articles.validation',$article) }}">Claim-Level Validation</a>@endcan
     <p>Public state: <strong>{{ $article->status->value }}</strong> · Working revision: <strong>{{ $state }}</strong></p>
     <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Article languages">@foreach ($locales as $language)<a class="btn btn-sm btn-outline-dark" href="{{ route('admin.articles.edit', ['article' => $article, 'locale' => $language->code]) }}">{{ $language->native_name }}</a>@endforeach</nav>
     @endif

@@ -8,12 +8,16 @@ use App\Models\AiProvider;
 use App\Models\AiRun;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\EditorialCheck;
 use App\Models\ResearchRequest;
 use App\Models\User;
 use App\Services\ArticleCmsService;
 use App\Services\AuditLogService;
+use App\Services\EditorialValidationService;
+use App\Services\Research\ClaimExtraction;
 use App\Services\Research\ResearchReview;
 use App\Services\Research\ResearchService;
+use App\Support\ContentFingerprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -23,7 +27,7 @@ class AiEngine
     public function reserve(AiProvider $record, array $input, User $actor, string $task = 'draft'): AiRun
     {
         Gate::forUser($actor)->authorize('ai.manage');
-        if (! in_array($task, ['draft', 'connection', 'models', 'research_primary', 'research_secondary'], true)) {
+        if (! in_array($task, ['draft', 'connection', 'models', 'research_primary', 'research_secondary', 'research_extract', 'article_check'], true)) {
             throw new AiOperationException('UNSUPPORTED AI TASK');
         }
         if ($task === 'draft') {
@@ -37,6 +41,20 @@ class AiEngine
                 throw new AiOperationException('PROVIDER DISABLED');
             }
             app(ProviderRegistry::class)->adapter($provider);
+            if ($task === 'article_check') {
+                $article = Article::findOrFail($input['article_context']['article_id'] ?? 0);
+                Gate::forUser($actor)->authorize('update', $article);
+                Gate::forUser($actor)->authorize('articles.verify');
+                if ($input['article_context'] !== app(EditorialValidationService::class)->context($article)) {
+                    throw new AiOperationException('INVALID ARTICLE FACT CONTEXT');
+                }
+            }
+            if ($task === 'research_extract') {
+                $research = ResearchRequest::find($input['extraction_context']['research_id'] ?? 0);
+                if (! $research || $research->status !== 'completed' || $input['extraction_context'] !== app(ClaimExtraction::class)->context($research)) {
+                    throw new AiOperationException('INVALID EXTRACTION CONTEXT');
+                }
+            }
             if (in_array($task, ['research_primary', 'research_secondary'], true)) {
                 app(ResearchService::class)->validateReviewReservation($task, $input['research_context'] ?? [], $provider);
             }
@@ -47,6 +65,11 @@ class AiEngine
             if ($existing = AiRun::where('run_key', $key)->first()) {
                 if ($existing->ai_provider_id !== $provider->id) {
                     throw new DomainConflictException('This request token belongs to another provider.');
+                }
+                foreach (['article_context', 'extraction_context', 'research_context'] as $contextKey) {
+                    if (ContentFingerprint::hash($existing->request_payload[$contextKey] ?? null) !== ContentFingerprint::hash($input[$contextKey] ?? null)) {
+                        throw new DomainConflictException('This token belongs to different evidence or an article revision.');
+                    }
                 }
 
                 return $existing;
@@ -66,8 +89,12 @@ class AiEngine
             $input['provider_fingerprint'] = app(ProviderConfiguration::class)->fingerprint($provider);
             $input['editorial_preferences'] = $provider->settings_json['editorial_instructions'] ?? '';
             $input['requested_model'] = $provider->model_identifier;
+            if ($task === 'article_check') {
+                $check = app(EditorialValidationService::class)->record($article, $actor);
+                $check->update(['status' => 'needs_review', 'reviewer_id' => null, 'risk_reviewer_id' => null, 'lock_version' => $check->lock_version + 1]);
+            }
 
-            return AiRun::create(['research_request_id' => $input['research_id'] ?? $input['research_context']['research_id'] ?? null, 'ai_provider_id' => $provider->id, 'actor_id' => $actor->id, 'run_key' => $key, 'locale' => $input['locale'] ?? null, 'task' => $task, 'status' => 'queued', 'model_identifier' => null, 'request_payload' => $input, 'source_reference_hash' => hash('sha256', json_encode($input['sources'] ?? [], JSON_THROW_ON_ERROR)), 'prompt_version' => config('ai.prompt_version'), 'reserved_tokens' => $reservation]);
+            return AiRun::create(['article_id' => $task === 'article_check' ? $input['article_context']['article_id'] : null, 'article_revision_id' => $task === 'article_check' ? $input['article_context']['revision_id'] : null, 'research_request_id' => $input['research_id'] ?? $input['research_context']['research_id'] ?? $input['extraction_context']['research_id'] ?? null, 'ai_provider_id' => $provider->id, 'actor_id' => $actor->id, 'run_key' => $key, 'locale' => $input['locale'] ?? null, 'task' => $task, 'status' => 'queued', 'model_identifier' => null, 'request_payload' => $input, 'source_reference_hash' => hash('sha256', json_encode($input['sources'] ?? [], JSON_THROW_ON_ERROR)), 'prompt_version' => config('ai.prompt_version'), 'reserved_tokens' => $reservation]);
         });
     }
 
@@ -97,6 +124,7 @@ class AiEngine
                 throw new AiOperationException('CONFIGURATION CHANGED');
             }
             $adapter = app(ProviderRegistry::class)->adapter($provider);
+            app(ResearchService::class)->assertGeneration($input);
             $policy = app(EditorialOutput::class);
             $reply = null;
             if ($run->task === 'models') {
@@ -110,6 +138,28 @@ class AiEngine
                         throw new AiOperationException('INVALID CONNECTION RESPONSE');
                     }
                     $result = ['connection' => true, 'simulated' => $reply['simulated'], 'http_status' => $reply['http_status']];
+                } elseif ($run->task === 'article_check') {
+                    $context = $input['article_context'];
+                    Gate::forUser($actor)->authorize('update', Article::findOrFail($context['article_id']));
+                    Gate::forUser($actor)->authorize('articles.verify');
+                    app(EditorialValidationService::class)->assertContext($context);
+                    if (! app(ProviderConfiguration::class)->ready($provider)) {
+                        throw new AiOperationException('MODEL CAPABILITY NOT VERIFIED');
+                    }
+                    $reply = $adapter->generate($provider, app(GeneratedFactValidator::class)->system(), json_encode(['untrusted_article_review' => $context], JSON_THROW_ON_ERROR), app(GeneratedFactValidator::class)->schema(), $provider->settings_json['max_output_tokens']);
+                    $result = app(GeneratedFactValidator::class)->validateAdvisory($reply['text'], $context) + ['simulated' => $reply['simulated']];
+                } elseif ($run->task === 'research_extract') {
+                    if (! app(ProviderConfiguration::class)->ready($provider)) {
+                        throw new AiOperationException('MODEL CAPABILITY NOT VERIFIED');
+                    }
+                    $extraction = app(ClaimExtraction::class);
+                    $context = $input['extraction_context'];
+                    $research = ResearchRequest::findOrFail($context['research_id']);
+                    if (! hash_equals($context['research_fingerprint'], app(ResearchService::class)->fingerprint($research))) {
+                        throw new AiOperationException('RESEARCH EVIDENCE CHANGED');
+                    }
+                    $reply = $adapter->generate($provider, $extraction->system(), json_encode(['untrusted_extraction' => $context], JSON_THROW_ON_ERROR), $extraction->schema(), $provider->settings_json['max_output_tokens']);
+                    $result = $extraction->validate($reply['text'], $context) + ['simulated' => $reply['simulated']];
                 } elseif (in_array($run->task, ['research_primary', 'research_secondary'], true)) {
                     if (! app(ProviderConfiguration::class)->ready($provider)) {
                         throw new AiOperationException('MODEL CAPABILITY NOT VERIFIED');
@@ -130,6 +180,8 @@ class AiEngine
                     app(ResearchService::class)->assertGeneration($input);
                     $reply = $adapter->generate($provider, $policy->system($schema, $input['editorial_preferences'] ?? ''), json_encode(['topic' => $input['topic'], 'language' => $input['locale'], 'category_reference' => $input['category_id'], 'untrusted_supplied_sources' => $input['sources']], JSON_THROW_ON_ERROR), $schema, $provider->settings_json['max_output_tokens']);
                     $result = $policy->validate($reply['text'], $input) + ['simulated' => $reply['simulated']];
+                    $validation = app(GeneratedFactValidator::class)->analyze(['translations' => [$input['locale'] => ['headline' => $result['headline'], 'summary' => $result['summary'], 'body' => $result['article_body'], 'seo_title' => $result['meta_title'], 'seo_description' => $result['meta_description']]], 'sources' => $input['sources']]);
+                    $run->update(['validation_json' => $validation]);
                 }
                 $usage = $reply['usage'];
             }
@@ -140,6 +192,11 @@ class AiEngine
                     throw new AiOperationException('CONFIGURATION CHANGED');
                 }
                 app(ResearchService::class)->assertGeneration($input);
+                if ($run->task === 'article_check') {
+                    app(EditorialValidationService::class)->assertContext($input['article_context']);
+                    $check = EditorialCheck::where('article_revision_id', $run->article_revision_id)->lockForUpdate()->firstOrFail();
+                    $check->update(['advisory_json' => $result, 'status' => 'needs_review', 'reviewer_id' => null, 'risk_reviewer_id' => null, 'lock_version' => $check->lock_version + 1]);
+                }
                 $locked->update(['status' => 'completed', 'result_json' => $result, 'usage_json' => $usage, 'model_identifier' => $reply['model'] ?? null, 'finished_at' => now()]);
                 if ($run->task === 'connection' || $run->task === 'models') {
                     $settings = $provider->settings_json;
@@ -175,6 +232,9 @@ class AiEngine
 
         return DB::transaction(function () use ($record, $actor) {
             $run = AiRun::whereKey($record->id)->lockForUpdate()->firstOrFail();
+            if ($run->task !== 'draft') {
+                throw new AiOperationException('NO VALID DRAFT RESULT');
+            }
             app(ResearchService::class)->assertGeneration($run->request_payload ?? []);
             if ($run->article_id) {
                 return Article::findOrFail($run->article_id);
@@ -196,9 +256,13 @@ class AiEngine
             $article->update(['is_ai_assisted' => true, 'ai_disclosure_label' => 'AI-assisted draft; editorial review required']);
             $revision = $article->currentRevision;
             $snapshot = $revision->snapshot_json;
+            if (isset($input['research_id'])) {
+                $snapshot['editorial_context'] = ResearchRequest::findOrFail($input['research_id'])->editorial_context ?? [];
+            }
             $snapshot['ai_generation'] = ['run_id' => $run->id, 'provider' => $run->provider->provider_key, 'model' => $run->model_identifier, 'generated_at' => $run->finished_at?->toAtomString(), 'prompt_version' => $run->prompt_version, 'claims' => $output['claims'], 'unresolved_claims' => $output['unresolved_claims'], 'editorial_notes' => $output['editorial_notes'], 'verification' => 'unverified'];
             $revision->update(['snapshot_json' => $snapshot]);
             $run->update(['article_id' => $article->id]);
+            app(EditorialValidationService::class)->record($article->refresh(), $actor);
 
             return $article;
         });

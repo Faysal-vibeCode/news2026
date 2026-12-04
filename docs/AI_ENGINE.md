@@ -1,5 +1,9 @@
 # AI News Generation Engine
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+The existing AI engine handles research_extract and article_check with provider capability checks, bounded input, budget reservations and idempotent jobs. Extracted suggestions create no human claim. Exact-revision semantic reviews and primary/secondary opinions remain advisory. Adjudication uses the current evidence fingerprint and original claim-linked evidence.
+
 ## Phase 12 current implementation (2026-12-05)
 
 AutomationService orchestrates existing ResearchService/DiscoverResearch, AiEngine/GenerateAiRun and ArticleCmsService; no AI engine or provider adapter was rebuilt. Supported conditional modes are draft_only and approved_revisions. The first reserves bounded research, pauses waiting_review without invented claims/findings, resumes only after explicit authorized human review and current ResearchService readiness, captures its exact fingerprint, reserves the existing AI draft, then revalidates/saves an unverified unpublished draft. No model agreement can bypass evidence or editorial review. Source freshness is rechecked at decision time, not only ingestion.

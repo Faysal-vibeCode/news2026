@@ -23,6 +23,7 @@ use App\Services\ArticleCmsService;
 use App\Services\Automation\AutomationConfiguration;
 use App\Services\Automation\AutomationService;
 use App\Services\Automation\RetentionService;
+use App\Services\Research\ResearchReview;
 use App\Services\Research\ResearchService;
 use Carbon\Carbon;
 use Database\Seeders\FoundationReferenceSeeder;
@@ -36,6 +37,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\EditorialFixtures;
 use Tests\TestCase;
 
 class AutomationTest extends TestCase
@@ -67,7 +69,7 @@ class AutomationTest extends TestCase
         registerResearchFixtures();
         $this->sources = [];
         foreach (['first.example.test', 'second.example.test'] as $host) {
-            $this->sources[] = app(ResearchService::class)->saveSource(null, ['name' => 'Synthetic '.$host, 'feed_url' => 'https://'.$host.'/feed', 'source_type' => $host === 'first.example.test' ? 'official' : 'secondary', 'ownership_group' => $host, 'rights_notes' => 'Synthetic test permission, no real source approved.', 'is_active' => true], $this->owner);
+            $this->sources[] = app(ResearchService::class)->saveSource(null, ['name' => 'Synthetic '.$host, 'feed_url' => 'https://'.$host.'/feed', 'source_type' => $host === 'first.example.test' ? 'official' : 'secondary', 'ownership_group' => $host, 'rights_notes' => 'Synthetic test permission, no real source approved.', 'is_active' => true] + EditorialFixtures::credibility(), $this->owner);
         }
         $this->provider = AiProvider::create(['provider_key' => 'openai', 'display_name' => 'Synthetic automation model', 'model_identifier' => 'synthetic-research-model', 'encrypted_credentials' => ['api_key' => 'synthetic-automation-key'], 'is_active' => true, 'daily_quota_limit' => 50, 'timeout_seconds' => 30, 'lock_version' => 1, 'settings_json' => ['endpoint' => config('ai.providers.openai.endpoint'), 'structured_output' => false, 'max_output_tokens' => 2000, 'daily_token_limit' => 1000000, 'max_concurrent' => 1]]);
         $settings = $this->provider->settings_json;
@@ -325,6 +327,10 @@ class AutomationTest extends TestCase
         $article->forceFill(['created_at' => now()->subDays(7)->addSecond()])->save();
         $this->assertFalse($retention->preview('created_at')['cases'][0]['age_eligible']);
         $article->forceFill(['created_at' => now()->subDays(7)])->save();
+        $article->forceFill(['published_at' => now()->subHours(168)->addSecond()])->save();
+        $this->assertFalse($retention->preview('published_at')['cases'][0]['age_eligible']);
+        $article->forceFill(['published_at' => now()->subHours(168)])->save();
+        $this->assertTrue($retention->preview('published_at')['cases'][0]['age_eligible']);
         $row = $retention->preview('created_at')['cases'][0];
         $this->assertTrue($row['age_eligible']);
         $this->assertSame('HOLD — POLICY NOT APPROVED', $row['action']);
@@ -452,5 +458,106 @@ class AutomationTest extends TestCase
         $this->assertNull($run->ai_run_id);
         $this->assertSame(0, Article::count());
         Http::assertSentCount(4);
+    }
+
+    private function secondaryProvider(): AiProvider
+    {
+        $second = $this->provider->replicate();
+        $second->provider_key = 'anthropic';
+        $second->display_name = 'Synthetic secondary';
+        $settings = $second->settings_json;
+        $settings['endpoint'] = config('ai.providers.anthropic.endpoint');
+        $second->settings_json = $settings;
+        $second->save();
+        $settings['connection'] = ['status' => 'TEST ONLY — VERIFIED', 'fingerprint' => app(ProviderConfiguration::class)->fingerprint($second)];
+        $second->update(['settings_json' => $settings]);
+
+        return $second;
+    }
+
+    public function test_primary_secondary_automation_requires_exact_human_adjudication_before_drafting(): void
+    {
+        Queue::fake();
+        $second = $this->secondaryProvider();
+        $this->configure(['review_policy' => 'primary_secondary', 'secondary_provider_id' => $second->id]);
+        $run = $this->waiting();
+        $this->review($run);
+        $this->automation->control($run, 'resume', $run->lock_version, $this->owner);
+        $this->assertSame('primary_review', $run->refresh()->state);
+        $this->automation->advance($run->id);
+        $primary = AiRun::findOrFail($run->refresh()->primary_review_run_id);
+        (new GenerateAiRun($primary->id))->handle(app(AiEngine::class));
+        $this->assertSame('completed', $primary->refresh()->status);
+        $this->automation->advance($run->id);
+        $this->assertSame('secondary_review', $run->refresh()->state);
+        $this->automation->advance($run->id);
+        $secondary = AiRun::findOrFail($run->refresh()->secondary_review_run_id);
+        (new GenerateAiRun($secondary->id))->handle(app(AiEngine::class));
+        $this->automation->advance($run->id);
+        $this->assertSame('waiting_adjudication', $run->refresh()->state);
+        $this->assertNull($run->ai_run_id);
+        $this->rejects(fn () => $this->automation->control($run, 'resume', $run->lock_version, $this->owner));
+        $research = ResearchRequest::findOrFail($run->research_request_id);
+        $review = app(ResearchReview::class);
+        $this->assertSame('compared', $review->comparison($research)['state']);
+        $this->assertFalse($review->comparison($research)['claims'][0]['disputed']);
+        $opinion = $secondary->refresh()->result_json;
+        $opinion['reviews'][0]['verdict'] = 'insufficient';
+        $secondary->update(['result_json' => $opinion]);
+        $this->assertTrue($review->comparison($research)['claims'][0]['disputed']);
+        $assessments = $research->claims()->get()->mapWithKeys(fn ($claim) => [$claim->id => ['decision' => 'supported', 'evidence_id' => $claim->evidence()->first()->id, 'quote' => 'The fixture event occurred yesterday.', 'notes' => 'Human inspected dates, numbers, quotations and context.', 'dates_checked' => 'yes', 'numbers_checked' => 'yes']])->all();
+        $this->post('/admin/research/'.$research->id.'/corrective/adjudicate', ['version' => $research->lock_version, 'assessments' => $assessments, 'notes' => 'Models are advisory; original evidence checked.', 'confirm' => 'yes'])->assertSessionHasNoErrors();
+        $this->assertTrue($review->adjudicated($research->refresh()));
+        $this->assertFalse($review->adjudicated($research, 999999));
+        $this->automation->control($run, 'resume', $run->lock_version, $this->owner);
+        $this->automation->advance($run->id);
+        $this->assertNotNull($run->refresh()->ai_run_id);
+        $this->assertSame(1, AiRun::where('task', 'research_primary')->count());
+        $this->assertSame(1, AiRun::where('task', 'research_secondary')->count());
+        $research->refresh();
+        app(ResearchService::class)->addClaim($research, ['version' => $research->lock_version, 'claim_text' => 'A contrary synthetic claim.', 'event_at' => now()->subDay()->toAtomString(), 'event_date_confirmed' => true, 'review_notes' => 'Keep contradictory evidence.', 'links' => [['evidence_id' => $research->evidence()->first()->id, 'stance' => 'contradicts', 'quote' => 'The fixture event occurred yesterday.']]], $this->owner);
+        $this->assertSame('contradicted', app(ResearchService::class)->decision($research->refresh()));
+    }
+
+    public function test_primary_review_preflights_secondary_and_cancel_does_not_send_queued_reviews(): void
+    {
+        Queue::fake();
+        $second = $this->secondaryProvider();
+        $this->configure(['review_policy' => 'primary_secondary', 'secondary_provider_id' => $second->id]);
+        $run = $this->waiting();
+        $this->review($run);
+        $this->automation->control($run, 'resume', $run->lock_version, $this->owner);
+        $second->update(['is_active' => false]);
+        $requests = count(Http::recorded());
+        $this->automation->advance($run->id);
+        $this->assertNull($run->refresh()->primary_review_run_id);
+        $this->assertSame($requests, count(Http::recorded()));
+        $this->assertSame(0, AiRun::where('task', 'research_primary')->count());
+    }
+
+    public function test_queued_advisory_cancellation_and_worker_reconciliation_never_repeat_http(): void
+    {
+        Queue::fake();
+        $second = $this->secondaryProvider();
+        $this->configure(['review_policy' => 'primary_secondary', 'secondary_provider_id' => $second->id]);
+        $run = $this->waiting();
+        $this->review($run);
+        $this->automation->control($run, 'resume', $run->lock_version, $this->owner);
+        $this->automation->advance($run->id);
+        $primary = AiRun::findOrFail($run->refresh()->primary_review_run_id);
+        (new GenerateAiRun($primary->id))->handle(app(AiEngine::class));
+        $requests = count(Http::recorded());
+        $this->automation->workerFailed($run->id);
+        $run->refresh();
+        $this->automation->control($run, 'reconcile', $run->lock_version, $this->owner);
+        $this->automation->advance($run->id);
+        $this->assertSame('secondary_review', $run->refresh()->state);
+        $this->assertSame($requests, count(Http::recorded()));
+        $this->automation->advance($run->id);
+        $secondary = AiRun::findOrFail($run->refresh()->secondary_review_run_id);
+        $this->automation->control($run, 'cancel', $run->lock_version, $this->owner);
+        (new GenerateAiRun($secondary->id))->handle(app(AiEngine::class));
+        $this->assertSame('cancelled', $secondary->refresh()->status);
+        $this->assertSame($requests, count(Http::recorded()));
     }
 }

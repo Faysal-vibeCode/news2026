@@ -2,6 +2,7 @@
 
 namespace App\Services\Automation;
 
+use App\Enums\ArticleContentType;
 use App\Exceptions\AiOperationException;
 use App\Exceptions\DomainConflictException;
 use App\Models\AiRun;
@@ -18,6 +19,29 @@ class RetentionService
 {
     public const ANCHORS = ['undecided', 'created_at', 'published_at', 'generation_completed_at'];
 
+    public function proposedPolicy(): array
+    {
+        return [
+            'status' => 'PROPOSED ONLY — D09 NOT APPROVED',
+            'anchor' => 'actual_publication_timestamp',
+            'elapsed_hours' => 168,
+            'scope' => 'human_classified_fully_ai_generated_exact_revision',
+            'deletion_behavior' => 'permanent_article_content_deletion',
+            'manual_news' => 'EXCLUDED',
+            'legal_pages' => 'EXCLUDED',
+            'shared_media' => 'PRESERVE',
+            'evidence_revisions_audit_publication_events' => 'PRESERVE INTEGRITY; VERIFY CONTENT AND RECORD BOUNDARY',
+            'executor' => 'NOT IMPLEMENTED — OWNER APPROVAL REQUIRED',
+            'public_removal_contract' => [
+                'article_home_category_search' => 'remove eligibility atomically before cache invalidation',
+                'expired_url_status' => 410,
+                'sitemap' => 'integrate when implemented',
+                'activation_prerequisites' => ['explicit_owner_approval', 'verified_backup', 'verified_recovery', 'verified_relationship_integrity'],
+            ],
+            'destructive_execution' => false,
+        ];
+    }
+
     public function classify(Article $record, int $revision, string $notes, User $actor): RetentionCase
     {
         Gate::forUser($actor)->authorize('ai.manage');
@@ -29,7 +53,7 @@ class RetentionService
             if ($article->current_revision_id !== $revision) {
                 throw new DomainConflictException('Article revision changed before origin classification.');
             }
-            if (! $article->is_ai_assisted || ! AiRun::where('article_id', $article->id)->where('task', 'draft')->where('status', 'completed')->exists()) {
+            if ($article->content_type !== ArticleContentType::News || ! $article->is_ai_assisted || ! AiRun::where('article_id', $article->id)->where('task', 'draft')->where('status', 'completed')->exists()) {
                 throw new AiOperationException('FULL AI ORIGIN REQUIRES RECORDED GENERATION AND HUMAN CLASSIFICATION');
             }
             if ($existing = RetentionCase::where('article_revision_id', $revision)->first()) {
@@ -54,8 +78,8 @@ class RetentionService
             $start = match ($anchor) {
                 'created_at' => $article->created_at, 'published_at' => $article->published_at, 'generation_completed_at' => $ai?->finished_at, default => null
             };
-            $expires = $start?->copy()->utc()->addDays(7);
-            $current = $article->current_revision_id === $case->article_revision_id && $article->is_ai_assisted && $ai !== null;
+            $expires = $start?->copy()->utc()->addHours(168);
+            $current = $article->content_type === ArticleContentType::News && $case->origin === 'fully_ai_generated' && $article->current_revision_id === $case->article_revision_id && $article->is_ai_assisted && $ai !== null;
             $media = [];
             $ids = array_filter(array_merge([$article->featured_media_id], $article->media()->pluck('media.id')->all(), $article->translations()->pluck('og_image_media_id')->all()));
             foreach (Media::whereIn('id', array_unique($ids))->get() as $item) {

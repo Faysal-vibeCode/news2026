@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+The existing automation pipeline adds primary review, distinct secondary review and a human adjudication pause. Existing evidence fingerprints and provider budgets bind each child operation. One additional approved-source retrieval can attach new evidence. The CMS checks exact content, duplicate candidates, human claim findings and risk endorsement before its existing publication transaction.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Private versioned Setting automation.control → master/mode/category/language/source/provider/timezone/limits → news:automation-tick → unique ID-only AdvanceAutomationRun → existing research/AI jobs → human review pause → existing draft CMS. Settings exclude provider credentials. Master OFF stops new stages; queued linked child jobs check master/scope before execution. Already in-flight remote requests may complete. Re-enabling the unchanged scope requires explicit resume; material scope changes require a new run. Daily identity uses configured timezone/local calendar date + category/language + configuration fingerprint; missed days are not backfilled. UTC daily caps include failed/cancelled reservations.

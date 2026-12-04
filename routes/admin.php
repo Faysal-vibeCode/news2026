@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Auth\PasswordRecoveryController;
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\CategoryCmsController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EditorialValidationController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageCmsController;
 use App\Http\Controllers\Admin\ResearchController;
@@ -87,6 +88,7 @@ Route::prefix('admin')
                 Route::post('/{research}/cancel', [$controller, 'cancel'])->middleware('throttle:admin-sensitive')->name('cancel');
                 Route::post('/{research}/review', [$controller, 'review'])->middleware('throttle:admin-sensitive')->name('review');
                 Route::post('/{research}/draft', [$controller, 'draft'])->middleware('throttle:admin-sensitive')->name('draft');
+                Route::post('/{research}/corrective/{operation}', [$controller, 'corrective'])->whereIn('operation', ['extract', 'adjudicate', 'additional', 'attach', 'context'])->middleware('throttle:admin-sensitive')->name('corrective');
             });
             Route::prefix('ai')->name('ai.')->middleware('can:ai.manage')->group(function (): void {
                 Route::get('/providers', [AiEngineController::class, 'index'])->name('providers.index');
@@ -113,6 +115,8 @@ Route::prefix('admin')
             });
             Route::resource('articles', ArticleCmsController::class)->except(['show', 'destroy'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
             Route::get('/articles/{article}/preview', [ArticleCmsController::class, 'preview'])->name('articles.preview');
+            Route::get('/articles/{article}/validation', [EditorialValidationController::class, 'show'])->name('articles.validation');
+            Route::post('/articles/{article}/validation/{action}', [EditorialValidationController::class, 'action'])->whereIn('action', ['analyze', 'assess', 'risk', 'advisory'])->middleware('throttle:admin-sensitive')->name('articles.validation.action');
             Route::post('/articles/{article}/actions/{action}', [ArticleCmsController::class, 'action'])
                 ->whereIn('action', ArticleCmsService::ACTIONS)->middleware('throttle:admin-sensitive')->name('articles.action');
             Route::middleware('can:categories.manage')->group(function (): void {

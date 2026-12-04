@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Tests\Support\EditorialFixtures;
 use Tests\TestCase;
 
 class ResearchTest extends TestCase
@@ -69,7 +70,7 @@ class ResearchTest extends TestCase
 
     private function data(string $host = 'first.example.test', string $type = 'official'): array
     {
-        return ['name' => 'Synthetic '.$host, 'feed_url' => 'https://'.$host.'/feed', 'source_type' => $type, 'ownership_group' => $host, 'rights_notes' => 'Synthetic fixture only; not an actual source approval.', 'is_active' => true, 'confirm' => 'yes'];
+        return ['name' => 'Synthetic '.$host, 'feed_url' => 'https://'.$host.'/feed', 'source_type' => $type, 'ownership_group' => $host, 'rights_notes' => 'Synthetic fixture only; not an actual source approval.', 'is_active' => true, 'confirm' => 'yes'] + EditorialFixtures::credibility();
     }
 
     private function source(string $host = 'first.example.test', string $type = 'official'): ResearchSource

@@ -10,6 +10,6 @@ class ResearchSource extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'approved_at' => 'datetime', 'lock_version' => 'integer', 'reserved_requests' => 'integer'];
+        return ['is_active' => 'boolean', 'approved_at' => 'datetime', 'lock_version' => 'integer', 'reserved_requests' => 'integer', 'credibility_json' => 'array'];
     }
 }

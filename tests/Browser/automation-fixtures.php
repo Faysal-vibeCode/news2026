@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\AuditLog;
 use App\Models\AutomationRun;
 use App\Models\Category;
+use App\Models\EditorialCheck;
 use App\Models\Media;
 use App\Models\ResearchRequest;
 use App\Models\ResearchSource;
@@ -23,11 +24,13 @@ use App\Services\Research\ResearchService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Database\Seeders\FoundationReferenceSeeder;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Support\EditorialFixtures;
 
 require dirname(__DIR__).'/bootstrap.php';
 require __DIR__.'/research-http.php';
@@ -51,7 +54,7 @@ if ($mode === 'setup') {
     $category = Category::factory()->create(['default_name' => 'Synthetic automation desk', 'slug' => 'synthetic-automation-desk', 'is_active' => true]);
     $sources = [];
     foreach (['first.example.test', 'second.example.test'] as $host) {
-        $source = app(ResearchService::class)->saveSource(null, ['name' => 'Synthetic '.$host, 'feed_url' => 'https://'.$host.'/feed', 'source_type' => $host === 'first.example.test' ? 'official' : 'secondary', 'ownership_group' => $host, 'rights_notes' => 'Synthetic QA fixture; not a real publisher approval.', 'is_active' => true], $owner);
+        $source = app(ResearchService::class)->saveSource(null, ['name' => 'Synthetic '.$host, 'feed_url' => 'https://'.$host.'/feed', 'source_type' => $host === 'first.example.test' ? 'official' : 'secondary', 'ownership_group' => $host, 'rights_notes' => 'Synthetic QA fixture; not a real publisher approval.', 'is_active' => true] + EditorialFixtures::credibility(), $owner);
         $sources[] = $source->id;
     }
     $provider = AiProvider::create(['provider_key' => 'openai', 'display_name' => 'Synthetic automation OpenAI', 'model_identifier' => 'synthetic-research-model', 'encrypted_credentials' => ['api_key' => 'synthetic-phase12-key'], 'is_active' => true, 'daily_quota_limit' => 50, 'timeout_seconds' => 30, 'lock_version' => 1, 'settings_json' => ['endpoint' => config('ai.providers.openai.endpoint'), 'structured_output' => false, 'max_output_tokens' => 2000, 'daily_token_limit' => 1000000, 'max_concurrent' => 1]]);
@@ -94,6 +97,12 @@ if ($mode === 'setup') {
     $settings['timezone'] = 'UTC';
     $settings['daily_limit'] = 10;
     $settings['max_concurrent'] = 2;
+    $settings['category_ids'] = [$state['category_id']];
+    $settings['locales'] = ['en'];
+    $settings['source_ids'] = $state['source_ids'];
+    $settings['provider_id'] = $state['provider_id'];
+    $settings['review_policy'] = 'human_only';
+    $settings['secondary_provider_id'] = null;
     $configuration->save($settings, User::findOrFail($state['owner_id']));
     foreach (['APP_ENV' => 'testing', 'APP_DEBUG' => 'false', 'CACHE_STORE' => 'database', 'AUTOMATION_QUEUE_CONNECTION' => 'automation_database', 'RESEARCH_QUEUE_CONNECTION' => 'research_database', 'AI_QUEUE_CONNECTION' => 'ai_database', 'DB_CONNECTION' => 'mysql', 'DB_HOST' => config('database.connections.mysql.host'), 'DB_PORT' => (string) config('database.connections.mysql.port'), 'DB_DATABASE' => 'news_app_test', 'DB_USERNAME' => config('database.connections.mysql.username'), 'DB_PASSWORD' => config('database.connections.mysql.password')] as $key => $value) {
         $_ENV[$key] = $_SERVER[$key] = $value;
@@ -102,6 +111,11 @@ if ($mode === 'setup') {
     config(['cache.default' => 'database', 'automation.queue_connection' => 'automation_database', 'research.queue_connection' => 'research_database']);
     DB::table('cache')->delete();
     $before = AutomationRun::count();
+    foreach (app(Schedule::class)->events() as $event) {
+        if (str_contains($event->command ?? '', 'news:automation-tick')) {
+            $event->sendOutputTo($out.'/scheduler-command-output.txt');
+        }
+    }
     $code = Artisan::call('schedule:run');
     file_put_contents($out.'/scheduler-output.txt', Artisan::output());
     if ($code !== 0) {
@@ -186,6 +200,7 @@ if ($mode === 'setup') {
         AutomationRun::where('actor_id', $state['owner_id'])->delete();
         AiRun::where('actor_id', $state['owner_id'])->delete();
         foreach (Article::where('author_id', $state['owner_id'])->get() as $article) {
+            EditorialCheck::where('article_id', $article->id)->delete();
             $article->publicationEvents()->delete();
             $article->update(['current_revision_id' => null]);
             $article->sources()->delete();
@@ -202,6 +217,7 @@ if ($mode === 'setup') {
         Setting::where('updated_by', $state['owner_id'])->delete();
         AuditLog::where('actor_id', $state['owner_id'])->delete();
         DB::table('sessions')->where('user_id', $state['owner_id'])->delete();
+        DB::table('jobs')->whereIn('queue', ['automation', 'research', 'ai'])->delete();
         Media::whereKey($state['media_id'])->delete();
         Category::whereKey($state['category_id'])->delete();
         User::whereKey($state['owner_id'])->delete();

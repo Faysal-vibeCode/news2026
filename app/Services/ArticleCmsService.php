@@ -9,6 +9,7 @@ use App\Models\ArticleRevision;
 use App\Models\ArticleTranslation;
 use App\Models\AutomationRun;
 use App\Models\Category;
+use App\Models\EditorialCheck;
 use App\Models\Locale;
 use App\Models\PublicationEvent;
 use App\Models\RetentionCase;
@@ -119,6 +120,7 @@ class ArticleCmsService
             $state = $copy['status'];
             $this->require(in_array($action, self::ACTIONS, true), 'action', 'Unknown editorial action.');
             if ($action === 'delete') {
+                $this->require(! EditorialCheck::where('article_id', $article->id)->exists(), 'article', 'Retain factual assessment history; destructive review-record policy is not approved.');
                 $this->require(! $article->published_at && $article->publicationEvents()->doesntExist(), 'article', 'Published history must be retained. Withdraw this article instead.');
                 $this->require(! AutomationRun::where('article_id', $article->id)->exists() && ! RetentionCase::where('article_id', $article->id)->exists(), 'article', 'Automation-linked or retention-classified articles require the protected deletion review; no destructive retention policy is approved.');
                 $this->audit->record('article.deleted', 'article', $article->id, [], $actor->id);
@@ -174,6 +176,7 @@ class ArticleCmsService
                     unset($copy['scheduled_at']);
                     break;
                 case 'publish':
+                    app(EditorialValidationService::class)->guard($article, $copy, true);
                     $this->require(in_array($state, ['approved', 'scheduled'], true), 'status', 'Only an approved revision may be published.');
                     $this->require($state !== 'scheduled' || Carbon::parse($copy['scheduled_at'])->lte(now()), 'scheduled_at', 'The scheduled publication time has not arrived.');
                     $this->publicationChecklist($article, $copy, true);
@@ -208,6 +211,7 @@ class ArticleCmsService
 
     private function publicationChecklist(Article $article, array $copy, bool $verified): void
     {
+        app(EditorialValidationService::class)->guard($article, $copy);
         app(ResearchService::class)->publicationGuard($article);
         $this->require(count($copy['translations']) > 0, 'headline', 'Add editorial copy.');
         foreach ($copy['translations'] as $locale => $translation) {
@@ -242,6 +246,7 @@ class ArticleCmsService
 
     private function revise(Article $article, array $copy, User $actor, string $action, ?string $note = null): ArticleRevision
     {
+        $previous = $article->current_revision_id;
         $revision = $article->revisions()->create([
             'revision_no' => (int) $article->revisions()->max('revision_no') + 1,
             'editor_id' => $actor->id,
@@ -254,6 +259,7 @@ class ArticleCmsService
         $article->current_revision_id = $revision->id;
         $article->save();
         $article->unsetRelation('currentRevision');
+        app(EditorialValidationService::class)->carryForward($previous, $revision);
         $this->audit->record($action, 'article', $article->id, ['revision_id' => $revision->id, 'status' => $copy['status'], 'note' => $note], $actor->id);
 
         return $revision;

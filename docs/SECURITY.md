@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Provider endpoint, credential encryption, live transport and source/SSRF restrictions remain authoritative. Source text and model output are untrusted. Validation rejects fabricated references, stale evidence, incomplete assessment, unresolved findings and unauthorized review. Pending advisories pause publication. Private audit records retain human findings. Backup and recovery evidence for destructive retention remains pending.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Automation configuration requires ai.manage + settings.manage; draft creation additionally requires Article-create, approved mode requires articles.publish, and publication rechecks the exact article policy. Principal roles/status and human verification/approval permissions are revalidated. CSRF, no-cache admin sessions, optimistic versions, allowlisted modes/timezones/active scope IDs and existing write throttles remain. No API key, live-enable flag, arbitrary cron expression, shell command, custom endpoint, deletion-enable or review-bypass input is accepted.

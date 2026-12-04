@@ -1,5 +1,9 @@
 # API & Integration Contracts
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Admin routes: GET /admin/articles/{article}/validation and POST /admin/articles/{article}/validation/{analyze|assess|risk|advisory}. Research adds POST /admin/research/{research}/corrective/{extract|adjudicate|additional|attach|context}. Session, CSRF, throttles, confirmation, applicable revision/version and permissions are enforced. Risk endorsement also requires publication authority. No public API added.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Private /admin/automation routes (11 definitions; version/confirm required on applicable writes):

@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Additive migration 2026_12_05_000115_add_editorial_validation adds editorial_checks with one row per revision, material SHA256, report, advisories, human findings, reviewer references and optimistic version. It adds research source credibility, research editorial context, AI validation and revision reference, and two automation advisory child FKs. Development has 19 applied migrations and 46 physical tables. Restrictive links protect historical records.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Additive migration 2026_12_05_000114_create_automation_tracking adds two tables; development now **18 migrations / 45 physical tables**. No existing table was reset. Existing settings holds private JSON automation.control with optimistic version, enable/mode, daily time/IANA timezone, bounded configured category/language/source IDs, provider ID, topic, caps and actual configured actor ID.

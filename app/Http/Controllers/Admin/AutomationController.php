@@ -64,7 +64,7 @@ class AutomationController extends Controller
     public function index(Request $request)
     {
         $state = $request->string('state')->toString();
-        $states = array_merge(AutomationService::RUNNABLE, AutomationService::TERMINAL, ['paused', 'waiting_review', 'waiting_activation', 'blocked_dependencies', 'needs_reconciliation']);
+        $states = array_merge(AutomationService::RUNNABLE, AutomationService::TERMINAL, ['paused', 'waiting_review', 'waiting_adjudication', 'waiting_activation', 'blocked_dependencies', 'needs_reconciliation']);
 
         return view('admin.automation.index', ['runs' => AutomationRun::when(in_array($state, $states, true), fn ($q) => $q->where('state', $state))->latest('id')->paginate(20)->withQueryString(), 'states' => $states, 'state' => $state]);
     }

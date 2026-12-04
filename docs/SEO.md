@@ -1,5 +1,9 @@
 # Technical, On-Page & News SEO
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Exact revision assessment includes SEO and Open Graph text in all saved languages. D09 proposes HTTP 410 after approved permanent article-content removal. An approved executor must remove eligibility from article routes, homepage, category listings and search atomically, handle sitemap integration where available, and invalidate relevant caches. Existing public expiry behavior is unchanged.
+
 ## Phase 10 implementation status (2026-12-04)
 
 AI-assisted metadata is suggested within the source-constrained structured draft, length/markup checked and saved with the existing article translation. It does not alter canonical/robots/publication permissions; drafts save with indexing disabled. Editors must confirm headlines/descriptions match evidence. No automatic trending keywords, fake author/verification markup, ranking guarantee or advanced SEO completion is claimed.

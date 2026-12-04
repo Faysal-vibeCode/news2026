@@ -3,6 +3,7 @@
 namespace App\Services\Automation;
 
 use App\Exceptions\DomainConflictException;
+use App\Models\AiProvider;
 use App\Models\Article;
 use App\Models\AutomationRun;
 use App\Models\Setting;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Services\AuditLogService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class AutomationConfiguration
 {
@@ -17,7 +19,7 @@ class AutomationConfiguration
 
     public function defaults(): array
     {
-        return ['version' => 0, 'enabled' => false, 'mode' => 'draft_only', 'daily_time' => '09:00', 'timezone' => 'Asia/Dhaka', 'category_ids' => [], 'locales' => [], 'source_ids' => [], 'provider_id' => null, 'topic' => '', 'daily_limit' => 3, 'max_concurrent' => 1, 'actor_id' => null];
+        return ['version' => 0, 'enabled' => false, 'mode' => 'draft_only', 'review_policy' => 'human_only', 'secondary_provider_id' => null, 'daily_time' => '09:00', 'timezone' => 'Asia/Dhaka', 'category_ids' => [], 'locales' => [], 'source_ids' => [], 'provider_id' => null, 'topic' => '', 'daily_limit' => 3, 'max_concurrent' => 1, 'actor_id' => null];
     }
 
     public function row(bool $lock = false): ?Setting
@@ -29,7 +31,7 @@ class AutomationConfiguration
     {
         $row = $this->row($lock);
 
-        return $row ? json_decode($row->value, true, 20, JSON_THROW_ON_ERROR) : $this->defaults();
+        return $row ? array_replace($this->defaults(), json_decode($row->value, true, 20, JSON_THROW_ON_ERROR)) : $this->defaults();
     }
 
     public function fingerprint(array $settings): string
@@ -58,7 +60,15 @@ class AutomationConfiguration
             if ((int) $data['version'] !== $current['version']) {
                 throw new DomainConflictException('Automation configuration changed. Reload before saving.');
             }
-            $settings = array_intersect_key($data, $this->defaults());
+            $settings = array_replace($this->defaults(), array_intersect_key($data, $this->defaults()));
+            $settings['secondary_provider_id'] = empty($data['secondary_provider_id']) ? null : (int) $data['secondary_provider_id'];
+            if ($settings['review_policy'] === 'primary_secondary') {
+                $first = AiProvider::find($data['provider_id'] ?? 0);
+                $second = AiProvider::find($settings['secondary_provider_id']);
+                if (! $first || ! $second || $first->provider_key === $second->provider_key) {
+                    throw ValidationException::withMessages(['secondary_provider_id' => 'Select a different approved provider for secondary assessment.']);
+                }
+            }
             foreach (['category_ids', 'source_ids'] as $key) {
                 $settings[$key] = array_values(array_unique(array_map('intval', $data[$key] ?? [])));
                 sort($settings[$key]);

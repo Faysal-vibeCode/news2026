@@ -1,5 +1,22 @@
 # Editorial Governance & Authenticity
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+Editors must assess each material segment in headlines, body, summaries, metadata and translations. Review names, dates, places, quantities, attribution and quotations against original evidence. Detected developing and sensitive content requires a distinct authorized endorsement. Exact duplicates block publication. Ambiguous candidates require a documented event comparison.
+
+### D09 owner retention policy proposal
+
+| Proposed term | Owner proposal |
+|---|---|
+| Anchor and duration | Actual publication timestamp + 168 elapsed hours |
+| Deletion | Permanent article-content deletion |
+| Expired public URL | HTTP 410 |
+| Eligible scope | Explicitly human-classified fully AI-generated news at the exact current revision |
+| Protected scope | Manual content, legal pages, shared media, required evidence, audit and publication-event integrity |
+| Activation prerequisites | Explicit owner approval and verified backup, recovery and relationship integrity |
+
+**Approval pending. Production destructive retention remains disabled.** Before implementing irreversible removal, confirm the content and retained-record boundary, tombstone identity, transactional relationship handling and recovery objectives. The dry run changes no article or URL.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Automation can collect evidence and prepare drafts; it cannot create human claim findings, verification notes, reviewer/approver identities or approval. waiting_review is a real pause. Explicit resumption requires existing independent-source/claim/event-date readiness and records the exact research fingerprint. Any later changed/stale evidence blocks generation/save/publication. Requested advisory opinions remain unverified analysis. The broader Phase11 checklist gaps—formal credibility rubric, automated claim extraction, dedicated breaking/high-risk workflows, formal AI-adjudication process and real fact-checking quality evaluation—remain pending; this phase does not certify them complete.

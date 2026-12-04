@@ -24,7 +24,13 @@ function registerResearchFixtures(): void
             throw new RuntimeException('Unexpected isolated HTTP host.');
         }
         $input = json_decode($request['input'] ?? $request['messages'][0]['content'] ?? '', true) ?: [];
-        if (isset($input['untrusted_research'])) {
+        if (isset($input['untrusted_article_review'])) {
+            $context = $input['untrusted_article_review'];
+            $output = ['reviews' => array_map(fn ($c) => ['claim_key' => $c['key'], 'verdict' => 'insufficient', 'source_references' => [], 'notes' => 'Synthetic advisory; human evidence assessment required.'], $context['claims'])];
+        } elseif (isset($input['untrusted_extraction'])) {
+            $evidence = $input['untrusted_extraction']['evidence'][0] ?? null;
+            $output = ['claims' => $evidence ? [['claim_text' => 'The fixture event occurred yesterday.', 'evidence_id' => $evidence['id'], 'quote' => 'The fixture event occurred yesterday.']] : []];
+        } elseif (isset($input['untrusted_research'])) {
             $context = $input['untrusted_research'];
             $output = ['reviews' => array_map(fn ($c) => ['claim_id' => $c['id'], 'verdict' => 'supports', 'evidence_ids' => array_column($context['evidence'], 'id'), 'notes' => 'Synthetic advisory QA; not factual verification.'], $context['claims'])];
         } else {

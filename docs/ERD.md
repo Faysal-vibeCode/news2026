@@ -1,5 +1,20 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 12.1 corrective scope (2026-12-05)
+
+```mermaid
+erDiagram
+    ARTICLES ||--o{ EDITORIAL_CHECKS : has
+    ARTICLE_REVISIONS ||--o| EDITORIAL_CHECKS : assessed_as
+    ARTICLE_REVISIONS o|--o{ AI_RUNS : advisory_context
+    USERS o|--o{ EDITORIAL_CHECKS : claim_reviewer
+    USERS o|--o{ EDITORIAL_CHECKS : risk_reviewer
+    AI_RUNS o|--o{ AUTOMATION_RUNS : primary_advisory
+    AI_RUNS o|--o{ AUTOMATION_RUNS : secondary_advisory
+```
+
+The review associations use separate restrictive FKs. The check has a unique revision FK. Research claims and audit history preserve source decisions and reviewer identities.
+
 ## Phase 12 current implementation (2026-12-05)
 
 Phase12 additions reuse existing settings/research/AI/CMS/media entities:

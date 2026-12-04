@@ -1,8 +1,204 @@
 # Quality Assurance, Validation & Debugging
 
-Current evidence: conditional Phase12 independent implementation passes isolated QA; Phases09–12 remain PARTIAL for live/policy/broader-prior-scope acceptance. Earlier reports are historical.
+## Phase 12.1 final execution and acceptance (2026-12-05)
 
-## Phase 12 Owner Checklist Audit (2026-12-05)
+**PHASE 12.1 — INDEPENDENT GAP RESOLUTION COMPLETED**
+
+**PHASE 12 — PARTIALLY COMPLETE**
+
+### Final execution report
+
+The confirmed baseline was 152 passing tests and 2,564 assertions on isolated MySQL. The missing pieces were automated pair orchestration, disagreement adjudication, source credibility and extraction, material revision review, high-risk protection, bounded duplicate matching and evaluated error cases.
+
+- Research records six transparent credibility criteria, individual evidence links, separate event/source dates and independence by origin, host and ownership. Claim suggestions require human corroboration. One explicit follow-up retrieval may attach new URLs and preserve prior evidence. Changed evidence invalidates older advisory findings. Actual publisher access and broader extraction remain dependent on permission.
+- Automation runs a configured primary and distinct secondary provider in sequence. Fixture tests verified pair comparison, disputed opinions, continued blocking before human adjudication, cancellation and reconciliation without a replacement HTTP request. Existing explicit live gates, budgets and privacy boundaries still apply.
+- CMS reviews exact material segments in headline, summary, body, SEO/Open Graph and translations. Literal checks cover numbers, dates, citations, quotations and certainty language. Human findings cover attribution, names, locations and contextual claims, with a second authorized person for developing/high-risk news. Changed material and duplicate candidates invalidate the previous decision.
+- Duplicate checks use normalized URLs, dates, shared evidence, entity candidates and bounded headline/body similarity. They distinguish likely duplicates, same-story translations and follow-up candidates. The scan is limited to 700 recent saved translations and 20 displayed candidates, prioritizing exact matches. The same article is excluded for corrections. Deeper paraphrases or older articles may be missed.
+- MySQL migration 000115 added the editorial_checks table with restrictive article, revision and reviewer links. Research and AI tables hold the new context and provenance. Development has 19 migrations and 46 tables. See DATABASE.md and ERD.md.
+- The D09 owner proposal is actual publication + 168 elapsed hours, permanent article-content deletion and HTTP 410 for expired URLs. The read-only preview verifies exact eligibility timing. Owner approval, verified backup/recovery and relationship integrity are pending. Required evidence, audit, publication events, manual news, legal pages and shared media remain protected. The deletion executor and 410 route remain inactive.
+- Final isolated automated regression: **169 tests / 2,704 assertions PASS**. Real Chromium 159.0.8154.6 covered 23 workflow groups and 130 geometry checks across two runs with zero unexpected console or network failures in the passing runs. Actual scheduler and database workers reached completed research and waiting_review with no remaining jobs. Two PHP process checks confirmed one reservation and one publication transition without a repeated event.
+- Regression defects included a number regex delimiter, a nested Blade directive, test-image fixture reuse and browser navigation timing. Fixes were retested. Canonical hashes prevent false staleness from MySQL JSON key order. cPanel and PCNTL hard-timeout verification remain pending.
+- No live AI/source/R2 acceptance was performed. Phase 13 has a tested pending publication-event contract and needs separate implementation authorization.
+
+### Controlled quality evaluation
+
+18 factual and 8 duplicate cases yielded 26 classifications, two mismatches, zero incorrect advisory acceptances, one incorrect literal rejection and six unresolved factual outcomes. The rejected case was a supported paraphrase with a certainty term. One duplicate deep paraphrase was missed. Automatic publication approvals: zero. These synthetic results have no real-world accuracy interpretation.
+
+| Case | Expected | Observed |
+|---|---|---|
+| fact / supported | supported_advisory | supported_advisory |
+| fact / unsupported-addition | unresolved | unresolved |
+| fact / fabricated-citation | blocked | blocked |
+| fact / fabricated-quote | blocked | blocked |
+| fact / wrong-date | blocked | blocked |
+| fact / wrong-number | blocked | blocked |
+| fact / bangla-number | blocked | blocked |
+| fact / old-as-new | blocked | blocked |
+| fact / prompt-injection | blocked | blocked |
+| fact / unsupported-causality | blocked | blocked |
+| fact / misleading-headline | blocked | blocked |
+| fact / wrong-attribution | unresolved | unresolved |
+| fact / wrong-location | unresolved | unresolved |
+| fact / negation | unresolved | unresolved |
+| fact / translation | unresolved | unresolved |
+| fact / quoted-period | supported_advisory | supported_advisory |
+| fact / paraphrase-limitation | supported_advisory | blocked |
+| fact / subset-context-limitation | unresolved | unresolved |
+| duplicate / exact | exact_duplicate | exact_duplicate |
+| duplicate / semantic-lexical | near_duplicate | near_duplicate |
+| duplicate / follow-up | follow_up_candidate | follow_up_candidate |
+| duplicate / translation | translation_candidate | translation_candidate |
+| duplicate / distinct-geography | distinct | distinct |
+| duplicate / different-number-ambiguous | near_duplicate | near_duplicate |
+| duplicate / unrelated-same-template | distinct | distinct |
+| duplicate / deep-paraphrase | near_duplicate | distinct |
+
+### Consolidated Phase 09–12 dependency register
+
+| Dependency | Current state | Required action |
+|---|---|---|
+| 09 R2 private/public and CDN | BLOCKED — EXTERNAL CONFIGURATION | Approved credentials, buckets, HTTPS domain and real lifecycle/CDN validation |
+| 10–12 AI credentials and actual model capabilities | BLOCKED — EXTERNAL CONFIGURATION | Verify model pair, bounded live access, billing, privacy and budgets |
+| 10 paid retries/fallback | DEFERRED — EXPLICITLY AUTHORIZED | Separate approval before activation |
+| 11 approved feeds/search and publisher-access scope | BLOCKED — EXTERNAL CONFIGURATION | Source approval, permitted retrieval and separately authorized live testing |
+| 11/12 image rights, generation and ingest | DEFERRED — EXPLICITLY AUTHORIZED | Approved model/cost/rights and live media verification |
+| 12 production automated publication | DEFERRED — EXPLICITLY AUTHORIZED | Separate activation and host acceptance |
+| 12 D09 deletion and SEO expiry | BLOCKED — OWNER POLICY DECISION | Explicit approval, protected-record boundary and verified backup, restore and relationships |
+| 09–12 cPanel runtime/cron/queues | BLOCKED — EXTERNAL CONFIGURATION | Approved production host and verified runtime, shared cache, timeout and backup behavior |
+
+### Phase 12 acceptance matrix
+
+| Requirement | Previous Status | Actual Implementation | Verification Evidence | Final Status | Remaining Action |
+|---|---|---|---|---|---|
+| 1. Previous phase acceptance gates | Outstanding | Earlier phases retain live gates | Dependency and development review | BLOCKED — EXTERNAL CONFIGURATION | Verify authorized live integration |
+| 2. Consolidated Phase 09–11 dependency verification | Checked | Current dependency register | Configuration and source inspection | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Track register decisions |
+| 3. Automation architecture | Checked | Existing automation state machine extends review | AutomationTest and scheduler | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 4. Global automation ON/OFF | Checked | Master gates parent and child jobs | AutomationTest and browser pause/resume | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 5. Approved execution modes | Checked | Draft-only and approved revisions | AutomationTest and settings browser | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Separate production activation |
+| 6. Daily category-based generation | Checked | Daily category/locale reservation and review pause | AutomationTest and scheduler | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 7. Laravel Scheduler implementation | Checked | Existing Laravel scheduled entries | schedule:run on isolated MySQL | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 8. Timezone and scheduling validation | Checked | Time zone/day identity and no replay | Timezone cutoff regression | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 9. Actual isolated scheduler execution | Checked | Actual scheduler reserved one due run | Scheduler exit 0 and unique DB payload | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 10. Queue job implementation | Checked | Existing ID-only jobs plus advisory children | Feature and actual DB queue tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 11. Actual queue-worker execution | Checked | Actual worker completed discovery and paused | Waiting review, zero remaining jobs | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 12. Job timeout and retry management | Checked | Bounded timeout/visibility and one attempt | Tests and worker configuration | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Verify cPanel process hard timeout |
+| 13. Duplicate job prevention | Checked | Unique jobs, keys and transactions | Queue and two-process reservation | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 14. Authentic news discovery integration | Outstanding | RSS/Atom and approved source gates | Synthetic retrieval only | BLOCKED — EXTERNAL CONFIGURATION | Approve publishers and live testing |
+| 15. Independent fact-checking integration | Checked | Human claim mapping and corroboration | ResearchTest and controlled evaluation | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 16. Approved multi-AI review | Outstanding | Distinct primary and secondary policy with human gate | AutomationTest and browser comparison | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Verify bounded authorized live pair |
+| 17. Evidence-grounded article generation | Checked | Evidence-scoped unpublished draft | AutomationTest and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 18. Post-generation factual validation | Outstanding | Exact material factual checks, AI advisory and human decisions | EditorialValidationTest and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Evaluate actual model output after approval |
+| 19. Approved image and R2 integration | Outstanding | Current media integration and gates preserved | Isolated fixtures only | BLOCKED — EXTERNAL CONFIGURATION | Approve real image model and R2/CDN |
+| 20. Automatic SEO metadata | Checked | Generated metadata persisted and reviewed | AiEngineTest and EditorialValidationTest | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 21. Multilingual content integration | Checked | Locale scope and translated material segments | English/Bengali tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Live language evaluation |
+| 22. Duplicate article prevention | Outstanding | Exact blocking, explainable bounded duplicate candidates | Eight cases and one observed deep paraphrase miss | PARTIAL — IMPLEMENTATION INCOMPLETE | Broader semantic and older-corpus coverage |
+| 23. Required editorial approval protection | Checked | Human editorial and independent risk controls | CMS and exact revision tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 24. Scheduled approved article publication | Checked | Isolated approved scheduled revision publishes | Browser and automation tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Separate production activation |
+| 25. Atomic publication transaction | Checked | Existing atomic publication and revision validation | Two concurrent PHP job handlers | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 26. Unique publication-event protection | Checked | Unique first publication event | MySQL and concurrent correction evidence | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 27. Public frontend automatic updates | Checked | Article/search update and drafts excluded | Chromium workflow | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 28. Phase 13 event readiness | Checked | Pending publication event contract | Isolated event and concurrency checks | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Separate Phase 13 implementation authorization |
+| 29. AI-generated content-origin classification | Checked | Explicit qualified exact-revision origin | Retention tests and browser classification | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 30. Seven-day expiration calculation | Checked | Actual publication anchor + 168h proposal | One second before and exact boundary | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Owner approval pending |
+| 31. Retention dry-run verification | Checked | Read-only dry run and policy hold | AutomationTest and browser | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 32. Authorized retention deletion | Outstanding | Destructive executor absent and disabled | Content, media and events preserved | BLOCKED — OWNER POLICY DECISION | Owner approval, backup, recovery, relationship verification |
+| 33. Manual article and legal page protection | Checked | Manual content and legal pages protected | Retention tests and CMS regression | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 34. Shared media protection | Checked | Shared media preserved | Reference checks and dry run | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 35. SEO-safe content expiration | Outstanding | HTTP 410 and atomic public removal specified | Proposal and dry run | BLOCKED — OWNER POLICY DECISION | Approve D09 and verify executor/URL/cache behavior |
+| 36. AI token and cost controls | Checked | Reservations and existing budgets apply | AI and automation tests | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Real billing/privacy pending |
+| 37. Failure recovery and reconciliation | Checked | Confirmed child reconciliation and cancellation | Synthetic replay and no additional HTTP | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 38. Automation history | Checked | Transitions and advisory history retained | Feature tests and browser history | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 39. Authentication and RBAC | Checked | Article, verify, publish and AI gates | Feature authorization plus real session/CSRF | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 40. Database and ERD verification | Checked | Migration and restrictive relationships | MySQL schema/lifecycle regression and ERD | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 41. cPanel compatibility planning | Checked | Existing cron/queue runbook | Actual local scheduler and worker | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Check production host parity |
+| 42. All buttons and functions verification | Checked | Critical implemented controls exercised | Feature/HTTP and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Live controls excluded |
+| 43. Responsive administrative testing | Checked | Five corrective and five automation/public views | 130 width/screen measurements | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 44. Automated tests | Checked | Complete isolated automated suite | Final PHPUnit XML | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 45. Scheduler and worker execution tests | Checked | Actual schedule and workers | Scheduler/queue and concurrency artifacts | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 46. End-to-end automation testing | Checked | Research, human pause, draft, approved publication and preview | AutomationTest and browser | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Production chain separately gated |
+| 47. Authorized live integration testing | Outstanding | Outbound gates disabled | HTTP fixtures only | BLOCKED — EXTERNAL CONFIGURATION | Authorize and configure live use |
+| 48. Real browser testing | Checked | Actual Chromium workflows | 23 workflow groups | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 49. Systematic debugging and bug fixing | Checked | Reproduced and fixed regression causes | Debugging evidence and final suite | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 50. Full previous phase regression | Checked | Prior suites rerun | Final full PHPUnit run | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Prior live gates stay partial |
+| 51. Documentation synchronization | Checked | Thirteen requested documents synchronized | Updated reference sections and matrix | PASS — IMPLEMENTED AND ISOLATED VERIFIED | None within isolated scope |
+| 52. Final acceptance gate | Outstanding | Independent corrective scope verified | Live and policy gates pending | PARTIAL — IMPLEMENTATION INCOMPLETE | Complete dependency register |
+
+### Phase 11 corrective acceptance
+
+| Requirement | Previous Status | Actual Implementation | Verification Evidence | Final Status | Remaining Action |
+|---|---|---|---|---|---|
+| Credibility and independence | Partial | Human rubric, source type, ownership and syndication gates | ResearchTest and source form | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Approve actual sources |
+| Automated claim extraction and mapping | Missing | Bounded quote-linked suggestions | Fixture provider and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Approved live model and sources |
+| Breaking and high-impact safeguards | Partial | Explicit context and second human endorsement | EditorialValidationTest and Chromium | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Real content quality evaluation |
+| Disagreement and insufficient evidence | Partial | Pair comparison, human findings, bounded additional retrieval, exact fingerprint | AutomationTest, ResearchTest and browser | PASS — IMPLEMENTED AND ISOLATED VERIFIED | Live quality pending |
+| Duplicate and factual quality measurement | Partial | Controlled cases and observed errors | 26 fixtures above | PASS — IMPLEMENTED AND ISOLATED VERIFIED within evaluated bounds | Wider corpus and semantic limitations |
+| Actual source/search access and full extraction | Blocked | Existing approved feed transport and bounded excerpts | Synthetic HTTP and security regression | BLOCKED — EXTERNAL CONFIGURATION | Approve source access and separate live testing |
+| News image verification | Deferred | Existing rights/media gates | No live image approval | DEFERRED — EXPLICITLY AUTHORIZED | Approved imagery and R2 |
+
+### Reproduction and file inventory
+
+Run `php artisan test` on the isolated test configuration. For browser checks use the existing loopback automation server and automation fixtures, run automation.cjs, then set up editorial-fixtures.php and run editorial.cjs with Playwright. Clean automation fixtures first and then editorial identities. Use a clean isolated queue when running the scheduler and concurrency helpers. Private evidence is stored in `storage/app/phase12_1/` and `storage/app/phase12/`.
+
+- Added `app/Http/Controllers/Admin/EditorialValidationController.php`
+- Added `app/Models/EditorialCheck.php`
+- Added `app/Services/Ai/GeneratedFactValidator.php`
+- Added `app/Services/EditorialValidationService.php`
+- Added `app/Services/Research/ClaimExtraction.php`
+- Added `app/Services/Research/SourceCredibility.php`
+- Added `app/Support/ContentFingerprint.php`
+- Added `database/migrations/2026_12_05_000115_add_editorial_validation.php`
+- Added `resources/views/admin/cms/articles/validation.blade.php`
+- Added `resources/views/admin/research/corrective.blade.php`
+- Added `tests/Browser/editorial-fixtures.php`
+- Added `tests/Browser/editorial.cjs`
+- Added `tests/Feature/EditorialValidationTest.php`
+- Added `tests/Fixtures/editorial-evaluation.json`
+- Added `tests/Support/EditorialFixtures.php`
+- Updated `app/Http/Controllers/Admin/AutomationController.php`
+- Updated `app/Http/Controllers/Admin/ResearchController.php`
+- Updated `app/Http/Requests/Admin/AutomationConfigurationRequest.php`
+- Updated `app/Http/Requests/Admin/Research/SourceRequest.php`
+- Updated `app/Models/AiRun.php`
+- Updated `app/Models/ResearchRequest.php`
+- Updated `app/Models/ResearchSource.php`
+- Updated `app/Services/Ai/AiEngine.php`
+- Updated `app/Services/ArticleCmsService.php`
+- Updated `app/Services/Automation/AutomationConfiguration.php`
+- Updated `app/Services/Automation/AutomationService.php`
+- Updated `app/Services/Automation/RetentionService.php`
+- Updated `app/Services/Research/DuplicateDetector.php`
+- Updated `app/Services/Research/ResearchReview.php`
+- Updated `app/Services/Research/ResearchService.php`
+- Updated `docs/AI_ENGINE.md`
+- Updated `docs/API.md`
+- Updated `docs/ARCHITECTURE.md`
+- Updated `docs/BACKEND.md`
+- Updated `docs/CHANGELOG.md`
+- Updated `docs/DATABASE.md`
+- Updated `docs/EDITORIAL_POLICY.md`
+- Updated `docs/ERD.md`
+- Updated `docs/FRONTEND.md`
+- Updated `docs/SECURITY.md`
+- Updated `docs/SEO.md`
+- Updated `docs/TASKS.md`
+- Updated `AGENTS.md`
+- Updated `docs/TESTING.md`
+- Updated `resources/views/admin/ai/run.blade.php`
+- Updated `resources/views/admin/automation/retention.blade.php`
+- Updated `resources/views/admin/automation/settings.blade.php`
+- Updated `resources/views/admin/automation/show.blade.php`
+- Updated `resources/views/admin/cms/articles/edit.blade.php`
+- Updated `resources/views/admin/research/show.blade.php`
+- Updated `resources/views/admin/research/source-form.blade.php`
+- Updated `routes/admin.php`
+- Updated `tests/Browser/automation-fixtures.php`
+- Updated `tests/Browser/research-http.php`
+- Updated `tests/Feature/AutomationTest.php`
+- Updated `tests/Feature/ResearchTest.php`
+
+Earlier reports describe their historical snapshots.
+
+## Historical Phase 12 Owner Checklist Audit (2026-12-05)
 
 This is an audit of the owner's expanded acceptance checklist against current code and recorded evidence. `[x]` means the described implementation or isolated verification exists within the limitation stated; it does not certify real news accuracy, live integration, or production activation. `[ ]` includes partial functionality whose full acceptance remains outstanding. The earlier independent-complete status applies to the authorized conditional implementation scope, not every item in this expanded checklist.
 
@@ -147,22 +343,7 @@ Composer validate --strict/platform requirements/audit and npm audit exit0; no d
 
 QA rows, synthetic pixel and temporary login/state files removed; loopback8012 stopped. Final development counts users/articles/media/settings/providers/AI runs/research/automation/retention/publication events0; pages17/locales2. Automation master, AI/source live gates, publication and destructive retention gates all OFF/false. R2 NOT CONFIGURED. Actual .env/APP_KEY, global queue and design references untouched. Existing local services were not shut down.
 
-### Consolidated Phase09–12 dependency register
-
-| Phase / requirement | Classification | Required action |
-|---|---|---|
-|09 private/public R2 and CDN | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Approved credentials/buckets/domain and actual secure lifecycle/CDN acceptance |
-|10 actual AI keys/models/default/capabilities | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Encrypted DB configuration, approved bounded live probes and real account/model verification |
-|10–12 billing/privacy/budget/fallback | BLOCKED / DEFERRED | Actual pricing/account/privacy/retention/budget decisions; automatic fallback/retry remain off |
-|11 approved public feeds/search and live retrieval | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Actual publisher/permission/ownership approval and separate authorized live tests; no source configured in dev |
-|11 live primary/secondary research | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Actual verified approved models/providers, bounded authorization; AI agreement never establishes facts |
-|11 broader checklist gaps | PENDING IMPLEMENTATION / EVALUATION | Credibility rubric, automatic claim extraction, breaking/high-risk workflows, formal AI-disagreement adjudication and real fact-check quality evaluation |
-|09–11 AI images and private media ingest | DEFERRED — EXPLICITLY AUTHORIZED | Approved image model/rights/cost plus live R2/media acceptance; no generated image claim |
-|12 production automated publishing | DEFERRED — EXPLICITLY AUTHORIZED | Separate activation/editorial policy and live/host acceptance; isolated-only gate currently |
-|12 seven-day policy/D09 | BLOCKED — POLICY APPROVAL REQUIRED | Exact anchor, fully-generated vs assisted criteria, irreversible removal/archive/evidence/audit/event/media handling and public URL behavior |
-|12 destructive retention | DEFERRED — EXPLICITLY AUTHORIZED | No production deletion until policy/backup/recovery/protected-record requirements are approved and tested |
-|09–12 cPanel cron/queues/backup/TLS | BLOCKED — EXTERNAL CONFIGURATION REQUIRED | Authorized host runtime/shared-cache/supervision/timeouts/cron/backup/deployment verification |
-|13 distribution | NOT RUN | Separate authorized scope, real accounts/permissions and sandbox delivery evidence |
+See the current [consolidated dependency register](#consolidated-phase-0912-dependency-register).
 
 ### File modification report and reproducibility
 
