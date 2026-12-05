@@ -1,5 +1,7 @@
 # Performance & Global Delivery
 
+Phase 21 repeated the matched mobile Apache/Chromium benchmark and verified five static gzip assets and bounded loopback concurrency. Current cold LCP medians ranged from 832 to 1,024 ms across the five benchmark routes. Production capacity and field metrics remain pending. [Phase 21 measurements](TESTING.md#browser-performance-and-recovery-evidence)
+
 Phase 19 measures its accessibility changes on the existing Phase 18.1 mobile profile and Apache gzip path. Paint and interaction measurements reflect synthetic browser sessions. [Performance regression evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 ## Phase 18.1 corrective validation

@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 21 system verification and release gate
+
+Phase 21 is **PARTIALLY COMPLETE**. The isolated report covers system journeys, targeted corrections and regression. Complete per-action coverage, outstanding security and accessibility requirements, live integrations and operational readiness remain open. Phase 22 deployment preparation requires separate authorization. Public launch remains blocked. [Acceptance matrix and prerequisites](TESTING.md#phase-21-system-verification-and-release-gate)
+
 ## Phase 20.1 security coverage completion
 
 Phase 20.1 independent verification is **COMPLETE** (`253` ASVS `5.0.0` L1/L2 rows fully evaluated with `0` `NOT RUN`, full 119+ protected admin route authorization matrix, concurrency/multi-table recovery rehearsals, Playwright Chromium security verification, `P20.1-F01`–`F06` hardening fixes, privileged MFA proposal, and offline Git/supply-chain scans). Overall **Phase 20** remains **PARTIALLY COMPLETE** until owner-dependent privileged MFA rollout, open ASVS policy decisions/gaps, external penetration testing, and live cPanel/Cloudflare deployment acceptance are completed. [Phase 20.1 verification and dependencies](TESTING.md#phase-201-security-coverage-completion-2026-12-05)

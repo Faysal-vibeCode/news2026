@@ -1,5 +1,7 @@
 # Database Design & Data Dictionary
 
+Phase 21 verified matching development and isolated MySQL definitions. Reference seeding now preserves existing page publication states and initializes missing reference pages as drafts. The schema and ERD require no changes. [Physical schema and recovery evidence](TESTING.md#phase-21-system-verification-and-release-gate)
+
 Phase 18.1 keeps the existing MySQL schema and indexes. The matched repeats cover publication eligibility, localized search and sitemap/RSS reads using the same fixture corpus across builds. [Query and integrity evidence](TESTING.md#phase-181-targeted-performance-validation)
 
 ## Phase 18 read-path optimization

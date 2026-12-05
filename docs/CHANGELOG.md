@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 21 system verification (2026-12-05)
+
+Fixed reference seeding so established page publication states survive reseeds. Made numbered administration pagination wrap in narrow content columns. Aligned Composer setup and development commands with the locked Blade asset build and explicit MySQL and key provisioning. Added a regression for published, archived and newly seeded pages. [Verification and release gate](TESTING.md#phase-21-system-verification-and-release-gate)
+
 ## Phase 20.1 security coverage completion (2026-12-05)
 
 Added global baseline CSP and `frame-ancestors 'self'` headers preserving route-specific advertising policies, enforced `no-store`/`noindex` across `>= 400` responses including unmatched admin 404s, added sanitized `Authorization denied.` warning logs and expanded audit/exception secret redaction (`credential`, `verifier`, `client_secret`, `app_secret`, `access_token`, `refresh_token`, `private_key`), tightened `AdSenseTransport` TLS/proxy/1 MiB caps and `RedirectTarget` port/userinfo checks, added non-executable `storage/app/public/.htaccess` upload protection, and reordered middleware priority so `EnsureActiveAdminAccess` and `Authorize` precede `SubstituteBindings` against ID-existence oracles. Completed all 253 OWASP ASVS `5.0.0` L1/L2 mappings, concurrency and multi-table recovery drills, Chromium Playwright verification, and documented the privileged MFA rollout proposal pending owner authorization. [Phase 20.1 evidence](TESTING.md#phase-201-security-coverage-completion-2026-12-05)

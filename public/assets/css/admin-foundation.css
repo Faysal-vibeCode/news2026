@@ -130,6 +130,16 @@ body.admin-surface {
     overflow-x: auto;
 }
 
+.admin-card nav > .flex-sm-fill {
+    min-width: 0;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+}
+
+.admin-card .pagination {
+    flex-wrap: wrap;
+}
+
 .admin-surface .form-control,
 .admin-surface .form-select,
 .admin-surface .btn,

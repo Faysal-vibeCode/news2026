@@ -1,5 +1,7 @@
 # Security, Privacy & Trust Boundaries
 
+Phase 21 repeated the defensive regression and verified generic, private browser responses for induced 500 and 503 failures on an existing route. Development records and the application key matched before and after. ASVS gaps, privileged MFA and host security acceptance remain open. [Phase 21 results](TESTING.md#phase-21-system-verification-and-release-gate)
+
 ## Phase 20.1 comprehensive security coverage & verification (2026-12-05)
 
 Phase 20.1 completes full OWASP ASVS `5.0.0` L1/L2 traceability (`253` controls, `0` unreviewed `NOT RUN`), expanded authorization/input/supply-chain/secret audits, concurrency & isolated multi-table recovery drills, Chromium Playwright verification, and six targeted security hardening improvements (`P20.1-F01`–`F06`) without modifying approved database schemas, `APP_KEY`, `news_app_dev`, or live activation gates. [Phase 20.1 verification evidence](TESTING.md#phase-201-security-coverage-completion-2026-12-05)

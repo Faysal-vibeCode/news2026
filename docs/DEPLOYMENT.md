@@ -1,5 +1,9 @@
 # cPanel Production Deployment Runbook
 
+## Phase 21 handover
+
+`composer setup` installs locked dependencies and builds public assets. Provision the environment key once per new environment and preserve it across releases. Run migrations explicitly against the verified MySQL target after confirming backup and recovery. Carry forward the host security, provider and owner gates below before public launch. [Phase 21 release decision](TESTING.md#phase-21-system-verification-and-release-gate)
+
 ## Phase 20.1 host security verification updates
 
 In addition to the Phase 20 preflight below, deployment verification must explicitly confirm:

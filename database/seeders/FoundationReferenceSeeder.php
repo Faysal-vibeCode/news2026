@@ -90,10 +90,11 @@ class FoundationReferenceSeeder extends Seeder
         ];
 
         foreach ($pages as $page) {
-            Page::updateOrCreate(
+            $reference = Page::firstOrNew(
                 ['route_key' => $page['route_key']],
-                array_merge($page, ['status' => PageStatus::Draft])
+                ['status' => PageStatus::Draft],
             );
+            $reference->fill($page)->save();
         }
     }
 }

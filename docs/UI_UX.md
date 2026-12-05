@@ -1,5 +1,7 @@
 # UI/UX Design Authority
 
+Phase 21 allows numbered admin pagination to wrap inside the existing list layout on narrow content columns. Public and admin design references remain authoritative. [Responsive evidence](TESTING.md#phase-21-system-verification-and-release-gate)
+
 Phase 19 uses the checked-in public PNG and the thumbnail embedded in `News Publishing Dashboard.make` as visual references. The public header, search hero, section order and cards retain their established layout. Administration keeps the owner-approved red, white and black sidebar buttons and list views. The changes affect keyboard focus, accessible names and input boundaries within those layouts. [Responsive and accessibility evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 Phase 16 retains the approved templates, controls and palette. Existing exact-revision validation displays plain warning text and a list. Search retains its existing input, results and navigation. [Browser evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)
