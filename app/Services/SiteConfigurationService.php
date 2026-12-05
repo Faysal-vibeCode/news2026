@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\PageStatus;
+use App\Models\Category;
 use App\Models\Locale;
 use App\Models\NavigationItem;
+use App\Models\Page;
 use App\Models\Redirect;
 use App\Models\Setting;
+use App\Support\PublicNavigation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -67,12 +71,37 @@ class SiteConfigurationService
                 ->orderBy('sort_order')
                 ->get(['menu_group', 'label', 'route_key', 'url', 'open_in_new_tab']);
 
+            $pageKeys = array_intersect(PublicNavigation::PAGE_ROUTE_KEYS, $navItems->pluck('route_key')->all());
+            $publishedPageKeys = $pageKeys === [] ? [] : Page::query()
+                ->whereIn('route_key', $pageKeys)
+                ->where('status', PageStatus::Published)
+                ->whereHas('translations', fn ($query) => $query->where('locale', $locale['code']))
+                ->pluck('route_key')->all();
+            $categorySlugs = $navItems->pluck('url')->filter(fn ($url) => is_string($url) && preg_match('~\A/category/[^/?#]+\z~', $url))
+                ->map(fn ($url) => rawurldecode(substr($url, strlen('/category/'))))->unique()->values();
+            $categories = $categorySlugs->isEmpty() ? collect() : Category::query()->active()
+                ->whereIn('slug', $categorySlugs)
+                ->with(['translations' => fn ($query) => $query->where('locale', $locale['code'])])
+                ->get()->keyBy('slug');
+
             $navigation = [];
             foreach ($navItems as $item) {
+                if (in_array($item->route_key, PublicNavigation::PAGE_ROUTE_KEYS, true) && ! in_array($item->route_key, $publishedPageKeys, true)) {
+                    continue;
+                }
+                $url = $item->url;
+                if (is_string($url) && preg_match('~\A/category/([^/?#]+)\z~', $url, $path)) {
+                    $category = $categories->get(rawurldecode($path[1]));
+                    $translation = $category?->translations->first();
+                    if ($category === null || $translation?->is_active === false) {
+                        continue;
+                    }
+                    $url = '/category/'.rawurlencode($translation?->slug ?? $category->slug);
+                }
                 $navigation[$item->menu_group][] = [
                     'label' => $item->label,
                     'route_key' => $item->route_key,
-                    'url' => $item->url,
+                    'url' => $url,
                     'open_in_new_tab' => (bool) $item->open_in_new_tab,
                 ];
             }

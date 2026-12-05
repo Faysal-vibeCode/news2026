@@ -7,6 +7,7 @@ use App\Http\Middleware\AssignRequestCorrelationId;
 use App\Http\Middleware\AttachSecurityHeaders;
 use App\Http\Middleware\EnsureActiveAdminAccess;
 use App\Http\Middleware\EnsureAdminPasswordRecoveryEnabled;
+use App\Http\Middleware\EnsureCanonicalHost;
 use App\Http\Middleware\EnsureLocaleContext;
 use App\Http\Middleware\PreventPrivateResponseCaching;
 use App\Http\Middleware\SharePublicSite;
@@ -41,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestCorrelationId::class);
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
+        $middleware->append(EnsureCanonicalHost::class);
         $middleware->append(AttachSecurityHeaders::class);
 
         $middleware->redirectGuestsTo(static fn (Request $request): string => route('admin.login'));

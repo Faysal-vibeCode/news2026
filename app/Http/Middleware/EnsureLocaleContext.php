@@ -23,7 +23,7 @@ class EnsureLocaleContext
     {
         $candidate = $request->route('locale') ?? ($request->query()['locale'] ?? null);
 
-        if (! is_string($candidate) && $request->hasSession()) {
+        if ($candidate === null && ! $request->query->has('locale') && ! $request->routeIs('seo.feed') && $request->hasSession()) {
             $sessionLocale = $request->session()->get(self::SESSION_KEY);
             if (is_string($sessionLocale)) {
                 $candidate = $sessionLocale;

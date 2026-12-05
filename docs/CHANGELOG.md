@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 15.1 technical SEO audit (2026-12-05)
+
+Verified the technical SEO inventory. Enforced the configured production Host, excluded forwarded authority, corrected localized navigation and language switching, used trusted publication chronology for sitemap dates, and cleaned invalid XML text. Added visible-copy metadata fallbacks, explicit social tags and HTML/XML, browser and security regression coverage. Existing schema and live activation gates remain in place. [Acceptance and remaining dependencies](TESTING.md#phase-151-technical-seo-completeness-audit)
+
 ## Phase 15 technical SEO (2026-12-05)
 
 Added configured-origin canonicals, stable locale URLs, per-page pagination metadata, consistent article and breadcrumb JSON-LD, dynamic robots, bounded sitemaps, locale RSS and audited redirect settings. Existing schema and activation gates remain in place. Live crawl and indexing acceptance remain open. Phase 16 has not started. [Technical SEO](SEO.md#phase-15-technical-seo)

@@ -48,7 +48,8 @@ class CategoryController extends Controller
                 is_string($translation->seo_title ?? null) && trim($translation->seo_title) !== '' ? trim($translation->seo_title) : $name,
                 is_string($translation->seo_description ?? null) ? $translation->seo_description : $description,
                 $canonical,
-                PublicSitePresenter::robots(null, null, false)
+                PublicSitePresenter::robots(null, null, false),
+                page: $articles->currentPage(),
             ),
         ]);
     }

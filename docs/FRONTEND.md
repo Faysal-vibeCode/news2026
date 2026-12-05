@@ -2,6 +2,8 @@
 
 ## Phase 15 discovery and metadata
 
+Phase 15.1 keeps the same layout while switching published articles to their localized slugs, hiding unavailable managed menu links, and rendering explicit social card tags. The locale control falls back to the selected-language homepage when a published equivalent is unavailable. [Browser and accessibility scope](TESTING.md#phase-151-technical-seo-completeness-audit)
+
 Existing public templates render canonical, robots, Open Graph and RSS discovery metadata without adding a public navigation surface. Article breadcrumbs use the visible category and headline. Translated card, category and navigation links include the resolved locale. The SEO settings form displays the configured origin and publisher and manages content redirects using the existing admin design. [Technical SEO](SEO.md#phase-15-technical-seo)
 
 ## Phase 14.1 AdSense runtime

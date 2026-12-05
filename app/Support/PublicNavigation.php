@@ -88,6 +88,9 @@ final class PublicNavigation
         if (is_string($routeKey) && isset(self::ROUTE_MAP[$routeKey]) && Route::has(self::ROUTE_MAP[$routeKey])) {
             return PublicUrl::route(self::ROUTE_MAP[$routeKey]);
         }
+        if (is_string($url) && preg_match('~\A/category/([^/?#]+)\z~', $url, $path)) {
+            return PublicUrl::route('category.show', ['slug' => rawurldecode($path[1])]);
+        }
 
         return InputSanitizer::normalizeSafeUrl($url, true, false);
     }

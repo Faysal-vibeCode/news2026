@@ -56,13 +56,14 @@ class ArticleController extends Controller
             'showCategoryPills' => false,
             'meta' => PublicSitePresenter::document(
                 $detail['seo_title'] ?? $detail['headline'],
-                $detail['seo_description'] ?? $detail['summary'],
+                $detail['seo_description'] ?? $detail['summary'] ?? $detail['body_html'],
                 $detail['canonical'],
                 PublicSitePresenter::robots(null, $detail['robots_index'], false),
                 'article',
                 $detail['og_image'] ?? $detail['image_url'],
                 $detail['og_title'],
-                $detail['og_description']
+                $detail['og_description'],
+                $detail['og_image'] !== null ? $article->translations->first()->ogImage?->alt_text : $detail['image_alt'],
             ),
         ]);
     }

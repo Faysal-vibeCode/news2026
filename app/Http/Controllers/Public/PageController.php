@@ -64,6 +64,8 @@ class PageController extends Controller
         }
 
         $title = $heading['title'] !== '' ? $heading['title'] : $routeKey;
+        $parameters = $request->routeIs('pages.custom') ? ['slug' => $page->translations->first()->slug] : [];
+        $canonical = PublicUrl::canonical(PublicUrl::route($request->route()->getName(), $parameters), $heading['canonical']);
 
         return view('frontend.pages.show', [
             'pageTitle' => $title,
@@ -74,8 +76,8 @@ class PageController extends Controller
             'showCategoryPills' => false,
             'meta' => PublicSitePresenter::document(
                 $heading['seo_title'] ?? $title,
-                $heading['seo_description'],
-                PublicUrl::canonical(PublicUrl::route((string) $request->route()->getName(), $request->routeIs('pages.custom') ? ['slug' => $request->route('slug')] : []), $heading['canonical']),
+                $heading['seo_description'] ?? $heading['body_html'],
+                $canonical,
                 PublicSitePresenter::robots($heading['robots'], null, false)
             ),
         ]);

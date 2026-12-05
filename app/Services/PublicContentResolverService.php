@@ -54,8 +54,7 @@ class PublicContentResolverService
                 'category:id,slug,default_name,is_active',
                 'category.translations' => function ($query) use ($locale): void {
                     $query->where('locale', $locale)
-                        ->where('is_active', true)
-                        ->select(['id', 'category_id', 'locale', 'name', 'slug', 'description']);
+                        ->select(['id', 'category_id', 'locale', 'name', 'slug', 'description', 'is_active']);
                 },
                 'featuredMedia:id,disk,storage_key,visibility,alt_text,caption,attribution,width,height,rights_status,mime_type,variants_json,processing_status',
                 'translations' => function ($query) use ($locale): void {
@@ -300,6 +299,8 @@ class PublicContentResolverService
                     $query->where('locale', $locale)->where('is_active', true);
                 },
             ])
+            ->withExists(['translations as localized_slug_match' => fn ($query) => $query->where('locale', $locale)->where('slug', $slug)->where('is_active', true)])
+            ->reorder('localized_slug_match', 'desc')->orderBy('sort_order')->orderBy('id')
             ->first();
     }
 
@@ -401,8 +402,7 @@ class PublicContentResolverService
             'category:id,slug,default_name,is_active',
             'category.translations' => function ($query) use ($locale): void {
                 $query->where('locale', $locale)
-                    ->where('is_active', true)
-                    ->select(['id', 'category_id', 'locale', 'name', 'slug']);
+                    ->select(['id', 'category_id', 'locale', 'name', 'slug', 'is_active']);
             },
             'featuredMedia:id,disk,storage_key,visibility,alt_text,caption,attribution,width,height,rights_status,mime_type,variants_json,processing_status',
             'translations' => function ($query) use ($locale): void {

@@ -63,7 +63,7 @@ final class PublicSitePresenter
     }
 
     /**
-     * @return array{title: string, description: ?string, canonical: string, robots: string, og_type: string, image: ?string, og_title: ?string, og_description: ?string}
+     * @return array{title: string, description: ?string, canonical: string, robots: string, og_type: string, image: ?string, image_alt: ?string, og_title: ?string, og_description: ?string}
      */
     public static function document(
         string $title,
@@ -73,9 +73,14 @@ final class PublicSitePresenter
         string $ogType = 'website',
         ?string $image = null,
         ?string $ogTitle = null,
-        ?string $ogDescription = null
+        ?string $ogDescription = null,
+        ?string $imageAlt = null,
+        int $page = 1,
     ): array {
-        $formattedOgTitle = self::formatTitle($ogTitle);
+        if ($page > 1) {
+            $title .= ' · '.(app()->getLocale() === 'bn' ? 'পৃষ্ঠা ' : 'Page ').$page;
+        }
+        $publicImage = PublicUrl::image($image);
 
         return [
             'title' => self::formatTitle($title) ?? (string) config('app.name'),
@@ -83,8 +88,9 @@ final class PublicSitePresenter
             'canonical' => PublicUrl::origin() !== null ? $canonical : '',
             'robots' => $robots,
             'og_type' => $ogType,
-            'image' => PublicUrl::image($image),
-            'og_title' => $formattedOgTitle,
+            'image' => $publicImage,
+            'image_alt' => $publicImage !== null ? self::socialDescription($imageAlt) : null,
+            'og_title' => self::formatTitle($ogTitle),
             'og_description' => self::socialDescription($ogDescription),
         ];
     }

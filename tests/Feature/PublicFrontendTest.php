@@ -269,6 +269,7 @@ class PublicFrontendTest extends TestCase
         $article = $this->publish($locale, $category, $user, 'Detail Harbor Headline', 'detail-harbor', [
             'is_ai_assisted' => true,
             'ai_disclosure_label' => 'Prepared with newsroom review.',
+            'published_at' => now()->utc()->subHours(2),
             'last_significant_corrected_at' => now()->utc()->subHour(),
             'correction_reason' => 'Corrected the harbor figure.',
         ], [
@@ -433,6 +434,8 @@ class PublicFrontendTest extends TestCase
             'sort_order' => 1,
             'is_enabled' => true,
         ]);
+        $privacy = Page::factory()->create(['route_key' => 'privacy-policy', 'status' => PageStatus::Published]);
+        PageTranslation::factory()->for($privacy)->create(['locale' => $locale->code, 'slug' => 'privacy-policy']);
         NavigationItem::query()->create([
             'menu_group' => 'legal',
             'locale' => $locale->code,

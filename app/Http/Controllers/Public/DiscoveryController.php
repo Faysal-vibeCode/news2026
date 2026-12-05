@@ -70,7 +70,7 @@ final class DiscoveryController
                 $xml->startElement('url');
                 $xml->writeElement('loc', $url);
                 if ($entry instanceof ArticleTranslation) {
-                    $updated = $entry->article->last_significant_corrected_at ?? $entry->article->published_at;
+                    $updated = $entry->article->significantCorrectionAt() ?? $entry->article->published_at;
                     $xml->writeElement('lastmod', $updated->toAtomString());
                 }
                 $xml->endElement();
@@ -90,9 +90,9 @@ final class DiscoveryController
         return $this->xml('rss', null, function (XMLWriter $xml) use ($entries, $locale, $default, $settings): void {
             $xml->writeAttribute('version', '2.0');
             $xml->startElement('channel');
-            $xml->writeElement('title', $settings['site.brand_name'] ?? config('app.name'));
+            $xml->writeElement('title', $this->xmlText($settings['site.brand_name'] ?? config('app.name')));
             $xml->writeElement('link', PublicUrl::route('home', [], $locale, $default));
-            $xml->writeElement('description', $settings['site.default_meta_description'] ?? 'Recent published articles');
+            $xml->writeElement('description', $this->xmlText($settings['site.default_meta_description'] ?? 'Recent published articles'));
             $xml->writeElement('language', $locale);
             foreach ($entries as $entry) {
                 $url = $this->entryUrl($entry, $locale, $default);
@@ -100,12 +100,12 @@ final class DiscoveryController
                     continue;
                 }
                 $xml->startElement('item');
-                $xml->writeElement('title', $entry->headline);
+                $xml->writeElement('title', $this->xmlText($entry->headline));
                 $xml->writeElement('link', $url);
                 $xml->writeElement('guid', $url);
                 $xml->writeElement('pubDate', $entry->article->published_at->toRssString());
                 if ($entry->summary) {
-                    $xml->writeElement('description', strip_tags($entry->summary));
+                    $xml->writeElement('description', $this->xmlText(strip_tags(str_replace(['<br>', '</p>'], ' ', $entry->summary))));
                 }
                 $xml->endElement();
             }
@@ -119,7 +119,7 @@ final class DiscoveryController
             'articles' => ArticleTranslation::query()->select(['id', 'article_id', 'slug', 'headline', 'summary', 'canonical_url'])
                 ->where('locale', $locale)->where('verification_status', VerificationStatus::Verified)->where('robots_index', true)
                 ->whereHas('article', fn (Builder $article) => $article->publiclyVisible())
-                ->with('article:id,content_type,published_at,last_significant_corrected_at'),
+                ->with(['article' => fn ($article) => $article->publiclyVisible()->select(['id', 'content_type', 'published_at', 'last_significant_corrected_at'])]),
             'categories' => CategoryTranslation::query()->select(['id', 'slug'])->where('locale', $locale)->where('is_active', true)
                 ->whereHas('category', fn (Builder $category) => $category->where('is_active', true)),
             'pages' => PageTranslation::query()->select(['id', 'page_id', 'slug', 'canonical_url'])->where('locale', $locale)
@@ -127,12 +127,16 @@ final class DiscoveryController
                 ->whereHas('page', fn (Builder $page) => $page->where('status', PageStatus::Published)
                     ->where(fn (Builder $routes) => $routes->whereIn('route_key', array_diff(PublicNavigation::routeKeys(), ['search']))
                         ->orWhere('route_key', 'like', 'page.%')))
-                ->with('page:id,route_key'),
+                ->with(['page' => fn ($page) => $page->where('status', PageStatus::Published)->select(['id', 'route_key'])]),
         };
     }
 
     private function entryUrl(ArticleTranslation|CategoryTranslation|PageTranslation $entry, string $locale, string $default): ?string
     {
+        if (($entry instanceof ArticleTranslation && $entry->article === null)
+            || ($entry instanceof PageTranslation && $entry->page === null)) {
+            return null;
+        }
         $url = match (true) {
             $entry instanceof ArticleTranslation => PublicUrl::route($entry->article->content_type === ArticleContentType::Blog ? 'blog.show' : 'news.show', ['slug' => $entry->slug], $locale, $default),
             $entry instanceof CategoryTranslation => PublicUrl::route('category.show', ['slug' => $entry->slug], $locale, $default),
@@ -141,6 +145,11 @@ final class DiscoveryController
         };
 
         return PublicUrl::canonical($url, $entry->canonical_url ?? null, $locale) === $url ? $url : null;
+    }
+
+    private function xmlText(string $value): string
+    {
+        return preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $value) ?? '';
     }
 
     private function xml(string $element, ?string $namespace, Closure $content, string $type = 'application/xml'): Response

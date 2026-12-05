@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 15.1 SEO database verification
+
+The audit reused the article, translation, page, category, settings, navigation and redirect entities. Development and isolated testing matched at 24 migrations, 52 physical tables and 76 foreign keys with zero detected orphan relationships. The ERD requires no update. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)
+
 ## Phase 14.2 verified development schema
 
 Local `news_app_dev` and isolated `news_app_test` each have 24 applied migrations and 52 InnoDB tables. Phase 14.2 applied `000119` and `000120` to development in batch 10 after a verified restore. All 91 pre-existing records matched, and 76 foreign-key relationships passed orphan checks on both schemas. The two new sidebar placements are inactive, and the four reporting tables and campaign inventory are empty. [Recovery and comparison evidence](TESTING.md#phase-142-development-synchronization-and-handover) · [Advertising and reporting ERD](ERD.md#phase-142-physical-verification)

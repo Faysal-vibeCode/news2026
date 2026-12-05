@@ -1,5 +1,88 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 15.1 technical SEO completeness audit
+
+The local audit applies the 55-item owner inventory. Phase 15 overall remains partial pending live origin, Search Console and policy verification. Phase 16 remains ready for separate authorization and has not started. Google News sitemap and reciprocal hreflang remain Phase 17 work.
+
+| Baseline | Fresh Phase 15.1 result |
+|---|---|
+| Runtime and schema | Laravel 13.45.0, PHP 8.5.13 and MySQL 8.4.9. Development and isolated test matched at 24 migrations, 52 tables and 76 foreign keys. Zero orphan relationships detected. |
+| Pre-change full regression | 226 tests and 3,567 assertions passed in 57.820 seconds on isolated MySQL. |
+| Final full regression | 232 tests and 3,616 assertions passed in 57.467 seconds on isolated MySQL. Changed PHP syntax, scoped Pint, Composer validation and platform requirements, Blade and route compilation passed. |
+| Defect reproduction | Four focused tests failed before correction. A trusted proxy's forwarded host affected request-derived links. The language switch reused the previous locale and slug. Discovery accepted an impossible correction date. Public navigation linked to an unpublished page. Retests also covered invalid locale input in a session, alternate-port returns, RSS control characters, and visible-copy metadata. The legacy menu fixture was updated to supply a published translation before asserting the public link. |
+| Development preservation | No schema or ERD change. The development comparison retained the same 91 pre-migration record fingerprints and application key fingerprint from the Phase 14.2 evidence. Browser fixtures used the isolated test schema and did not activate live providers. |
+
+**Real browser.** Chromium 159.0.8154.6 passed nine workflows, 16 responsive checks at 320–1920 CSS pixels, and a same-origin crawl of 15 fixture links. It verified saved SEO fields in public output, the media controls, redirect creation and disablement, external redirect rejection, locale switching, discovery, noindex, ads.txt, consent cache headers and HTTP 419 without a CSRF token. There were zero JavaScript errors, external requests or HTTP 5xx responses. Browser evidence is private under `storage/app/phase15-1/`. The QA listener and fixtures were cleaned up. Firefox and WebKit were unavailable. Physical devices were outside the run.
+
+“Tested” means isolated or local evidence for the specified application scope. “Partial” identifies a remaining scope boundary or an editorial input requirement. [Implementation and official sources](SEO.md#phase-151-audit-corrections)
+
+| Requirement | Existing Implementation | Correction | Verification Evidence | Final Status | Remaining Action |
+|---|---|---|---|---|---|
+| 01. Trusted canonical origin | `APP_URL` origin centralizes document and discovery links. | Use the same exact origin for locale returns and the production request boundary. | Canonical and host regression. | Tested | Supply and verify the production HTTPS origin. |
+| 02. Host-header injection | Canonical tags were protected. Request-derived links still depended on Host. | Reject a mismatched production host with 400. | Accepted configured host and rejected mismatched direct Host. | Tested | Verify upstream host handling on the authorized deployment. |
+| 03. Forwarded-host validation | Framework could consume forwarded authority for trusted proxies. | Exclude forwarded host and standardized forwarded authority from trusted header flags. | Trusted-proxy spoof fixture confirmed approved URL and rejected forged authority. | Tested | Verify deployed proxy addresses and HTTPS forwarding. |
+| 04. Canonical normalization | Same-origin overrides and supported query keys. | Custom page canonicals use the persisted localized slug. | Case-variant custom URL and tracking-free pagination assertions. | Tested | — |
+| 05. Self-referencing canonicals | Eligible routes emit fallback canonicals and validate public override targets. | Retain validated editorial exceptions. | Article, custom page, listing and malicious override fixtures. | Tested | — |
+| 06. Unique titles | Stored titles and content fallbacks. | Distinguish pagination titles by page number. | Rendered metadata and pagination tests. | Tested for generated titles | Review intentionally repeated editorial overrides. |
+| 07. Unique descriptions | Stored SEO descriptions and article summaries. | Use visible published body copy for missing descriptions on supported pages and articles. | About-page HTML supplied a distinct description. | Partial for editorial coverage | Supply distinct copy for empty categories or repeated editorial descriptions. |
+| 08. Article metadata | Article, byline and content metadata. | Use visible body fallback and eligible image alt for social preview. | News/blog, private-image and social metadata regressions. | Tested | — |
+| 09. Category metadata | Active translation supplies title and description. | Exact localized slug takes precedence over a legacy base-slug collision. | Localized routing and category rendering tests. | Tested | Editorial description where needed. |
+| 10. Homepage metadata | Approved page, site defaults and brand fallbacks. | Preserve existing settings and cache behavior. | SEO settings save then read public metadata. | Tested | — |
+| 11. Legal and informational metadata | Published translations supply heading and SEO. | Use visible body fallback and remove links to unpublished entries. | Draft versus published About and public legal regressions. | Tested | Publish approved legal copy when available. |
+| 12. Slug generation and validation | CMS validates localized slug syntax and reserves published URLs. | Normalize rendered canonical casing to the persisted value. | CMS slug, revision and custom URL tests. | Tested | — |
+| 13. Duplicate URL prevention | Canonical, uniqueness constraints and explicit locale queries. | Resolve localized category conflicts deterministically. | Alias, duplicate canonical, query and category fixtures. | Tested | Host aliases need authorized deployment configuration. |
+| 14. Secure internal redirects | Stored redirects validate type, locale and public destination. | Locale return also validates exact origin, safe path and published equivalent. | External, alternate-port, private, missing and valid redirects. | Tested | — |
+| 15. Redirect loop prevention | Source-to-self rejection. | Preserve direct public target requirement. | Self-loop and recursive mapping fixtures. | Tested | — |
+| 16. Redirect chain prevention | Missing targets cannot resolve through other redirects. | Preserve direct lookup. | Chain fixture returns 404. | Tested | — |
+| 17. Pagination | Real links and separate page canonicals. | Add per-page titles. | Valid pages, 400 for malformed values and 404 for out-of-range pages. | Tested | — |
+| 18. Search noindex | Search metadata excludes index. | Preserve search query behavior. | Production search fixture checks noindex/follow while canonical omits search term. | Tested | — |
+| 19. Robots metadata | Route and editorial directives. | Preserve private and non-production restrictions. | Production/non-production, search and preview regression. | Tested | — |
+| 20. Environment-aware robots.txt | Dynamic route advertises HTTPS sitemap only in production. | Apply the same host boundary as other production routes. | Local and production-mode robots tests. | Tested | Verify the served production file. |
+| 21. Non-production indexing | Meta and response headers, with protected previews. | Preserve noindex even when discovery is reachable for local QA. | Browser metadata, header and route checks. | Tested | Keep deployed staging access restricted. |
+| 22. XML sitemap | Existing locale/resource index and chunks. | Keep discovery on eligible live records. | Real XML parse for index and children. | Tested | — |
+| 23. Sitemap XML validity | XMLWriter and escaped URL output. | Guard missing parents and clean legacy XML text for RSS. | Parsed namespaced sitemap and RSS with reserved characters. | Tested | — |
+| 24. Sitemap splitting | 1,000 URLs per shard. | Exercise the boundary with a populated fixture. | 1,001 URLs split into 1,000 and one. An unavailable third shard returned 404. | Tested | Monitor actual volume in production. |
+| 25. Sitemap lastmod | Publication and significant correction dates. | Reject correction dates outside publication-to-now. | Persisted real correction and malformed future date fixtures. | Tested | Non-article entries omit lastmod where change evidence is unavailable. |
+| 26. Sitemap eligibility | Shared public scope excludes unpublished and nonindexable material. | Recheck public parent during eager load. | Draft, future, unverified, withdrawn, expired, noindex and duplicates absent. | Tested | — |
+| 27. RSS | Up to 50 recent indexable articles in selected locale. | Base feed resolves default language independently of session. | Default and translated feeds parsed under a non-default session. | Tested | — |
+| 28. RSS XML and discovery | RSS 2.0 endpoint and HTML alternate. | Strip XML-invalid controls from text. | XML escaping, parser and browser response. | Tested | — |
+| 29. Stable locale URLs | Explicit non-default `?locale=CODE` links. | Switch between verified localized slugs and update links from localized category configuration. | Bengali link and cross-language article navigation. | Tested | Reciprocal hreflang stays Phase 17. |
+| 30. Session-independent access | Explicit locale overrides session. | Reject malformed locale even with a valid stored preference. | Locale array, wrong locale, cookie-free and explicit English/Bengali tests. | Tested | — |
+| 31. HTML language | Resolved locale sets the document language and direction. | Preserve renderer. | Chromium and feature assertions on `lang`. | Tested | — |
+| 32. NewsArticle | Server-rendered article JSON-LD. | Shared validated correction timestamp. | Parsed real browser and feature JSON-LD. | Tested | — |
+| 33. BlogPosting | Blog article type drives JSON-LD. | Preserve type and visibility check. | Parsed BlogPosting and private canonical fixture. | Tested | — |
+| 34. Publisher information | Explicit owner-confirmed publisher setting. | Preserve omission when unset. | Both configured and omitted publisher cases. | Tested | Owner to supply verified production identity when available. |
+| 35. Author attribution | Real stored author is visible and supplies JSON-LD. | Preserve identity source. | Visible byline and parsed matching author. | Tested | — |
+| 36. Breadcrumbs | Article/category breadcrumb from visible hierarchy. | Suppress ineligible category targets. | Public breadcrumb and private preview regression. | Tested | — |
+| 37. Publication/modification dates | Stored publication and significant correction fields. | Share chronology checks across HTML, JSON-LD and XML. | Valid correction and future-date rejection tests. | Tested | — |
+| 38. JSON-LD consistency | Approved copy, canonical and visible public fields. | Keep breadcrumb destinations and dates aligned. | Parsed metadata, draft-exclusion and private-preview tests. | Tested | — |
+| 39. Open Graph | Canonical OG URL, titles, descriptions and images. | Include eligible image alt metadata when available. | Canonical-to-OG agreement and media regression. | Tested | — |
+| 40. Social cards | Twitter card type with OG fallback. | Emit explicit title, description and eligible image fields. | Rendered social metadata and SEO settings checks. | Tested | External social preview behavior needs its own authorization. |
+| 41. Alternative text | Stored alt text for rights-cleared images. | Reuse eligible alt text in social tags. | Media and public image tests. | Tested | — |
+| 42. Dimensions and variants | Existing responsive picture component and derivative manifest. | Preserve existing delivery. | Media variant and responsive checks. | Tested locally | Live R2/CDN verification remains pending. |
+| 43. LCP image loading | Existing eager/high-priority lead image and lazy secondary images. | Preserve current strategy. | Rendered priority attributes and responsive regressions. | Tested for markup | Field LCP stays in Phase 18. |
+| 44. Image metadata/attribution | Approved captions and attribution in visible figures. | Preserve media rights and visibility gates. | CMS and media renderer checks. | Tested | — |
+| 45. Internal linking | SSR anchors and stored navigation. | Hide unavailable legal pages and disabled category targets. Resolve translated category destinations. | Draft/published navigation fixture and Chromium link crawl. | Tested for managed links | — |
+| 46. Broken-link detection | Manual local smoke coverage. | Crawl fixture links from homepage, category and article. | Same-origin link responses and archived/unavailable route tests. | Tested for the isolated fixture | Production and arbitrary editor-authored links require a live audit. |
+| 47. Crawlable SSR | Blade renders visible copy without JavaScript. | Preserve baseline. | HTTP body assertions and real Chromium. | Tested | — |
+| 48. HTTP response codes | Framework error views and explicit routes. | Add audit coverage for mismatched production host, locale and pagination. | 200, redirect codes, 400, 403, 404, 419, 429, 500 and 503 across existing and targeted tests. | Tested | — |
+| 49. Soft 404 prevention | Ineligible articles and absent pages return 404. | Remove corresponding managed navigation entries. | Browser and fixture missing routes return HTTP 404. | Tested | D09 permanent removal and HTTP 410 stay deferred. |
+| 50. Admin authorization | Existing settings permission and session middleware. | Preserve role boundary. | Guest rejection, editor denied and owner accepted. | Tested | — |
+| 51. Form validation and audit | Validated SEO settings and redirect upsert audited. | Retest real forms and reject external destinations. | Form and redirect create/disable evidence, plus database audit assertion. | Tested | — |
+| 52. Persistence and cache | Existing settings, navigation and redirects tables. | Invalidate public menu cache after category writes or deletion. | Database persistence, public readback and cache fixture. | Tested | — |
+| 53. Search Console readiness | HTTPS environment, sitemap and operator instructions. | Document exact origin, ownership, XMLWriter, proxy and validation steps. | Local routes and release checklist verified. | Live verification blocked | Owner ownership/access and approved production validation. |
+| 54. Ads and consent | Existing master and provider gates plus private preferences. | Preserve advertising and cache behavior. | Full regression and local ads.txt/consent browser checks. | Tested locally | Live advertising and CMP remain separate dependencies. |
+| 55. Publication and retention | Existing revision boundaries, eligibility and D09 gate. | Recheck eligibility when serializing discovery. | Draft/future/withdrawn/expired and full publication/retention regressions. | Tested locally | D09 executor remains deferred. |
+
+**Files and boundaries.** The database and ERD require no changes. Owner and live dependencies remain in the [Phase 09–15 dependency register](#u-consolidated-phase-0914-dependency-register).
+
+| Action | Files |
+|---|---|
+| Created | `app/Http/Middleware/EnsureCanonicalHost.php` |
+| Runtime | `bootstrap/app.php`, public `ArticleController.php`, `CategoryController.php`, `DiscoveryController.php`, `ListingController.php`, `LocaleController.php`, `PageController.php`, `EnsureLocaleContext.php`, `Article.php`, `AdminWebsiteSettingsService.php`, `CategoryCmsService.php`, `PublicContentResolverService.php`, `SiteConfigurationService.php`, `PublicArticlePresenter.php`, `PublicNavigation.php`, `PublicSitePresenter.php`, `PublicUrl.php`, `resources/views/layouts/frontend.blade.php` |
+| Regression | `tests/Feature/TechnicalSeoTest.php`, `PublicFrontendTest.php`, `AdminDashboardTest.php` |
+| Documentation | `SEO.md`, `SEARCH_OPTIMIZATION.md`, `ARCHITECTURE.md`, `FRONTEND.md`, `BACKEND.md`, `SECURITY.md`, `DATABASE.md`, `TESTING.md`, `TASKS.md`, `CHANGELOG.md`, `DEPLOYMENT.md` |
+
 ## Phase 15 technical SEO
 
 Phase 15 implements the independently authorized local technical SEO scope. Live crawl, indexing and production acceptance remain open, and Phase 16 has not started. The separately referenced Master Implementation Prompt was unavailable. Implementation follows the supplied technical priorities and project documentation, which assigns RSS to Phase 15.
@@ -562,7 +645,7 @@ This is the current dependency register for Phases 09–15. Earlier phase regist
 | AdSense reporting | The owner requests read-only reporting. Isolated OAuth, encrypted grants, typed reports and manual synchronization are implemented. Actual account connection is disabled. | Obtain live authorization and verify dedicated OAuth credentials, exact callback, approved account and readonly scope. | 14.1 |
 | Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
-| Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the deployed origin and cache behavior, supply the verified publisher name if desired, and verify Search Console ownership before authorized sitemap submission | 15 |
+| Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the canonical Host, actual trusted proxies, HTTPS, rewrite/cache behavior and discovery endpoints. Supply the verified publisher name and verify Search Console ownership before authorized submission. | 15–15.1 |
 | D10 crawler policy and Phase 17 discovery | Owner crawler policy and later implementation pending | Approve AI crawler directives. Verify eligible Google News sitemap and reciprocal hreflang under Phase 17 authorization. | 15/17 |
 
 ### V. Phase 13 acceptance matrix

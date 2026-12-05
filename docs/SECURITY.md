@@ -2,6 +2,8 @@
 
 ## Phase 15 crawler and redirect controls
 
+Phase 15.1 rejects a different production Host with HTTP 400 and excludes forwarded authority from trusted request headers. The language return validates the configured scheme, hostname and port before resolving a safe public path. Private CMS, evidence, media and provider credentials remain outside discovery output. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)
+
 Public metadata uses the configured canonical origin rather than request host headers. Private previews omit structured data and retain noindex/no-store. Article and translation eligibility protect XML/RSS output. Redirects validate the scheme-free path and same-language published target and stop before following a chain. Existing settings permissions, CSRF, throttling and audit logging govern redirect writes. D09 removal and HTTP 410 remain disabled. [Technical SEO](SEO.md#phase-15-technical-seo)
 
 ## Phase 14.2 recovery and activation controls

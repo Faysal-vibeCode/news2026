@@ -55,9 +55,10 @@ class ListingController extends Controller
             'emptyMessage' => $page?->sections->firstWhere('section_key', 'content')?->settings_json['empty_message'] ?? 'No published articles are available.',
             'meta' => PublicSitePresenter::document(
                 is_array($headingData) ? ($headingData['seo_title'] ?? $heading) : $heading,
-                is_array($headingData) ? $headingData['seo_description'] : null,
+                $headingData['seo_description'] ?? $headingData['body_html'] ?? null,
                 $articles->currentPage() === 1 ? PublicUrl::canonical($canonical, $headingData['canonical'] ?? null) : $canonical,
-                PublicSitePresenter::robots(is_array($headingData) ? $headingData['robots'] : null, null, false)
+                PublicSitePresenter::robots($headingData['robots'] ?? null, null, false),
+                page: $articles->currentPage(),
             ),
         ]);
     }

@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 15.1 technical SEO audit
+
+The isolated audit covers 55 requirements. Host authority, language switching, public navigation, correction dates and XML text were corrected and verified. Phase 15 overall remains partial for production and owner acceptance. Phase 16 is ready for separate authorization and has not started. [Acceptance inventory](TESTING.md#phase-151-technical-seo-completeness-audit)
+
 ## Phase 15 technical SEO
 
 Independent implementation covers canonical and locale URLs, paginated metadata, verified JSON-LD, sitemap and locale RSS, dynamic robots, and audited redirect settings. Live origin, crawler policy and Search Console verification remain owner or production dependencies. Google News sitemap and reciprocal hreflang remain Phase 17. [Phase 15 evidence](TESTING.md#phase-15-technical-seo)

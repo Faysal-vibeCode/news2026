@@ -27,7 +27,9 @@ final class PublicArticlePresenter
             $categoryTranslation = $category->translations->first();
             $categoryName = (string) ($categoryTranslation->name ?? $category->default_name);
             $categorySlug = (string) ($categoryTranslation->slug ?? $category->slug);
-            $categoryUrl = $categorySlug !== '' ? PublicUrl::route('category.show', ['slug' => $categorySlug], $locale) : null;
+            $categoryUrl = $categorySlug !== '' && $categoryTranslation?->is_active !== false
+                ? PublicUrl::route('category.show', ['slug' => $categorySlug], $locale)
+                : null;
         }
 
         $media = $article->featuredMedia;
@@ -85,7 +87,7 @@ final class PublicArticlePresenter
         $card['og_description'] = self::nullableText($translation->og_description ?? null);
         $card['og_image'] = PublicMediaPresenter::publicUrl($translation->ogImage);
         $card['robots_index'] = (bool) ($translation->robots_index ?? true);
-        $card['corrected_at'] = $article->last_significant_corrected_at;
+        $card['corrected_at'] = $article->significantCorrectionAt();
         $card['correction_reason'] = self::nullableText($article->correction_reason);
         $card['ai_disclosure'] = $article->is_ai_assisted
             ? (self::nullableText($article->ai_disclosure_label) ?? 'This article was prepared with AI assistance.')
@@ -133,8 +135,8 @@ final class PublicArticlePresenter
             $data['image'] = [$image];
         }
 
-        if ($article->last_significant_corrected_at !== null) {
-            $data['dateModified'] = $article->last_significant_corrected_at->toAtomString();
+        if ($card['corrected_at'] !== null) {
+            $data['dateModified'] = $card['corrected_at']->toAtomString();
         }
 
         if (is_string($publisher = config('seo.publisher_name')) && trim($publisher) !== '') {
@@ -154,6 +156,7 @@ final class PublicArticlePresenter
 
     public static function metaDescription(?string $text): ?string
     {
+        $text = preg_replace('~</(?:p|div|li|h[1-6])\s*>|<br\s*/?>~i', ' ', (string) $text);
         $plain = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $text)) ?? '');
         if ($plain === '') {
             return null;

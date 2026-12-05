@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ArticleContentType;
 use App\Enums\ArticleStatus;
 use App\Enums\VerificationStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -77,6 +78,15 @@ class Article extends Model
                 $query->whereNull('story_expires_at')
                     ->orWhere('story_expires_at', '>', now());
             });
+    }
+
+    public function significantCorrectionAt(): ?CarbonInterface
+    {
+        $correction = $this->last_significant_corrected_at;
+
+        return $correction && $this->published_at && $correction->betweenIncluded($this->published_at, now())
+            ? $correction
+            : null;
     }
 
     public function author(): BelongsTo

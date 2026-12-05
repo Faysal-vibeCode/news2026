@@ -1,5 +1,15 @@
 # Technical, On-Page & News SEO
 
+## Phase 15.1 audit corrections
+
+Production requests require the hostname configured in `APP_URL`. Trusted proxies may supply client IP, HTTPS and port metadata. Forwarded host and standardized Forwarded authority are excluded. The language switch validates the exact previous origin, resolves a verified equivalent article, localized category or published page, and falls back to the selected-language homepage when no equivalent exists. The default RSS feed is session-independent. Discovery still uses explicit locale query URLs and leaves reciprocal hreflang to Phase 17.
+
+Titles distinguish pagination pages. Descriptions fall back to visible published text where a page has no manual description or article summary. Editorial overrides can repeat and empty categories can lack suitable copy. Custom page canonicals use the stored slug. Managed navigation excludes unavailable legal pages and resolves localized category links. Corrected dates used in article HTML, JSON-LD and sitemap XML must fall between publication and the current time.
+
+The live Search Console property, D10 crawler policy, and production origin, rewrite and cache verification remain open. No sitemap was submitted and no indexing or ranking result was measured. [55-item acceptance inventory](TESTING.md#phase-151-technical-seo-completeness-audit)
+
+Official guidance reviewed on 2026-12-05. [Google crawling and indexing](https://developers.google.com/search/docs/crawling-indexing) · [Meta descriptions](https://developers.google.com/search/docs/appearance/snippet) · [Sitemap limits and dates](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [Google structured data](https://developers.google.com/search/docs/appearance/structured-data) · [Schema.org NewsArticle](https://schema.org/NewsArticle) · [Laravel request and proxy settings](https://laravel.com/docs/13.x/requests#configuring-trusted-proxies) · [Search Console ownership verification](https://support.google.com/webmasters/answer/9008080)
+
 ## Phase 15 technical SEO
 
 Public canonicals and Open Graph URLs use the configured `APP_URL` origin. The application preserves the base paths for the default language and uses an explicit `?locale=CODE` for translated URLs. Translated links work without an existing locale session. Existing session-based navigation remains compatible. Session-dependent translated responses use private, no-store. Subsequent listing pages use their own canonical and drop unrelated parameters. Malformed page values return 400, and out-of-range pages return 404. Editorial canonical overrides are constrained to the exact configured origin and an eligible public destination.

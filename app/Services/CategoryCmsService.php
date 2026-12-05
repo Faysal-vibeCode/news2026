@@ -13,7 +13,10 @@ use Illuminate\Validation\ValidationException;
 
 class CategoryCmsService
 {
-    public function __construct(private readonly AuditLogService $audit) {}
+    public function __construct(
+        private readonly AuditLogService $audit,
+        private readonly SiteConfigurationService $site,
+    ) {}
 
     public static function version(Category $category): string
     {
@@ -50,6 +53,7 @@ class CategoryCmsService
             $category->save();
             $category->translations()->updateOrCreate(['locale' => $data['locale']], Arr::only($data, ['name', 'slug', 'description', 'seo_title', 'seo_description']) + ['is_active' => $data['translation_active']]);
             $this->audit->record('category.saved', 'category', $category->id, ['locale' => $data['locale']], $actor->id);
+            DB::afterCommit(fn () => $this->site->invalidateAllPublicConfigCaches());
 
             return $category->refresh();
         }, 3);
@@ -68,6 +72,7 @@ class CategoryCmsService
             }
             $this->audit->record('category.deleted', 'category', $category->id, [], $actor->id);
             $category->delete();
+            DB::afterCommit(fn () => $this->site->invalidateAllPublicConfigCaches());
         });
     }
 }

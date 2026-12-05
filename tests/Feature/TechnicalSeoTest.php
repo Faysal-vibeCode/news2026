@@ -4,17 +4,25 @@ namespace Tests\Feature;
 
 use App\Enums\ArticleContentType;
 use App\Enums\ArticleStatus;
+use App\Enums\PageStatus;
 use App\Enums\VerificationStatus;
+use App\Http\Middleware\EnsureLocaleContext;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
+use App\Models\Category;
 use App\Models\CategoryTranslation;
 use App\Models\Locale;
+use App\Models\NavigationItem;
+use App\Models\Page;
+use App\Models\PageTranslation;
 use App\Models\Permission;
 use App\Models\Redirect;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\SiteConfigurationService;
 use Database\Seeders\FoundationReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -91,7 +99,9 @@ final class TechnicalSeoTest extends TestCase
         $this->get('/rss.xml?locale=bn')->assertSee('/news/local-news?locale=bn', false)->assertDontSee('public-news', false);
         $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /admin')->assertDontSee('Sitemap:');
         app()['env'] = 'production';
-        $this->get('https://untrusted.example/robots.txt')->assertSee('Sitemap: '.self::ORIGIN.'/sitemap.xml');
+        $this->get(self::ORIGIN.'/robots.txt', ['X-Forwarded-Host' => 'untrusted.example'])
+            ->assertSee('Sitemap: '.self::ORIGIN.'/sitemap.xml');
+        $this->get('https://untrusted.example/robots.txt')->assertStatus(400);
     }
 
     public function test_paginated_urls_normalize_unrelated_parameters_and_keep_their_own_canonical(): void
@@ -101,9 +111,11 @@ final class TechnicalSeoTest extends TestCase
         }
         $this->get('/all-news?page=2&utm_source=fixture')->assertOk()
             ->assertSee('<link rel="canonical" href="'.self::ORIGIN.'/all-news?page=2">', false)
+            ->assertSee('All News · Page 2', false)
             ->assertDontSee('utm_source', false);
         $this->get('/all-news?page=1')->assertOk()
-            ->assertSee('<link rel="canonical" href="'.self::ORIGIN.'/all-news">', false);
+            ->assertSee('<link rel="canonical" href="'.self::ORIGIN.'/all-news">', false)
+            ->assertDontSee('All News · Page 1', false);
         $this->get('/all-news?page=3')->assertNotFound();
         $this->get('/all-news?page[]=2')->assertStatus(400);
     }
@@ -169,6 +181,127 @@ final class TechnicalSeoTest extends TestCase
         $this->get('/news/old-link')->assertNotFound();
         $this->assertDatabaseCount('redirects', 1);
         $this->assertDatabaseHas('audit_logs', ['action' => 'seo.redirect.saved', 'actor_id' => $owner->id]);
+    }
+
+    public function test_audit_production_host_and_forwarded_host_boundary(): void
+    {
+        app()['env'] = 'production';
+        TrustProxies::at('127.0.0.1');
+        try {
+            $this->get(self::ORIGIN.'/', ['X-Forwarded-Host' => 'wrong.example'])
+                ->assertOk()
+                ->assertSee('<link rel="canonical" href="'.self::ORIGIN.'/">', false)
+                ->assertDontSee('wrong.example', false);
+            $this->get('https://wrong.example/robots.txt', ['X-Forwarded-Host' => 'newspaper.example'])->assertStatus(400);
+        } finally {
+            TrustProxies::flushState();
+        }
+    }
+
+    public function test_audit_language_switch_resolves_an_equivalent_and_drops_unsafe_return_origins(): void
+    {
+        $story = $this->article('english-slug', 'en')->article;
+        ArticleTranslation::factory()->for($story)->create([
+            'locale' => 'bn', 'slug' => 'bangla-slug', 'verification_status' => VerificationStatus::Verified,
+        ]);
+        $this->from(self::ORIGIN.'/news/english-slug?locale=en')
+            ->post(self::ORIGIN.'/locale', ['locale' => 'bn'])
+            ->assertRedirect(self::ORIGIN.'/news/bangla-slug?locale=bn');
+        $this->withSession([EnsureLocaleContext::SESSION_KEY => 'bn'])
+            ->get(self::ORIGIN.'/news/bangla-slug?locale[]=en')->assertNotFound();
+        $this->get(self::ORIGIN.'/news/english-slug?locale=en')->assertOk()->assertSee('lang="en"', false);
+        $this->from('http://newspaper.example:8080/news/english-slug')
+            ->post(self::ORIGIN.'/locale', ['locale' => 'bn'])
+            ->assertRedirect(self::ORIGIN.'/?locale=bn');
+    }
+
+    public function test_audit_sitemap_dates_and_feed_text_survive_legacy_control_characters(): void
+    {
+        $entry = $this->article('fresh-news', 'en');
+        $entry->update(['headline' => "Clean & useful\x01", 'summary' => "First\x07 <b>paragraph</b>"]);
+        $article = $entry->article;
+        $article->update(['last_significant_corrected_at' => now()->addDay()]);
+        $this->article('stale-story', 'en')->article->update(['story_expires_at' => now()->subMinute()]);
+        $this->article('withdrawn-story', 'en')->article->update(['status' => ArticleStatus::Withdrawn]);
+
+        $sitemap = simplexml_load_string($this->get('/sitemaps/en/articles/1.xml')->assertOk()->getContent());
+        $this->assertCount(1, $sitemap->url);
+        $this->assertSame($article->published_at->toAtomString(), (string) $sitemap->url[0]->lastmod);
+
+        $feed = $this->withSession([EnsureLocaleContext::SESSION_KEY => 'bn'])->get('/rss.xml')->assertOk();
+        $rss = simplexml_load_string($feed->getContent());
+        $this->assertSame('Clean & useful', (string) $rss->channel->item[0]->title);
+        $this->assertSame('First paragraph', (string) $rss->channel->item[0]->description);
+    }
+
+    public function test_audit_unpublished_legal_links_are_hidden_and_published_copy_supplies_metadata(): void
+    {
+        $page = Page::factory()->create(['route_key' => 'about', 'status' => PageStatus::Draft]);
+        PageTranslation::factory()->for($page)->create([
+            'locale' => 'en', 'title' => 'About the newsroom', 'slug' => 'about',
+            'body_sanitized' => '<p>We publish local reporting.</p><p>Our editors verify sources.</p>',
+            'seo_title' => null, 'seo_description' => null,
+        ]);
+        NavigationItem::query()->create([
+            'menu_group' => 'footer', 'locale' => 'en', 'label' => 'About our newsroom',
+            'route_key' => 'about', 'sort_order' => 1, 'is_enabled' => true,
+        ]);
+        $this->get('/')->assertOk()->assertDontSee('About our newsroom');
+        $page->update(['status' => PageStatus::Published]);
+        app(SiteConfigurationService::class)->invalidatePublicConfigCache('en');
+
+        $this->get('/')->assertOk()->assertSee('href="'.self::ORIGIN.'/about"', false);
+        $this->get('/about')->assertOk()
+            ->assertSee('<meta name="description" content="We publish local reporting. Our editors verify sources.">', false)
+            ->assertSee('<meta name="twitter:title"', false);
+    }
+
+    public function test_audit_custom_and_category_routes_use_the_stored_localized_slug(): void
+    {
+        $page = Page::factory()->create(['route_key' => 'page.local-guide', 'status' => PageStatus::Published]);
+        PageTranslation::factory()->for($page)->create(['locale' => 'en', 'slug' => 'local-guide']);
+        $this->get('/pages/LOCAL-GUIDE')->assertOk()
+            ->assertSee('<link rel="canonical" href="'.self::ORIGIN.'/pages/local-guide">', false);
+
+        Category::factory()->create(['slug' => 'world-desk', 'sort_order' => 1]);
+        $category = Category::factory()->create(['slug' => 'local-desk', 'sort_order' => 2]);
+        CategoryTranslation::query()->create([
+            'category_id' => $category->id, 'locale' => 'bn', 'name' => 'Localized desk',
+            'slug' => 'world-desk', 'is_active' => true,
+        ]);
+        NavigationItem::query()->create([
+            'menu_group' => 'header', 'locale' => 'bn', 'label' => 'Local desk',
+            'url' => '/category/local-desk', 'sort_order' => 1, 'is_enabled' => true,
+        ]);
+        $this->get('/?locale=bn')->assertOk()->assertSee('href="'.self::ORIGIN.'/category/world-desk?locale=bn"', false);
+        $this->get('/category/world-desk?locale=bn')->assertOk()->assertSee('Localized desk');
+    }
+
+    public function test_audit_sitemap_splits_after_one_thousand_urls_and_serializes_persisted_dates(): void
+    {
+        $entry = $this->article('first-batch-entry', 'en');
+        $article = $entry->article;
+        $article->update(['last_significant_corrected_at' => now()->subSeconds(15)]);
+        $articles = array_fill(0, 1000, [
+            'author_id' => $article->author_id, 'category_id' => $article->category_id,
+            'status' => 'published', 'verification_status' => 'verified', 'published_at' => $article->published_at,
+        ]);
+        Article::query()->insert($articles);
+        foreach (Article::query()->whereKeyNot($article->id)->orderBy('id')->pluck('id')->chunk(250) as $ids) {
+            ArticleTranslation::query()->insert($ids->map(fn ($id) => [
+                'article_id' => $id, 'locale' => 'en', 'slug' => 'shard-fixture-'.$id,
+                'headline' => 'Shard fixture', 'body' => 'Test text', 'verification_status' => 'verified',
+            ])->values()->all());
+        }
+
+        $index = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
+        $this->assertCount(2, $index->sitemap);
+        $first = simplexml_load_string($this->get('/sitemaps/en/articles/1.xml')->assertOk()->getContent());
+        $second = simplexml_load_string($this->get('/sitemaps/en/articles/2.xml')->assertOk()->getContent());
+        $this->assertCount(1000, $first->url);
+        $this->assertCount(1, $second->url);
+        $this->assertSame($article->fresh()->last_significant_corrected_at->toAtomString(), (string) $first->url[0]->lastmod);
+        $this->get('/sitemaps/en/articles/3.xml')->assertNotFound();
     }
 
     private function article(string $slug, string $locale): ArticleTranslation

@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\Media;
 use App\Models\NavigationItem;
 use App\Models\Page;
+use App\Models\PageTranslation;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\Setting;
@@ -306,7 +307,13 @@ class AdminDashboardTest extends TestCase
             ->assertSessionHasErrors('route_key');
         $this->assertSame($before + 1, NavigationItem::query()->count());
 
-        Page::query()->where('route_key', 'about')->update(['status' => PageStatus::Published->value]);
+        $about = Page::query()->where('route_key', 'about')->sole();
+        $about->update(['status' => PageStatus::Published]);
+        $this->actingAs($owner)
+            ->from('/admin/settings/navigation')
+            ->post('/admin/settings/navigation', $this->navigationItem(['label' => 'About Without Translation', 'route_key' => 'about']))
+            ->assertSessionHasErrors('route_key');
+        PageTranslation::factory()->for($about)->create(['locale' => 'en', 'slug' => 'about']);
         $this->actingAs($owner)
             ->post('/admin/settings/navigation', $this->navigationItem(['label' => 'About Desk', 'route_key' => 'about']))
             ->assertSessionHas('status', 'Navigation item saved.');

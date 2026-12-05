@@ -56,7 +56,7 @@ final class PublicUrl
 
     public static function validOverride(?string $url): bool
     {
-        if ($url === null || self::origin() === null || self::base($url) !== self::origin()) {
+        if ($url === null || ! self::sameOrigin($url)) {
             return false;
         }
 
@@ -64,6 +64,13 @@ final class PublicUrl
 
         return ! array_key_exists('query', $parts) && ! array_key_exists('fragment', $parts)
             && self::safePath($parts['path'] ?? '/');
+    }
+
+    public static function sameOrigin(string $url): bool
+    {
+        $origin = self::origin();
+
+        return $origin !== null && self::base($url) === $origin;
     }
 
     private static function isPublicCanonical(string $path, string $locale): bool

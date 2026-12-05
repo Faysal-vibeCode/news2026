@@ -6,6 +6,8 @@ $meta = isset($meta) && is_array($meta) ? $meta : [];
 $publicSite = isset($publicSite) && is_array($publicSite) ? $publicSite : [];
 $adControls = request()->attributes->get('advertising.settings', \App\Services\Advertising\AdSettings::DEFAULTS);
 $adSettings = app(\App\Services\Advertising\AdSettings::class);
+$socialTitle = ($meta['og_title'] ?? null) ?: ($meta['title'] ?? config('app.name'));
+$socialDescription = ($meta['og_description'] ?? null) ?: ($meta['description'] ?? null);
 @endphp
 @if (request()->routeIs('home') && $adControls['verification_authorized'] === true && $adSettings->permitted('site_verification') && ($verificationPublisher = $adSettings->publisher($adControls)))
 <meta name="google-adsense-account" content="{{ $verificationPublisher }}">
@@ -19,9 +21,10 @@ $adSettings = app(\App\Services\Advertising\AdSettings::class);
 @if (! empty($meta['robots']))
 <meta name="robots" content="{{ $meta['robots'] }}">
 @endif
-<meta property="og:title" content="{{ ($meta['og_title'] ?? null) ?: ($meta['title'] ?? config('app.name')) }}">
-@if (! empty(($meta['og_description'] ?? null) ?: ($meta['description'] ?? null)))
-<meta property="og:description" content="{{ ($meta['og_description'] ?? null) ?: $meta['description'] }}">
+<meta property="og:title" content="{{ $socialTitle }}">
+@if ($socialDescription)
+<meta property="og:description" content="{{ $socialDescription }}">
+<meta name="twitter:description" content="{{ $socialDescription }}">
 @endif
 <meta property="og:type" content="{{ $meta['og_type'] ?? 'website' }}">
 @if (! empty($meta['canonical']))
@@ -29,8 +32,14 @@ $adSettings = app(\App\Services\Advertising\AdSettings::class);
 @endif
 @if (! empty($meta['image']))
 <meta property="og:image" content="{{ $meta['image'] }}">
+<meta name="twitter:image" content="{{ $meta['image'] }}">
+@if (! empty($meta['image_alt']))
+<meta property="og:image:alt" content="{{ $meta['image_alt'] }}">
+<meta name="twitter:image:alt" content="{{ $meta['image_alt'] }}">
+@endif
 @endif
 <meta name="twitter:card" content="{{ empty($meta['image']) ? 'summary' : 'summary_large_image' }}">
+<meta name="twitter:title" content="{{ $socialTitle }}">
 @if (\App\Support\PublicUrl::origin() !== null && empty($isPreview))
 <link rel="alternate" type="application/rss+xml" href="{{ \App\Support\PublicUrl::route('seo.feed') }}" title="{{ $publicSite['brand'] ?? config('app.name') }}">
 @endif

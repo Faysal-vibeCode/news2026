@@ -382,9 +382,10 @@ class AdminWebsiteSettingsService
                 $published = Page::query()
                     ->where('route_key', $routeKey)
                     ->where('status', PageStatus::Published)
+                    ->whereHas('translations', fn ($query) => $query->where('locale', $locale))
                     ->exists();
                 if (! $published) {
-                    throw ValidationException::withMessages(['route_key' => 'That page is not published.']);
+                    throw ValidationException::withMessages(['route_key' => 'Publish that page in the selected language first.']);
                 }
             }
             $open = false;
@@ -393,7 +394,9 @@ class AdminWebsiteSettingsService
             if (preg_match('/^[A-Za-z0-9\-]+$/', $slug) !== 1 || strlen($slug) > 200) {
                 throw ValidationException::withMessages(['category_slug' => 'Select an active category.']);
             }
-            if (! Category::query()->active()->where('slug', $slug)->exists()) {
+            if (! Category::query()->active()->where('slug', $slug)
+                ->whereDoesntHave('translations', fn ($query) => $query->where('locale', $locale)->where('is_active', false))
+                ->exists()) {
                 throw ValidationException::withMessages(['category_slug' => 'Select an active category.']);
             }
             $url = '/category/'.$slug;

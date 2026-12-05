@@ -2,6 +2,8 @@
 
 ## Phase 15 URL and discovery endpoints
 
+Phase 15.1 revalidates discovery parent records, excludes invalid correction timestamps and separates RSS from the session locale. Published-state and locale lookups drive managed menu and language destinations. Category saves invalidate that public menu cache after commit. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)
+
 Laravel renders `/robots.txt`, `/sitemap.xml`, bounded sitemap shards and `/rss.xml`. Public article eligibility and translation status constrain discovery and redirect targets. The existing `redirects` table stores same-site mappings with one row per locale and old path. The site-settings permission, CSRF, write throttle and audit log cover redirect updates. [Technical SEO](SEO.md#phase-15-technical-seo)
 
 ## Phase 14.1 reporting administration
