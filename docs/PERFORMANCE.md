@@ -1,5 +1,11 @@
 # Performance & Global Delivery
 
+## Phase 18.1 corrective validation
+
+The matched benchmark compares the actual pre-Phase 18 and Phase 18 commits using isolated revision copies and the same MySQL corpus. SQL tracing runs separately from the uninstrumented workload. The browser report records blocking stylesheet timing, heading or image LCP and a separate interaction observation window. [Phase 18.1 measurements](TESTING.md#phase-181-targeted-performance-validation) · [LCP breakdown](https://web.dev/articles/optimize-lcp) · [Interaction to Next Paint](https://web.dev/articles/inp)
+
+The repository adds negotiated gzip for CSS and JavaScript under `public/assets`. The decoded assets keep the same content and order. An authorized edge can serve its negotiated encoding for the same versioned asset. [Origin and CDN verification](DEPLOYMENT.md#phase-181-static-asset-compression)
+
 ## Phase 18 optimization scope and evidence
 
 Phase 18 keeps the approved layout and uses a populated isolated MySQL newsroom. The baseline and retest use the same fixture records, routes, browser versions, cache scenarios and local network profiles. Browser navigation metrics, bounded interaction observations and production field performance are distinct. [Acceptance and measurements](TESTING.md#phase-18-performance-optimization)

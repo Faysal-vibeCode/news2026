@@ -1,5 +1,7 @@
 # Database Design & Data Dictionary
 
+Phase 18.1 keeps the existing MySQL schema and indexes. The matched repeats cover publication eligibility, localized search and sitemap/RSS reads using the same fixture corpus across builds. [Query and integrity evidence](TESTING.md#phase-181-targeted-performance-validation)
+
 ## Phase 18 read-path optimization
 
 The populated MySQL profiles used the existing publication, category, translation and queue indexes. The changes batch relationship loads and remove redundant search joins. There is no new migration, schema change or ERD change. [Plans and measurements](TESTING.md#phase-18-performance-optimization)

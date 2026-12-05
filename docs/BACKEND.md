@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+Phase 18.1 keeps configuration invalidation tied to successful commits. A cache read failure falls back to the same database projection of public settings and navigation. Neither editorial revision state nor consent is stored in those bundles. [Cache and administration verification](TESTING.md#phase-181-targeted-performance-validation)
+
 Phase 18 batches public branding and homepage presentation reads. Navigation updates rotate the affected old and new locale cache generations after commit. Changing a formerly public setting to private immediately moves readers to a generation without the old value. [Acceptance evidence](TESTING.md#phase-18-performance-optimization)
 
 Phase 17.1 exercised publish, staged correction, approved republish and withdrawal through the existing CMS. The dedicated News XML reflects the current approved headline while retaining the original publication date. No new admin control is required. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)

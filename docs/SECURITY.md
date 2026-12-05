@@ -1,5 +1,7 @@
 # Security, Privacy & Trust Boundaries
 
+Phase 18.1 retires the fixed fallback generation. A late fill of an obsolete bundle stays inaccessible after marker eviction. Gzip is scoped to the static CSS and JavaScript directory so that authenticated or personalized HTML is outside the new filter. [Eviction and response verification](TESTING.md#phase-181-targeted-performance-validation)
+
 Phase 18 caches only filtered public chrome. A delayed cache fill in a retired generation cannot overwrite the generation readers use after a committed change. Article visibility, previews, user sessions, CSRF, advertising consent, and crawler controls retain their existing protections. [Cache design and production bypass](DEPLOYMENT.md#phase-18-production-performance-readiness)
 
 Phase 17.1 verifies production News XML fails closed for a non-HTTPS configured origin and excludes unroutable stored paths. Protected previews, unpublished data and private source evidence retain their visibility boundaries. D09 execution and D10 crawler choices remain gated. [Security regression](TESTING.md#phase-171-news-discover-and-international-seo-audit)

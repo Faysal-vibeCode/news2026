@@ -1,5 +1,7 @@
 # System Architecture
 
+Phase 18.1 keeps the locale-generation cache boundary. A committed configuration change discards the marker. The next read atomically creates a fresh generation on the supported file and database stores. An absent or evicted marker cannot resolve to a fixed default bundle. [Cache verification](TESTING.md#phase-181-targeted-performance-validation)
+
 Phase 18 shares an active-locale snapshot within each request and batches homepage relationship hydration across bounded sections. Cached public settings and navigation use locale-specific generations that rotate after committed changes. Time-sensitive publication and ad eligibility remain live checks. [Performance evidence](TESTING.md#phase-18-performance-optimization)
 
 Phase 17.1 reuses CMS slug validation before News XML and HTML alternate links expose persisted paths. The locale resolver supplies a single effective default. Production News XML requires the configured HTTPS origin. No schema or service dependency is required. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)

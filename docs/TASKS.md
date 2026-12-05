@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 18.1 targeted performance validation
+
+The corrective phase covers matched historical throughput, mobile LCP, cache eviction and isolated Apache asset compression. Phase 18 production acceptance remains partial. Phase 19 is pending separate authorization. [Results and readiness](TESTING.md#phase-181-targeted-performance-validation)
+
 ## Phase 18 performance optimization
 
 Phase 18 is **PARTIALLY COMPLETE** for production and live measurement. The isolated scope covers performance profiling, public read paths, safe cache generations, minified assets, responsive image delivery and browser/load verification. Phase 19 requires separate authorization. [Evidence and dependencies](TESTING.md#phase-18-performance-optimization)

@@ -1,5 +1,95 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 18.1 targeted performance validation
+
+The fresh pre-change run in `E:\news new` passed 248 tests and 3,986 assertions in 63.70 seconds. The historical comparison used isolated copies of `26272a7` and `517f5aa` with PHP 8.5.13, Laravel 13.45.0, MySQL 8.4.9 and the rebuilt Phase 18 fixture of 377 articles, 740 translations, 13 categories and 17 media records. Both copies used the same test database, synthetic media files, database sessions, private file cache and PHP worker configuration. Each load trial started a fresh single worker and warmed the five-route workload. Three trials per revision and mode were interleaved. Each level ran 50 requests at 1, 5 or 10 clients with a 5-second request and 15-second level bound. PHP listened on loopback and the active checkout stayed in place.
+
+### Matched historical throughput and route checks
+
+| Clients | Untraced requests/s | Untraced p50, ms | Untraced p95, ms | Untraced p99, ms | Traced requests/s | Traced p95, ms | Traced p99, ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 13.77 → 14.60 | 64.2 → 61.3 | 103.6 → 91.1 | 113.1 → 95.2 | 13.65 → 14.69 | 102.5 → 88.8 | 131.4 → 92.4 |
+| 5 | 14.20 → 15.26 | 353.8 → 326.1 | 364.5 → 343.4 | 374.7 → 351.5 | 14.07 → 14.96 | 380.1 → 354.5 | 381.2 → 359.5 |
+| 10 | 14.44 → 15.38 | 686.0 → 652.6 | 716.2 → 671.5 | 727.2 → 682.4 | 14.01 → 14.86 | 733.1 → 684.7 | 740.9 → 687.9 |
+
+The cells compare medians of the three trials. The reported Phase 18 slowdown did not reproduce under these matched conditions. At 10 clients the untraced ranges were 14.32–14.47 and 15.17–15.44 requests/s. The traced ranges were 13.98–14.03 and 14.31–15.25. One traced Phase 18 trial still reached 755.8 ms p95. Each mode served 900 requests across both revisions with zero errors. Untraced worker CPU per 150 measured requests was 6.91 → 6.27 s. The corresponding traced CPU was 7.06 → 6.48 s. SQL tracing includes listener work and trace-file writes. The difference between modes does not isolate the cost of writes alone.
+
+Traced requests used a 6 MiB PHP peak. The five-route median moved from 22 to 18 SQL statements, 28.55 to 26.88 ms in SQL and 62.25 to 58.83 ms in total instrumented PHP. Session SQL remained about 22 ms per request. The small bootstrap sample remained near 2 ms. Remaining PHP time includes middleware, model hydration, Blade and filesystem work and was not apportioned across those paths. The single worker serializes execution and includes waiting time at higher client counts. Production worker, cache and queue capacity remain unmeasured.
+
+Chromium retested both revisions by direct loopback. Public cold SQL counts matched Phase 18 for home (37 → 18), category (22 → 18), news and Bengali articles (23 → 19 each), search (19 → 16) and blog (18 → 14). Desktop latest-news LCP increased from 140 to 184 ms in this run, despite similar TTFB. Category and search paint improved and other route timings moved in both directions. The measured mobile bottleneck was clearer. Phase 18 home cold LCP was 2,668 ms on the main heading, with the blocking stylesheet completing at 2,513 ms. Image and text candidates on category and search still exceeded 2.5 s. The previously reported Bengali overage did not recur in this sample. The image-based article and Bengali pages measured 2,400 and 2,420 ms.
+
+### Cache correction, asset delivery and retests
+
+The isolated Phase 18 eviction probe made a stale `initial` bundle reachable again after the generation marker disappeared. The corrected code creates a new UUID atomically on a generation miss and uses the database projection if the cache cannot provide a valid generation or read. Newly created markers last one hour. The bundle remains limited to 15 minutes. Committed changes discard the marker and retire its bundle. A late writer can populate only its old key. Tests also cover language reassignment, rollback and exclusion after a public-to-private setting edit.
+
+The same Apache loopback configuration delivered the five stylesheet and script files as 410,252 bytes before gzip and 88,552 bytes with gzip. Bootstrap CSS fell from 232,360 to 31,270 body bytes. Identity and gzip responses decoded to identical files, and the gzip responses returned `Vary: Accept-Encoding`. Admin sign-in and advertising preferences kept their private cache headers and were outside the compression rule. Asset fingerprints, style order, deferred scripts and the system font stack stay in place. [Static delivery runbook](DEPLOYMENT.md#phase-181-static-asset-compression)
+
+The separate Phase 18-to-Phase 18.1 load comparison used the same bounded sequence. The PHP server was direct loopback for these runs, so the table measures the application and cache path apart from Apache static compression.
+
+| Clients | Untraced requests/s | Untraced p95, ms | Untraced p99, ms | Traced requests/s | Traced p95, ms | Traced p99, ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 14.71 → 14.69 | 89.3 → 90.8 | 95.5 → 93.5 | 11.05 → 10.33 | 128.1 → 137.0 | 151.5 → 150.9 |
+| 5 | 15.33 → 15.19 | 341.5 → 355.1 | 348.2 → 359.8 | 11.23 → 10.94 | 470.2 → 493.7 | 486.2 → 502.0 |
+| 10 | 14.74 → 14.70 | 712.7 → 702.8 | 714.6 → 704.2 | 11.10 → 10.81 | 984.8 → 989.9 | 996.4 → 1,000.8 |
+
+All 1,800 corrective requests across both modes completed without errors. The untraced 10-client ranges were 11.29–15.29 and 11.49–14.99 requests/s. Untraced CPU was 6.47 → 6.44 s per trial and traced CPU was 9.84 → 10.72 s. Median traced SQL stayed at 18 statements and 6 MiB peak PHP memory. Instrumented PHP took 80.96 → 83.94 ms. For the 360 warm responses that read the public bundle in each build, Phase 18 had 360 marker misses and 360 bundle hits. Phase 18.1 had 360 marker hits and 360 bundle hits. The untraced throughput medians differed by less than 1%. The traced comparison showed slower medians. The measured marker read overhead accounts for only part of the instrumented gap, and these short loopback runs leave the source of the remaining variability unresolved.
+
+| File-cache operation, median ms over 30 separate cycles | Phase 18 | Corrected |
+|---|---:|---:|
+| Resolve a missing generation | 0.060 | 1.921 |
+| Warm generation lookup | 0.088, marker miss | 0.208, marker hit |
+| Bundle hit | 0.226 | 0.182 |
+| Bundle miss | 0.033 | 0.060 |
+| Bundle write | 1.621 | 1.611 |
+| Cold bundle with database fallback | 4.576 | 5.066 |
+| Warm bundle with locale lookup | 1.190 | 1.132 |
+| After-commit invalidation outside a transaction | 2.102 | 0.755 |
+
+The generation cost applies when the marker is first created or recovers from invalidation or expiry. The warm bundle trace confirms one generation lookup and one bundle lookup per applicable response. Counts for these keys are separate from session or rate limiter cache events. Three independent PHP process trials overlapped a privacy edit and a second invalidation while an old reader held the original bundle. The value stayed excluded after the late write and after eviction. The first historical admin interaction run used an archive-local media root and saw unavailable synthetic previews. Both revisions completed with the same shared fixture media root.
+
+`EXPLAIN ANALYZE` used read-only fixture queries with a three-second execution cap. The category listing kept its bounded 12-row plan, and Latest News and All News retained existing publication and locale keys. Search kept the direct verified-translation join and the 12-row ranked selection changed from 1.99 to 1.86 ms while its count moved from 1.60 to 1.90 ms. The News part returned the same 600 rows in 2.99 → 2.27 ms and RSS returned 50 in 2.25 → 2.09 ms. The standard sitemap counts stayed near 1 ms per locale. These are plan-node timings. Query counts and output eligibility stayed consistent, so no index or schema change was warranted.
+
+### Mobile and desktop browser results
+
+Chromium 159.0.8154.6 ran 102 navigations per revision for the Apache comparison, with three cold contexts and matching reloads. The mobile profile was 390 × 844, DPR 2, 3× CPU slowdown, 40 ms configured latency, 1.6 Mbit/s download and 0.75 Mbit/s upload. Desktop used 1,440 × 940 and DPR 1 without added delay. The mobile medians below compare the uncompressed Phase 18 archive and the corrected build through the same local Apache 2.4.68 proxy.
+
+| Cold route | Mobile TTFB, ms | Mobile blocking CSS end, ms | Mobile LCP, ms | Desktop LCP, ms |
+|---|---:|---:|---:|---:|
+| Home | 84.0 → 84.7 | 2,503 → 859 | 2,644 → 1,016 | 156 → 168 |
+| Category | 59.2 → 58.5 | 2,378 → 773 | 2,504 → 904 | 136 → 120 |
+| News article | 51.9 → 55.4 | 2,266 → 665 | 2,400 → 812 | 120 → 112 |
+| Search | 69.1 → 73.9 | 2,353 → 763 | 2,484 → 892 | 148 → 144 |
+| Bengali article | 57.4 → 50.2 | 2,278 → 664 | 2,416 → 824 | 132 → 124 |
+
+All five corrected mobile medians met 2.5 seconds. CSS completion and FCP moved together with similar document response times. The home LCP candidate stayed the main heading. Article and category LCP candidates stayed image elements. The system/Bengali font stack made no web-font requests. The navigation samples recorded zero unexpected CLS and no post-FCP blocking in the observed window. Desktop outcomes were mixed, including a 12 ms increase on home. Latest News used the same WebP candidate in both builds. In the initial Apache samples the image finished at a median 109 → 123 ms and LCP was 136 → 180 ms, with the larger change after image transfer.
+
+Seven more cold desktop Latest News runs measured 176 → 200 ms LCP, with overlapping ranges of 148–212 and 180–220 ms. Warm medians were 132 → 128 ms. The same lead image finished at 136 → 154 ms while its transfer took 5.2 → 4.8 ms. Median document TTFB was 69.6 → 78.4 ms and image discovery 130.4 → 149.0 ms. The timing change was concentrated in document and image discovery milestones. The measured image transfer did not justify a listing-specific rewrite.
+
+| Throttled mobile interaction | Median click-to-ready, ms | Median of maximum observed Event Timing entry, ms |
+|---|---:|---:|
+| Open mobile menu | 944.8 → 980.1 | 24 → 32 |
+| Submit search | 464.1 → 457.4 | — |
+| Switch article language | 349.3 → 367.7 | — |
+| Submit admin sign-in | 362.2 → 315.3 | — |
+| Open media picker | 319.0 → 311.6 | 24 → 24 |
+| Close modal | 268.0 → 277.0 | 16 → 24 |
+
+There were three observations for each interaction in each build. Click-to-ready includes browser automation, navigation or UI transition completion. Event Timing was recorded at a 16 ms reporting threshold for same-document interactions. Navigation measurements used the destination milestone. The results cover lab interaction and leave field INP open. [Event Timing and INP guidance](https://web.dev/articles/inp)
+
+**Lighthouse — NOT RUN.** An approved local Lighthouse CLI or installed measurement package was unavailable. Chromium supplied navigation, resource, layout shift, Event Timing and bounded long-task observations. Field INP and production Lighthouse measurements remain open. [Lighthouse blocking-time definition](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time)
+
+### Regression, integrity and acceptance
+
+The public and admin Chromium run passed nine workflows, 112 responsive geometry cases from 320 through 1,920 CSS pixels, five XML destinations and four no-JavaScript pages. The separate ad run passed 10 workflows, 42 geometry cases and 54 timing samples. It checked master-off, consent grant/decline/withdrawal, all five placements, delayed and failed creatives, blocked script behavior, one inert provider loader and synthetic CMP/reporting. No outside requests, console exceptions or unexpected HTTP failures occurred. Browser runs used synthetic content and an emulated viewport.
+
+Composer strict validation, platform requirements and dependency audit, npm audit, scoped Pint, PHP and JavaScript syntax, static asset fingerprint checks, Laravel route/configuration/Blade compilation and syntax checks for all 153 compiled views passed. Laravel registered 157 routes. Development HTTP smoke checks passed all nine expected responses with disabled ad and retention controls.
+
+The final isolated MySQL suite passed **250 tests and 4,001 assertions** in 65.60 seconds, with zero failures, errors or skips. It includes the new generation expiry, eviction and cache-outage assertions and prior editorial, multilingual, discovery, permissions, media codec, advertising and scheduling regressions. The development and isolated schemas matched at 24 migrations, 52 physical tables and 76 foreign keys with no orphans. The `APP_KEY` fingerprint and all 91 original development record fingerprints matched. The extra development session observed at preflight remained the only runtime addition outside that original set. The QA listeners and synthetic fixture login records were removed.
+
+The managed changes are `app/Services/SiteConfigurationService.php`, `tests/Feature/CoreBackendFoundationTest.php`, the new `public/assets/.htaccess` and the applicable existing documentation in `docs/`. The phase commit lists all changed files. Private run data stays under `storage/app/phase18-1/`. Temporary test configuration in the revision copies was retired after their last run.
+
+**PHASE 18.1 — TARGETED PERFORMANCE VALIDATION COMPLETED.** Phase 18 overall remains **PARTIALLY COMPLETE** pending production cPanel, R2/CDN, HTTP/2 and HTTP/3, worker/cache behavior, live advertising and field Core Web Vitals. Phase 19 is ready for separate authorization and has not started. [Consolidated Phase 09–18.1 dependency register](#u-consolidated-phase-09181-dependency-register)
+
 ## Phase 18 performance optimization
 
 **PHASE 18 INDEPENDENT IMPLEMENTATION — COMPLETED.** Production acceptance remains open. Phase 19 is ready for separate authorization and has not started. Phases 09–17.1 keep their existing live and policy dependencies. [Consolidated Phase 09–18 dependency register](#u-consolidated-phase-0918-dependency-register)
@@ -871,9 +961,11 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 <a id="u-consolidated-phase-0917-dependency-register"></a>
 
-### U. Consolidated Phase 09–18 dependency register
+<a id="u-consolidated-phase-0918-dependency-register"></a>
 
-This is the current dependency register for Phases 09–18. Earlier phase registers are historical snapshots.
+### U. Consolidated Phase 09–18.1 dependency register
+
+This is the current dependency register for Phases 09–18.1. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -905,6 +997,7 @@ This is the current dependency register for Phases 09–18. Earlier phase regist
 | Phase 17 production news and international discovery | Phase 17.1 independent acceptance passed. Production publisher and author transparency, media/CDN, ownership and live results remain pending. | Approve publisher identity and transparency pages. Verify live canonical language pairs, XML and images on the approved HTTPS origin. After separate authorization, verify Search Console and inspect indexing and the available News and Discover reports. | 17–17.1 |
 | Phase 18 production delivery and monitoring | Loopback performance and cache checks complete. Live origin/edge caching, compression, OPcache budgets and production queue/worker load are pending. | Verify approved cPanel runtime, Cloudflare bypass rules and cache headers, R2 media, production compression and scheduler/worker metrics. | 18/22 |
 | Phase 18 field performance | Chromium lab results available. Production Core Web Vitals, live ad impact and public network/device measurements are pending. | Measure 75th-percentile LCP, INP and CLS on eligible production URLs. Scope any real-user telemetry and consent before activation. | 18/22–23 |
+| Phase 18.1 delivery and measurement | Loopback corrections and matched benchmarks are recorded above. Live Apache module/override support, CDN compression and cache variation, shared-cache behavior and peak workload remain unverified. | Verify static encoding on the approved origin and edge. Verify HTTPS transport, cache activity and actual field metrics with production authorization. | 18.1/22–23 |
 
 ### V. Phase 13 acceptance matrix
 

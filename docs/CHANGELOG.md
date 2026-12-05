@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 18.1 targeted performance validation (2026-12-05)
+
+Prevented missing locale cache markers from reactivating earlier public bundles and added the database fallback for cache reads. Scoped Apache gzip to the existing CSS/JS directory and repeated the before-and-after performance runs using the isolated Phase 18 revisions and corpus. [Measured results and limits](TESTING.md#phase-181-targeted-performance-validation)
+
 ## Phase 18 performance optimization (2026-12-05)
 
 Batched homepage relationship loading and branding media lookups, shared locale resolution within each request, removed redundant search joins and added commit-safe public cache generations. Minified and versioned the public assets and adjusted responsive image hints and lead priority. [Verification and deployment limits](TESTING.md#phase-18-performance-optimization)

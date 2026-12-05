@@ -1,5 +1,9 @@
 # cPanel Production Deployment Runbook
 
+## Phase 18.1 static asset compression
+
+Include `public/assets/.htaccess` in an approved Apache/cPanel release. It uses `mod_filter` and `mod_deflate` for CSS and JavaScript within that directory. Verify the virtual host permits the `FileInfo` override and that identity and gzip clients receive equivalent decoded content with `Vary: Accept-Encoding`. Repeat this through the approved CDN, including asset versions, origin cache headers and any compression already enabled at the host or edge. Verify private handling of HTML with session or consent state. Live module availability, Brotli, HTTP/2 and HTTP/3 require the deployed host. [Apache mod_deflate](https://httpd.apache.org/docs/2.4/mod/mod_deflate.html) · [Phase 18.1 validation](TESTING.md#phase-181-targeted-performance-validation)
+
 ## Phase 18 production performance readiness
 
 Build the public assets with the pinned npm tools before deploying the repository output. Include the generated asset version configuration with those files. The PHP runtime serves the built assets directly. With authorization, compile Laravel configuration, routes and views and verify a representative public page, authenticated page, media response and discovery endpoint before completing a release. Build-time results and the local CLI OPcache configuration do not establish the live cPanel worker configuration. [Laravel deployment](https://laravel.com/docs/13.x/deployment) · [PHP OPcache](https://www.php.net/manual/en/book.opcache.php)

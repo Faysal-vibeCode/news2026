@@ -10,6 +10,7 @@ use App\Models\Page;
 use App\Models\Redirect;
 use App\Models\Setting;
 use App\Support\PublicNavigation;
+use Exception;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,70 +40,7 @@ class SiteConfigurationService
     {
         $activeLocales = $this->localeResolver->activeLocales();
         $locale = $this->localeResolver->resolve($requestedLocale, $activeLocales);
-        $cacheKey = $this->publicCacheKey($locale['code']);
-
-        $bundle = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($locale): array {
-            // Strictly filter out private and sensitive operational configuration.
-            $rawSettings = Setting::query()
-                ->where('is_public', true)
-                ->where('is_sensitive', false)
-                ->whereIn('scope_key', ['global', $locale['code']])
-                ->orderByRaw("CASE WHEN scope_key = 'global' THEN 0 ELSE 1 END")
-                ->get(['key', 'scope_key', 'value_type', 'value']);
-
-            $settings = [];
-            foreach ($rawSettings as $setting) {
-                $settings[$setting->key] = $this->castSettingValue($setting->value, $setting->value_type);
-            }
-
-            $navItems = NavigationItem::query()
-                ->where('locale', $locale['code'])
-                ->where('is_enabled', true)
-                ->orderBy('menu_group')
-                ->orderBy('sort_order')
-                ->get(['menu_group', 'label', 'route_key', 'url', 'open_in_new_tab']);
-
-            $pageKeys = array_intersect(PublicNavigation::PAGE_ROUTE_KEYS, $navItems->pluck('route_key')->all());
-            $publishedPageKeys = $pageKeys === [] ? [] : Page::query()
-                ->whereIn('route_key', $pageKeys)
-                ->where('status', PageStatus::Published)
-                ->whereHas('translations', fn ($query) => $query->where('locale', $locale['code']))
-                ->pluck('route_key')->all();
-            $categorySlugs = $navItems->pluck('url')->filter(fn ($url) => is_string($url) && preg_match('~\A/category/[^/?#]+\z~', $url))
-                ->map(fn ($url) => rawurldecode(substr($url, strlen('/category/'))))->unique()->values();
-            $categories = $categorySlugs->isEmpty() ? collect() : Category::query()->active()
-                ->whereIn('slug', $categorySlugs)
-                ->with(['translations' => fn ($query) => $query->where('locale', $locale['code'])])
-                ->get()->keyBy('slug');
-
-            $navigation = [];
-            foreach ($navItems as $item) {
-                if (in_array($item->route_key, PublicNavigation::PAGE_ROUTE_KEYS, true) && ! in_array($item->route_key, $publishedPageKeys, true)) {
-                    continue;
-                }
-                $url = $item->url;
-                if (is_string($url) && preg_match('~\A/category/([^/?#]+)\z~', $url, $path)) {
-                    $category = $categories->get(rawurldecode($path[1]));
-                    $translation = $category?->translations->first();
-                    if ($category === null || $translation?->is_active === false) {
-                        continue;
-                    }
-                    $url = '/category/'.rawurlencode($translation?->slug ?? $category->slug);
-                }
-                $navigation[$item->menu_group][] = [
-                    'label' => $item->label,
-                    'route_key' => $item->route_key,
-                    'url' => $url,
-                    'open_in_new_tab' => (bool) $item->open_in_new_tab,
-                ];
-            }
-
-            return [
-                'settings' => $settings,
-                'navigation' => $navigation,
-            ];
-        });
-
+        $bundle = $this->cachedPublicConfiguration($locale['code']);
         $default = $this->localeResolver->resolve(null, $activeLocales)['code'];
 
         return [
@@ -115,6 +53,96 @@ class SiteConfigurationService
                 'is_default' => $item->code === $default,
             ])->values()->all(),
         ] + $bundle;
+    }
+
+    private function cachedPublicConfiguration(string $locale): array
+    {
+        try {
+            $key = $this->publicCacheKey($locale);
+            $cached = $key === null ? null : Cache::get($key);
+        } catch (Exception $exception) {
+            report($exception);
+
+            return $this->loadPublicConfiguration($locale);
+        }
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $bundle = $this->loadPublicConfiguration($locale);
+        if ($key !== null) {
+            try {
+                Cache::put($key, $bundle, now()->addMinutes(15));
+            } catch (Exception $exception) {
+                report($exception);
+            }
+        }
+
+        return $bundle;
+    }
+
+    private function loadPublicConfiguration(string $locale): array
+    {
+        // Strictly filter out private and sensitive operational configuration.
+        $rawSettings = Setting::query()
+            ->where('is_public', true)
+            ->where('is_sensitive', false)
+            ->whereIn('scope_key', ['global', $locale])
+            ->orderByRaw("CASE WHEN scope_key = 'global' THEN 0 ELSE 1 END")
+            ->get(['key', 'scope_key', 'value_type', 'value']);
+
+        $settings = [];
+        foreach ($rawSettings as $setting) {
+            $settings[$setting->key] = $this->castSettingValue($setting->value, $setting->value_type);
+        }
+
+        $navItems = NavigationItem::query()
+            ->where('locale', $locale)
+            ->where('is_enabled', true)
+            ->orderBy('menu_group')
+            ->orderBy('sort_order')
+            ->get(['menu_group', 'label', 'route_key', 'url', 'open_in_new_tab']);
+
+        $pageKeys = array_intersect(PublicNavigation::PAGE_ROUTE_KEYS, $navItems->pluck('route_key')->all());
+        $publishedPageKeys = $pageKeys === [] ? [] : Page::query()
+            ->whereIn('route_key', $pageKeys)
+            ->where('status', PageStatus::Published)
+            ->whereHas('translations', fn ($query) => $query->where('locale', $locale))
+            ->pluck('route_key')->all();
+        $categorySlugs = $navItems->pluck('url')->filter(fn ($url) => is_string($url) && preg_match('~\A/category/[^/?#]+\z~', $url))
+            ->map(fn ($url) => rawurldecode(substr($url, strlen('/category/'))))->unique()->values();
+        $categories = $categorySlugs->isEmpty() ? collect() : Category::query()->active()
+            ->whereIn('slug', $categorySlugs)
+            ->with(['translations' => fn ($query) => $query->where('locale', $locale)])
+            ->get()->keyBy('slug');
+
+        $navigation = [];
+        foreach ($navItems as $item) {
+            if (in_array($item->route_key, PublicNavigation::PAGE_ROUTE_KEYS, true) && ! in_array($item->route_key, $publishedPageKeys, true)) {
+                continue;
+            }
+            $url = $item->url;
+            if (is_string($url) && preg_match('~\A/category/([^/?#]+)\z~', $url, $path)) {
+                $category = $categories->get(rawurldecode($path[1]));
+                $translation = $category?->translations->first();
+                if ($category === null || $translation?->is_active === false) {
+                    continue;
+                }
+                $url = '/category/'.rawurlencode($translation?->slug ?? $category->slug);
+            }
+            $navigation[$item->menu_group][] = [
+                'label' => $item->label,
+                'route_key' => $item->route_key,
+                'url' => $url,
+                'open_in_new_tab' => (bool) $item->open_in_new_tab,
+            ];
+        }
+
+        return [
+            'settings' => $settings,
+            'navigation' => $navigation,
+        ];
     }
 
     /**
@@ -279,30 +307,41 @@ class SiteConfigurationService
 
     public function invalidatePublicConfigCache(string $locale): void
     {
-        DB::afterCommit(fn () => $this->rotatePublicConfigGeneration($locale));
+        DB::afterCommit(fn () => $this->discardPublicConfigGeneration($locale));
     }
 
     public function invalidateAllPublicConfigCaches(): void
     {
         DB::afterCommit(function (): void {
             foreach (Locale::pluck('code')->push((string) config('app.locale', 'en'))->unique() as $locale) {
-                $this->rotatePublicConfigGeneration($locale);
+                $this->discardPublicConfigGeneration($locale);
             }
         });
     }
 
-    public function publicCacheKey(string $locale): string
+    public function publicCacheKey(string $locale): ?string
     {
         $base = $this->publicCachePrefix($locale);
+        $marker = $base.':generation';
+        $generation = Cache::get($marker);
+        if ($generation === null) {
+            // A missing marker must never make an earlier bundle reachable again.
+            $candidate = (string) Str::uuid();
+            $generation = Cache::add($marker, $candidate, 3600) ? $candidate : Cache::get($marker);
+        }
 
-        return $base.':'.Cache::get($base.':generation', 'initial');
+        return is_string($generation) && Str::isUuid($generation) ? $base.':'.$generation : null;
     }
 
-    private function rotatePublicConfigGeneration(string $locale): void
+    private function discardPublicConfigGeneration(string $locale): void
     {
-        $previous = $this->publicCacheKey($locale);
-        Cache::forever($this->publicCachePrefix($locale).':generation', (string) Str::uuid());
-        Cache::forget($previous);
+        $base = $this->publicCachePrefix($locale);
+        $marker = $base.':generation';
+        $previous = Cache::get($marker);
+        Cache::forget($marker);
+        if (is_string($previous)) {
+            Cache::forget($base.':'.$previous);
+        }
     }
 
     private function publicCachePrefix(string $locale): string

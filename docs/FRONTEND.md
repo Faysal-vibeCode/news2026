@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+Phase 18.1 delivers existing CSS and JavaScript with gzip when the Apache asset rule and compatible client are available. Stylesheets remain in the original order. Deferred scripts, CSP and image source selection keep the existing contracts. [Asset and mobile evidence](TESTING.md#phase-181-targeted-performance-validation)
+
 Phase 18 minifies the compiled public CSS and shared JavaScript without changing layouts or vendor files. The existing npm asset sync emits content-version query values and requires Node only on the build machine. Article and listing image hints follow the responsive grid and retain native lazy loading for secondary cards. The system type stack and Bengali fallback stay in place. [Performance evidence](TESTING.md#phase-18-performance-optimization)
 
 Phase 17.1 keeps the bare canonical stable on article and category routes when the reader has a different session language or no active locale is flagged as the site default. Invalid legacy translation paths are omitted from the document head. [Route coverage](SEO.md#phase-171-discovery-audit)

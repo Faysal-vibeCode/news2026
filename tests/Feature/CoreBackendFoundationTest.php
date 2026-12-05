@@ -27,6 +27,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -268,6 +269,52 @@ class CoreBackendFoundationTest extends TestCase
         $item->update(['locale' => 'bn']);
         $this->assertSame([], $site->getPublicBundle('en')['navigation']);
         $this->assertSame('Synthetic menu', $site->getPublicBundle('bn')['navigation']['header'][0]['label']);
+    }
+
+    public function test_public_cache_generation_eviction_cannot_restore_an_obsolete_bundle(): void
+    {
+        Locale::factory()->create(['code' => 'en', 'is_default' => true]);
+        $site = app(SiteConfigurationService::class);
+        $site->upsertSetting('site.tagline', 'Previously public fixture', ['locale' => 'en', 'is_public' => true]);
+        $previous = $site->getPublicBundle('en');
+        $oldKey = $site->publicCacheKey('en');
+        $site->upsertSetting('site.tagline', 'Now private fixture', ['locale' => 'en', 'is_public' => false, 'is_sensitive' => true]);
+        $newKey = $site->publicCacheKey('en');
+
+        Cache::put('site_config:en:public:initial', $previous, 900);
+        Cache::put($oldKey, $previous, 900);
+        Cache::forget('site_config:en:public:generation');
+
+        $this->assertArrayNotHasKey('site.tagline', $site->getPublicBundle('en')['settings']);
+        $recreatedKey = $site->publicCacheKey('en');
+        $this->assertNotContains($recreatedKey, [$oldKey, $newKey, 'site_config:en:public:initial']);
+        $this->assertTrue(Cache::has($recreatedKey));
+
+        $this->travel(61)->minutes();
+        try {
+            Cache::put($recreatedKey, $previous, 900);
+            $this->assertArrayNotHasKey('site.tagline', $site->getPublicBundle('en')['settings']);
+            $this->assertNotSame($recreatedKey, $site->publicCacheKey('en'));
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_public_bundle_reads_database_when_cache_backend_read_fails(): void
+    {
+        Locale::factory()->create(['code' => 'en', 'is_default' => true]);
+        $site = app(SiteConfigurationService::class);
+        $site->upsertSetting('site.tagline', 'Public fixture from database', ['locale' => 'en', 'is_public' => true]);
+        $site->upsertSetting('site.private_probe', 'Private fixture from database', ['locale' => 'en', 'is_sensitive' => true]);
+        Exceptions::fake();
+        Cache::shouldReceive('get')->once()->with('site_config:en:public:generation')
+            ->andThrow(new \RuntimeException('Synthetic cache unavailable'));
+
+        $settings = $site->getPublicBundle('en')['settings'];
+
+        $this->assertSame('Public fixture from database', $settings['site.tagline']);
+        $this->assertArrayNotHasKey('site.private_probe', $settings);
+        Exceptions::assertReported(\RuntimeException::class);
     }
 
     public function test_p03_t12_and_t13_middleware_security_headers_correlation_id_and_no_exposed_admin_routes(): void
