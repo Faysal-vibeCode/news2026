@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Support\PublicNavigation;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -36,21 +37,11 @@ class SiteConfigurationService
      */
     public function getPublicBundle(?string $requestedLocale = null): array
     {
-        $locale = $this->localeResolver->resolve($requestedLocale);
+        $activeLocales = $this->localeResolver->activeLocales();
+        $locale = $this->localeResolver->resolve($requestedLocale, $activeLocales);
         $cacheKey = $this->publicCacheKey($locale['code']);
 
-        return Cache::remember($cacheKey, now()->addMinutes(15), function () use ($locale): array {
-            $activeLocales = $this->localeResolver->activeLocales()
-                ->map(fn (Locale $item): array => [
-                    'code' => $item->code,
-                    'name' => $item->name,
-                    'native_name' => $item->native_name,
-                    'direction' => $item->direction,
-                    'is_default' => (bool) $item->is_default,
-                ])
-                ->values()
-                ->all();
-
+        $bundle = Cache::remember($cacheKey, now()->addMinutes(15), function () use ($locale): array {
             // Strictly filter out private and sensitive operational configuration.
             $rawSettings = Setting::query()
                 ->where('is_public', true)
@@ -107,12 +98,23 @@ class SiteConfigurationService
             }
 
             return [
-                'locale' => $locale,
-                'active_locales' => $activeLocales,
                 'settings' => $settings,
                 'navigation' => $navigation,
             ];
         });
+
+        $default = $this->localeResolver->resolve(null, $activeLocales)['code'];
+
+        return [
+            'locale' => $locale,
+            'active_locales' => $activeLocales->map(fn (Locale $item): array => [
+                'code' => $item->code,
+                'name' => $item->name,
+                'native_name' => $item->native_name,
+                'direction' => $item->direction,
+                'is_default' => $item->code === $default,
+            ])->values()->all(),
+        ] + $bundle;
     }
 
     /**
@@ -182,19 +184,16 @@ class SiteConfigurationService
         $serialized = is_array($value) ? json_encode($value, JSON_THROW_ON_ERROR) : (is_bool($value) ? ($value ? '1' : '0') : (string) $value);
 
         $setting = DB::transaction(function () use ($key, $scopeKey, $valueType, $serialized, $metadata, $actorId, $correlationId): Setting {
-            $record = Setting::updateOrCreate(
-                ['key' => $key, 'scope_key' => $scopeKey],
-                [
-                    'group' => $metadata['group'] ?? 'general',
-                    'locale' => $metadata['locale'] ?? null,
-                    'value_type' => $valueType,
-                    'value' => $serialized,
-                    'is_public' => (bool) ($metadata['is_public'] ?? false),
-                    'is_sensitive' => (bool) ($metadata['is_sensitive'] ?? false),
-                    'validation_rule' => $metadata['validation_rule'] ?? null,
-                    'updated_by' => $actorId,
-                ]
-            );
+            $record = Setting::updateOrCreate(['key' => $key, 'scope_key' => $scopeKey], [
+                'group' => $metadata['group'] ?? 'general',
+                'locale' => $metadata['locale'] ?? null,
+                'value_type' => $valueType,
+                'value' => $serialized,
+                'is_public' => (bool) ($metadata['is_public'] ?? false),
+                'is_sensitive' => (bool) ($metadata['is_sensitive'] ?? false),
+                'validation_rule' => $metadata['validation_rule'] ?? null,
+                'updated_by' => $actorId,
+            ]);
 
             $this->auditLogs->record(
                 action: 'setting.upserted',
@@ -214,7 +213,7 @@ class SiteConfigurationService
             return $record;
         });
 
-        if ($setting->is_public) {
+        if ($setting->is_public || ! $setting->wasRecentlyCreated) {
             if ($scopeKey === 'global') {
                 $this->invalidateAllPublicConfigCaches();
             } else {
@@ -280,19 +279,33 @@ class SiteConfigurationService
 
     public function invalidatePublicConfigCache(string $locale): void
     {
-        Cache::forget($this->publicCacheKey($locale));
+        DB::afterCommit(fn () => $this->rotatePublicConfigGeneration($locale));
     }
 
     public function invalidateAllPublicConfigCaches(): void
     {
-        foreach ($this->localeResolver->activeLocales() as $locale) {
-            Cache::forget($this->publicCacheKey($locale->code));
-        }
-
-        Cache::forget($this->publicCacheKey((string) config('app.locale', 'en')));
+        DB::afterCommit(function (): void {
+            foreach (Locale::pluck('code')->push((string) config('app.locale', 'en'))->unique() as $locale) {
+                $this->rotatePublicConfigGeneration($locale);
+            }
+        });
     }
 
     public function publicCacheKey(string $locale): string
+    {
+        $base = $this->publicCachePrefix($locale);
+
+        return $base.':'.Cache::get($base.':generation', 'initial');
+    }
+
+    private function rotatePublicConfigGeneration(string $locale): void
+    {
+        $previous = $this->publicCacheKey($locale);
+        Cache::forever($this->publicCachePrefix($locale).':generation', (string) Str::uuid());
+        Cache::forget($previous);
+    }
+
+    private function publicCachePrefix(string $locale): string
     {
         return 'site_config:'.strtolower($locale).':public';
     }

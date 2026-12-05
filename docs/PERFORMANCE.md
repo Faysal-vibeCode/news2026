@@ -1,5 +1,17 @@
 # Performance & Global Delivery
 
+## Phase 18 optimization scope and evidence
+
+Phase 18 keeps the approved layout and uses a populated isolated MySQL newsroom. The baseline and retest use the same fixture records, routes, browser versions, cache scenarios and local network profiles. Browser navigation metrics, bounded interaction observations and production field performance are distinct. [Acceptance and measurements](TESTING.md#phase-18-performance-optimization)
+
+Homepage sections keep their existing ordering and limits and share one Eloquent eager-loading pass. A request uses one active-locale snapshot across rendering and discovery. Shared branding media is fetched in one projection, and the search query reuses its verified translation join for both eligibility and relevance. Actual MySQL plans show the existing publication and locale keys. No production-scale archive search or index benefit is assumed. [Backend and benchmark evidence](TESTING.md#phase-18-performance-optimization)
+
+Public CSS and JavaScript use minified generated output and content-query fingerprints. Versioned URLs retain the existing filenames for deployment compatibility. The vendor files and system font stack stay in place. Image resource hints match the responsive layout, keep lead photos eager and preserve native lazy loading for secondary cards. [Frontend rendering contract](FRONTEND.md)
+
+The production goals are LCP within 2.5 seconds, INP within 200 ms and CLS at most 0.1 at the 75th percentile of available field data. TTFB is diagnostic. The Chrome lab long-task measure is limited to the observation window, and Event Timing samples describe tested interactions. [Web Vitals](https://web.dev/articles/vitals) · [LCP](https://web.dev/articles/optimize-lcp) · [INP](https://web.dev/articles/optimize-inp) · [CLS](https://web.dev/articles/optimize-cls) · [Lighthouse blocking-time definition](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time)
+
+For authorized production monitoring, compare p50 and p95 request latency by route family and inspect errors, worker/process memory, queue age and scheduler overlap. Sample slow queries privately with approved MySQL tools. Treat an origin response as CDN evidence only when it includes the actual cache status on the approved URL. Field sampling, production profiling and third-party measurement require separate approval. [Deployment checklist](DEPLOYMENT.md#phase-18-production-performance-readiness)
+
 Phase 17.1 kept the existing image pipeline and layouts. The audit exercised mobile readability and the 1,200 × 675 image gate locally. Live CDN delivery, physical devices and field Core Web Vitals remain Phase 18 or production verification work. [Browser and image evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)
 
 Phase 16 uses the existing MySQL, Blade and asset pipeline. The browser report compares matched cold-navigation samples. Production latency and field INP remain pending Phase 18 verification. [Measured evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)

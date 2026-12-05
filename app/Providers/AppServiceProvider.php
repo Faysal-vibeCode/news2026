@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Article;
+use App\Models\Locale;
 use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\Setting;
@@ -119,10 +120,17 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('users.manage', static fn (User $user): bool => $user->hasRole('owner') && $user->hasPermission('settings.manage'));
 
         $invalidateNavigation = static function (NavigationItem $item): void {
-            app(SiteConfigurationService::class)->invalidatePublicConfigCache((string) $item->locale);
+            $site = app(SiteConfigurationService::class);
+            $site->invalidatePublicConfigCache((string) $item->locale);
+            $previous = $item->getRawOriginal('locale');
+            if (is_string($previous) && $previous !== $item->locale) {
+                $site->invalidatePublicConfigCache($previous);
+            }
         };
 
         NavigationItem::saved($invalidateNavigation);
         NavigationItem::deleted($invalidateNavigation);
+        Locale::saved(static fn () => app(SiteConfigurationService::class)->invalidateAllPublicConfigCaches());
+        Locale::deleted(static fn () => app(SiteConfigurationService::class)->invalidateAllPublicConfigCaches());
     }
 }

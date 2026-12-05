@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
  */
 class LocaleResolverService
 {
+    public const ACTIVE_LOCALES_ATTRIBUTE = 'active_public_locales';
+
     /**
      * Return all active locales ordered by sort_order.
      *
@@ -17,6 +19,11 @@ class LocaleResolverService
      */
     public function activeLocales(): Collection
     {
+        $snapshot = app('request')->attributes->get(self::ACTIVE_LOCALES_ATTRIBUTE);
+        if ($snapshot instanceof Collection) {
+            return $snapshot;
+        }
+
         return Locale::query()
             ->active()
             ->orderBy('id')
@@ -28,9 +35,9 @@ class LocaleResolverService
      *
      * @return array{code: string, name: string, native_name: string, direction: string, is_default: bool}
      */
-    public function resolve(?string $requestedLocale = null): array
+    public function resolve(?string $requestedLocale = null, ?Collection $locales = null): array
     {
-        $locales = $this->activeLocales();
+        $locales ??= $this->activeLocales();
         $default = $locales->firstWhere('is_default', true) ?? $locales->first();
 
         if ($requestedLocale !== null) {

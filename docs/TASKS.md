@@ -1,12 +1,16 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 18 performance optimization
+
+Phase 18 is **PARTIALLY COMPLETE** for production and live measurement. The isolated scope covers performance profiling, public read paths, safe cache generations, minified assets, responsive image delivery and browser/load verification. Phase 19 requires separate authorization. [Evidence and dependencies](TESTING.md#phase-18-performance-optimization)
+
 ## Phase 17.1 discovery completeness audit
 
-The independent acceptance audit covers all submitted News, international SEO, Discover, transparency and policy requirements. Three reproduced gaps were corrected and regression-tested. Phase 17 remains partial for production and owner decisions. Phase 18 is ready for separate authorization and has not started. [Acceptance matrix](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+The independent acceptance audit covers all submitted News, international SEO, Discover, transparency and policy requirements. Three reproduced gaps were corrected and regression-tested. Phase 17 remains partial for production and owner decisions. [Acceptance matrix](TESTING.md#phase-171-news-discover-and-international-seo-audit)
 
 ## Phase 17 News XML, Discover and international SEO
 
-Phase 17 is **PARTIALLY COMPLETE**. The authorized independent scope covers recent verified News XML, reciprocal article and category language links, eligible large-image previews and gated crawler configuration. Production publisher transparency, Search Console, actual search visibility and D10 approval remain open. Phase 18 has not started. [Verification and remaining dependencies](TESTING.md#phase-17-news-discovery-and-international-seo)
+Phase 17 is **PARTIALLY COMPLETE**. The authorized independent scope covers recent verified News XML, reciprocal article and category language links, eligible large-image previews and gated crawler configuration. Production publisher transparency, Search Console, actual search visibility and D10 approval remain open. [Verification and remaining dependencies](TESTING.md#phase-17-news-discovery-and-international-seo)
 
 ## Phase 16 advanced search and editorial quality
 
@@ -110,7 +114,7 @@ Phases 01–08 remain PASS. Phase 09 is **PARTIAL**, with **105 passing tests / 
 | 15 | Technical and on-page SEO | Metadata, canonical, schema, robots, XML, RSS, redirects and HTTP status behavior. Live acceptance is tracked separately. | PARTIAL |
 | 16 | AEO/AIO/GEO/SXO | Editorial quality, crawlable content, UX checks, no manipulative claims | PLANNED |
 | 17 | News sitemap, Google News/Discover/global SEO readiness | Local acceptance and production dependencies in the Phase 17 report | PARTIAL |
-| 18 | Performance/cache/lazy loading | Recorded lab benchmarks, no private cache leaks, regression with ads | PLANNED |
+| 18 | Performance/cache/lazy loading | Recorded lab benchmarks, cache isolation, regression with ads | PARTIAL — production and field verification pending |
 | 19 | Responsive/accessibility and visual regression | Browser screenshots, keyboard/zoom, device widths and design matching | PLANNED |
 | 20 | Security hardening | Security matrix, dependency audit, secrets/config review | PLANNED |
 | 21 | Full-system testing, root-cause debugging and regression | All applicable QA IDs and previous gates rerun; all public page editors verified | PLANNED |

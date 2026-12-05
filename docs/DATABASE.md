@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 18 read-path optimization
+
+The populated MySQL profiles used the existing publication, category, translation and queue indexes. The changes batch relationship loads and remove redundant search joins. There is no new migration, schema change or ERD change. [Plans and measurements](TESTING.md#phase-18-performance-optimization)
+
 ## Phase 16 schema verification
 
 The search and editorial changes reuse existing article, translation, category, source, media and revision relationships. The phase requires no migration or ERD change. [Development and isolated verification](TESTING.md#phase-16-advanced-search-and-editorial-quality)

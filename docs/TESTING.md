@@ -1,5 +1,102 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 18 performance optimization
+
+**PHASE 18 INDEPENDENT IMPLEMENTATION — COMPLETED.** Production acceptance remains open. Phase 19 is ready for separate authorization and has not started. Phases 09–17.1 keep their existing live and policy dependencies. [Consolidated Phase 09–18 dependency register](#u-consolidated-phase-0918-dependency-register)
+
+### A–C. Scope, baseline and corrections
+
+The authorized workspace was `E:\news new` on PHP 8.5.13, Laravel 13.45.0, MySQL 8.4.9 and Chromium 159.0.8154.6. The fresh pre-change run passed 246 tests and 3,965 assertions in 58.161 seconds. Benchmarking used `news_app_test` and loopback with 377 articles, 740 translations, 13 categories and 17 media items. The 12 generated image sets included 96 real JPEG/WebP files. Named sources, ad assets, publisher data and login were synthetic.
+
+Homepage sections repeated related-row reads and storefront branding fetched its managed media separately. Four bounded section selections now eager-load relations together. The presenter reuses the image set and batches branding reads. The existing active-locale relation is resolved once per request. Search now uses the verified translation join for eligibility and rank. The first search retest found an ambiguous `verification_status` column and returned 503. Qualifying the shared article scope restored 200, and the final tests cover both languages, ranking, pagination and draft exclusion.
+
+The previous configuration service continued serving a warmed synthetic value after the setting became private. The same isolated probe confirmed immediate exclusion with the current service. Configuration-only caching now rotates a locale generation on commit. Locale reassignment, rollback and a late request writing an obsoleted key have dedicated regression coverage. Generated assets retain the existing stylesheet, script and local vendor dependencies, with a build-time content fingerprint and compact output. Lead images use the existing responsive variants with eager priority. Secondary images use native lazy loading and automatic slot sizing with a compatibility fallback. [Implementation and operations](PERFORMANCE.md#phase-18-optimization-scope-and-evidence)
+
+### D–E. Matched benchmark and MySQL plans
+
+Each build ran 132 measured navigations with three independent contexts per route and a reload in each context. Desktop used 1,440 × 940 CSS pixels at DPR 1, with no injected delay. Mobile used 390 × 844 at DPR 2, 3× CPU slowdown, 40 ms configured latency, 1.6 Mbit/s download and 0.75 Mbit/s upload. Cold and warm refer to browser context and reload. The loopback server and MySQL had running buffers. Medians describe these fixture runs. XML and text timings have no comparable article-paint metric.
+
+| Desktop cold route | SQL queries | SQL time, ms | TTFB, ms | FCP, ms | LCP, ms | Decoded HTML/XML bytes | Requests |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Home | 37 → 18 | 36.5 → 33.4 | 107 → 93 | 188 → 160 | 188 → 160 | 54,726 → 55,027 | 24 |
+| Category | 22 → 18 | 21.5 → 28.1 | 56.7 → 63.1 | 116 → 156 | 136 → 156 | 34,032 → 34,590 | 8 |
+| Latest News | 19 → 16 | 29.5 → 27.8 | 62.7 → 62.7 | 124 → 136 | 140 → 152 | 36,239 → 36,797 | 19 |
+| All News page 2 | 19 → 16 | 24.8 → 27.5 | 57.8 → 63.4 | 120 → 136 | 136 → 152 | 36,302 → 36,860 | 18 |
+| News article | 23 → 19 | 32.1 → 22.8 | 62.1 → 50.7 | 124 → 112 | 124 → 112 | 13,432 → 13,609 | 8 |
+| Blog article | 18 → 14 | 32.7 → 26.3 | 60.7 → 51.8 | 152 → 104 | 152 → 104 | 6,746 → 6,845 | 7 |
+| Search | 19 → 16 | 36.7 → 38.6 | 77.5 → 74.4 | 140 → 132 | 156 → 156 | 36,869 → 37,112 | 19 |
+| Bengali article | 23 → 19 | 33.8 → 30 | 61.6 → 61.8 | 148 → 128 | 148 → 128 | 12,276 → 12,453 | 8 |
+| About | 13 → 10 | 31.3 → 28.1 | 54.9 → 49.6 | 108 → 100 | 108 → 100 | 5,418 → 5,517 | 7 |
+| Admin dashboard | 25 → 25 | 32.6 → 26.7 | 55.8 → 53.8 | 128 → 120 | 128 → 120 | 12,059 | 6 |
+| Admin News CMS | 24 → 24 | 21.6 → 26 | 53.7 → 56.9 | 168 → 156 | 168 → 156 | 21,934 | 6 |
+| Admin Media Library | 20 → 20 | 32.4 → 32.8 | 281.4 → 258.8 | 368 → 348 | 368 → 348 | 18,574 | 21 |
+| Standard sitemap index | 10 → 10 | 21.8 → 31.7 | 40 → 53 | — | — | 437 | 1 |
+| News sitemap index | 4 → 4 | 27.7 → 28.3 | 45.6 → 47.8 | — | — | 191 | 1 |
+| News sitemap part | 6 → 6 | 33.5 → 33.9 | 84 → 90.3 | — | — | 216,587 | 1 |
+| RSS | 8 → 6 | 29.1 → 29.9 | 52.2 → 55 | — | — | 20,052 | 1 |
+| Robots | 3 → 3 | 28.2 → 27.9 | 41.7 → 42.3 | — | — | 47 | 1 |
+
+Single values were equal before and after. Public CSS and JS transfer decreased from 415,139 to 411,752 bytes for a cold HTML navigation, including resource headers. Homepage image transfer was 60,772 bytes desktop and 21,436 bytes mobile in both builds. A warm desktop reload had zero image transfer. Per-request PHP peak memory was 4–6 MiB in both builds. The responsive hints and version query strings increased cold public HTML by 99–558 bytes. Warm desktop home measured 36 → 17 queries, 97.3 → 85.5 ms TTFB and 144 → 128 ms LCP. Warm news article measured 22 → 18 queries and 50.6 → 46.3 ms TTFB. Warm search measured 18 → 15 queries and 71.2 → 59.2 ms TTFB. Some other route timings increased in the short runs.
+
+`EXPLAIN ANALYZE` confirmed the homepage publication indexes and the article/locale uniqueness key. The four app selections stayed bounded to 12, 1, 6 and 80, and relations were loaded together. Search still ranked the same 333 eligible rows. The count changed from 2.39 to 1.53 ms and the 12-row ranked selection from 2.77 to 1.81 ms under plan instrumentation. Standard sitemap counts remained about 0.9 ms per locale. The News part selected 600 rows in 2.24 to 2.44 ms, and RSS selected 50 in 1.69 to 1.70 ms. These are plan-node execution times. The queue probe used `jobs_queue_index` and had no pending fixture work. The reviewed schema already has the needed publication, locale, queue and duplicate keys. No index migration was justified. [Database notes](DATABASE.md) · [MySQL optimization reference](https://dev.mysql.com/doc/refman/8.4/en/optimization.html)
+
+### F–I. Cache, resources, Web Vitals and Lighthouse
+
+Each locale has a 15-minute bundle of allowlisted public setting values and public navigation. The generation changes after commit for a locale write, for both languages after navigation moves, and for affected locales after global or locale configuration changes. Rollback retains the current generation. Old in-flight readers can write only their original key. Publication, corrections, withdrawal, expiry, RSS and sitemaps read current state. Existing private previews, sessions, admin, advertising and consent keep their response safeguards. [Cache boundary](SECURITY.md)
+
+The browser navigation run counted 110 hits and four misses before, and 113 hits and 91 misses after. The generation lookup can miss until the first invalidation for that locale. In that state it uses `initial` and can still hit the cached bundle. Aggregate framework events include the extra generation reads and are unsuitable as a bundle-only hit rate.
+
+The application stylesheet decreased from 11,034 to 7,997 bytes and application JavaScript from 1,400 to 1,050 bytes. Bootstrap and jQuery bytes and order were preserved. Content-query fingerprints are generated from the served files. Browser tests exercised Bengali text with the existing system font stack and selected real WebP media. Earlier managed-media codec and fallback tests are included in regression. Phase 18 did not simulate AVIF delivery in a browser that lacks support.
+
+| Throttled mobile cold route | TTFB, ms | FCP, ms | LCP, ms | CLS |
+|---|---:|---:|---:|---:|
+| Home | 115.9 → 93.6 | 2,708 → 2,684 | 2,708 → 2,684 | 0 → 0 |
+| Category | 60.3 → 66.8 | 2,500 → 2,512 | 2,588 → 2,512 | 0 → 0 |
+| News article | 58.3 → 58.9 | 2,428 → 2,416 | 2,428 → 2,416 | 0 → 0 |
+| Search | 69.6 → 84.5 | 2,504 → 2,528 | 2,504 → 2,528 | 0 → 0 |
+| Bengali article | 54.8 → 74.4 | 2,444 → 2,548 | 2,444 → 2,548 | 0 → 0 |
+
+The homepage LCP candidate was the main heading. Article LCP used the lead image. Four mobile route medians remained above 2.5 seconds. All sampled HTML navigations logged zero unexpected layout shift and zero post-FCP blocking within the lab observation window. The post-change menu interaction produced six Event Timing entries at the 16 ms reporting threshold. A matched pre-change interaction sample was unavailable, so no interaction improvement is inferred.
+
+**Lighthouse — NOT RUN.** The local CLI/package was unavailable. The lab recorded a bounded long-task estimate and interaction observations. Field INP and production 75th-percentile LCP/CLS are pending. [Measurement definitions](PERFORMANCE.md#phase-18-optimization-scope-and-evidence)
+
+### J–L. Controlled load, ad behavior and hosting
+
+| Clients | Completed | Requests per second | p50, ms | p95, ms | p99, ms |
+|---|---:|---:|---:|---:|---:|
+| 1 | 38 → 30 | 12.47 → 9.99 | 71.9 → 85.1 | 118.1 → 160.0 | 142.4 → 185.6 |
+| 5 | 46 → 38 | 13.83 → 11.31 | 356.4 → 436.8 | 378.1 → 466.6 | 378.8 → 469.1 |
+| 10 | 51 → 43 | 13.87 → 11.13 | 711.5 → 891.7 | 734.5 → 944.4 | 738.4 → 952.4 |
+
+The five-route mix used a single local PHP worker, scheduled at most 120 requests per concurrency level in three seconds and stopped on error, five-second request timeout or 192 MiB PHP allocation. Both traced runs had zero request errors and a 6 MiB per-request PHP peak. Median SQL calls fell from 22 to 18. PHP process CPU over the three levels was 6.55 → 8.05 seconds. The traced retest was slower at all three levels. A second after-only run without SQL trace-file writes produced 14.20–14.98 requests per second and 93–712 ms p95 across the same levels. This variation leaves throughput improvement unverified. The runs used an idle synthetic queue. They did not measure production worker interference, cross-worker lock contention or sustainable concurrency.
+
+The advertising browser run passed 10 workflows, 42 geometry checks and 54 timing samples across home, category and article. It covered all five placement controls, no consent, grant and withdrawal, failed or delayed creatives, a blocked provider script, one fixture loader, nonce CSP and synthetic CMP/reporting. On the homepage, median LCP was 196 ms with ads off, 152 ms with direct consent, 140 ms with consent declined, 148 ms with mobile consent, 456 ms with the 350 ms creative delay and 172 ms with the inert provider fixture. Ads-off and declined screens mounted zero slots and made no ad-script requests. All 54 samples recorded zero CLS. The browser saw zero outside requests, console errors or HTTP failures. Times reflect synthetic content and three observations per condition and route.
+
+Loopback used HTTP/1.1 with PHP 8.5.13 OPcache enabled for CLI, 128 MiB of shared cache, 10,000 file slots and timestamp validation. PHP zlib is available. A loopback request that accepted gzip and Brotli received uncompressed CSS. Production HTTP/2 or HTTP/3, web-server compression, CDN HIT/MISS and purge, R2 reachability, cPanel PHP settings and shared worker/cache behavior require the authorized host. The runbook gives cache/bypass rules and monitoring checks for those tasks. [cPanel, CDN and monitoring readiness](DEPLOYMENT.md#phase-18-production-performance-readiness)
+
+### M–Q. Regression, browser, safeguards and preservation
+
+The final isolated MySQL run passed **248 tests and 3,986 assertions** in 80.37 seconds, with zero failures, errors or skips. New assertions cover public-to-private invalidation, rollback, an obsolete generation written by a late reader and navigation moving between locales. The full suite covered previous publishing, revisions, expiry, search, XML/RSS, permissions, host validation, security headers, private media, queues and retention gates. Composer strict validation, platform requirements, dependency audit, npm audit, scoped Pint, PHP and JS syntax, asset fingerprints, 157 route registrations and configuration, route and Blade cache compilation passed. All 153 compiled Blade files linted successfully. `schedule:list` showed both existing minute ticks and the daily retention preview. Development HTTP smoke checks passed all nine responses, including private headers, disabled ads and retention controls.
+
+Chromium 159.0.8154.6 passed nine public/admin workflows plus the advertising suite above. Public routes passed 104 geometry cases across 320–1,920 CSS pixels. Dashboard, CMS, Media Library and SEO settings passed eight additional cases. The browser verified the media picker dialog, image priority and lazy loading, reciprocal locale navigation, English and Bengali search, canonical NewsArticle, five discovery destinations and four JavaScript-disabled URLs. No page exceptions, outside requests or HTTP 5xx responses occurred. The run used emulation on Chromium. Physical devices and other engines are pending.
+
+Development and isolated MySQL match at 24 migrations, 52 tables and 76 foreign keys and passed orphan checks. The 91 original development records and `APP_KEY` fingerprints matched. The development session table had one additional runtime row. A read-only check against the existing recovery snapshot verified all 25 original session rows individually as a set. No migration was needed for this phase. The loopback QA listener, synthetic records and temporary fixture login state were removed.
+
+### R–T. Files, inventory and acceptance
+
+Created `scripts/sync-assets.mjs` and `config/asset_versions.php`. Modified the public controller and locale middleware, article model and provider hooks, public resolver/configuration/presenter services, six Blade views, npm manifests, two generated public assets, the core feature regression suite, README and the existing phase/runbook documentation. `git show --stat` on the phase commit lists the managed changes. Private results, SQL traces and screenshots stay under `storage/app/phase18`.
+
+| Submitted items | Acceptance evidence | Status |
+|---|---|---|
+| 01–07. Baseline, populated profiling, SQL and integrity | Matched navigations, query traces, `EXPLAIN ANALYZE`, migration and orphan checks | Isolated verification |
+| 08–16. Cache isolation and freshness | Commit/rollback, locale movement, public-to-private regression, response safeguards and existing publication/expiry tests | Isolated verification |
+| 17–26. Assets, media and Bengali rendering | Asset digests, responsive browser checks, real image bytes and existing media regression | Isolated verification. Live media and CDN checks open |
+| 27–34. Paint, interaction, CLS and hosting | Browser lab, local cache compilation, OPcache and runbook | Lab results recorded. Lighthouse unavailable and field/host checks open |
+| 35–43. Ads, search, discovery, queues and load | Ad and privacy fixtures, route benchmarks, complete worker/scheduler regression, bounded loopback load and monitoring runbook | Isolated verification. Live delivery and worker capacity open |
+| 44–50. Controls, layout, security, previous phases and preservation | Browser interactions, responsive geometry, full suite, fingerprint and relationship checks | Isolated verification |
+
+**PHASE 18 — PARTIALLY COMPLETE.** Production hosting, R2/CDN, field performance and previously pending owner/provider acceptance require separate verification. Phase 19 has not started. [Current dependencies](#u-consolidated-phase-0918-dependency-register)
+
 ## Phase 17.1 News, Discover and international SEO audit
 
 **PHASE 17.1 — INDEPENDENT ACCEPTANCE COMPLETED.** Phase 17 overall remains **PARTIALLY COMPLETE** for production and owner decisions. The audit used the submitted inventory and the current official provider guidance. The fresh pre-change MySQL run passed 242 tests and 3,856 assertions in 66.082 seconds with zero failures, errors or skips. Phase 17's stored browser evidence was reviewed before the new run. [Provider rules and route inventory](SEO.md#phase-171-discovery-audit)
@@ -772,9 +869,11 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 <a id="u-consolidated-phase-0914-dependency-register"></a>
 
-### U. Consolidated Phase 09–17 dependency register
+<a id="u-consolidated-phase-0917-dependency-register"></a>
 
-This is the current dependency register for Phases 09–17. Earlier phase registers are historical snapshots.
+### U. Consolidated Phase 09–18 dependency register
+
+This is the current dependency register for Phases 09–18. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -804,6 +903,8 @@ This is the current dependency register for Phases 09–17. Earlier phase regist
 | D10 crawler policy | Owner decision pending. Explicit crawler selection is implemented and disabled by default. | Approve each selected token and verify the authorized directives at the deployed HTTPS origin. | 15–17 |
 | AI search visibility, search-console reporting and publisher trust | Production origin, verified site ownership, approved identities and editorial content, and live observation pending | Verify Google Search Console and Bing Webmaster Tools access and available reports. Approve publisher, author and policy copy. Audit deployed, eligible pages and actual evidence under separate authorization. | 16 |
 | Phase 17 production news and international discovery | Phase 17.1 independent acceptance passed. Production publisher and author transparency, media/CDN, ownership and live results remain pending. | Approve publisher identity and transparency pages. Verify live canonical language pairs, XML and images on the approved HTTPS origin. After separate authorization, verify Search Console and inspect indexing and the available News and Discover reports. | 17–17.1 |
+| Phase 18 production delivery and monitoring | Loopback performance and cache checks complete. Live origin/edge caching, compression, OPcache budgets and production queue/worker load are pending. | Verify approved cPanel runtime, Cloudflare bypass rules and cache headers, R2 media, production compression and scheduler/worker metrics. | 18/22 |
+| Phase 18 field performance | Chromium lab results available. Production Core Web Vitals, live ad impact and public network/device measurements are pending. | Measure 75th-percentile LCP, INP and CLS on eligible production URLs. Scope any real-user telemetry and consent before activation. | 18/22–23 |
 
 ### V. Phase 13 acceptance matrix
 

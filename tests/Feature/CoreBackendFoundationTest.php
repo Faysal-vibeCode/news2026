@@ -221,6 +221,55 @@ class CoreBackendFoundationTest extends TestCase
         $this->assertFalse(ReservedRoutes::isReserved('about-us'));
     }
 
+    public function test_public_bundle_rotates_after_commit_and_excludes_formerly_public_values(): void
+    {
+        Locale::factory()->create(['code' => 'en', 'is_default' => true]);
+        Locale::factory()->create(['code' => 'bn', 'is_default' => false]);
+        $site = app(SiteConfigurationService::class);
+        $metadata = ['locale' => 'en', 'is_public' => true];
+        $site->upsertSetting('site.tagline', 'Public synthetic tagline', $metadata);
+        $old = $site->getPublicBundle('en');
+        $site->getPublicBundle('bn');
+        $oldKey = $site->publicCacheKey('en');
+        $bnKey = $site->publicCacheKey('bn');
+        $this->assertSame('Public synthetic tagline', $old['settings']['site.tagline']);
+
+        DB::beginTransaction();
+        try {
+            $site->upsertSetting('site.tagline', 'Discarded fixture change', $metadata);
+            $this->assertSame($oldKey, $site->publicCacheKey('en'));
+        } finally {
+            DB::rollBack();
+        }
+        $this->assertSame($oldKey, $site->publicCacheKey('en'));
+        $this->assertSame('Public synthetic tagline', $site->getPublicBundle('en')['settings']['site.tagline']);
+
+        $site->upsertSetting('site.tagline', 'Private synthetic tagline', ['locale' => 'en', 'is_public' => false, 'is_sensitive' => true]);
+        $this->assertNotSame($oldKey, $site->publicCacheKey('en'));
+        $this->assertSame($bnKey, $site->publicCacheKey('bn'));
+        $this->assertFalse(Cache::has($oldKey));
+        Cache::put($oldKey, $old, 60);
+        $this->assertArrayNotHasKey('site.tagline', $site->getPublicBundle('en')['settings']);
+        $this->getJson('/api/v1/system/status?locale=en')->assertOk()
+            ->assertDontSee('Public synthetic tagline')->assertDontSee('Private synthetic tagline');
+    }
+
+    public function test_moving_navigation_invalidates_both_locale_generations(): void
+    {
+        Locale::factory()->create(['code' => 'en', 'is_default' => true]);
+        Locale::factory()->create(['code' => 'bn', 'is_default' => false]);
+        $site = app(SiteConfigurationService::class);
+        $item = NavigationItem::create([
+            'menu_group' => 'header', 'locale' => 'en', 'label' => 'Synthetic menu', 'route_key' => 'all-news',
+            'sort_order' => 1, 'is_enabled' => true,
+        ]);
+        $this->assertSame('Synthetic menu', $site->getPublicBundle('en')['navigation']['header'][0]['label']);
+        $this->assertSame([], $site->getPublicBundle('bn')['navigation']);
+        $item->update(['locale' => 'bn']);
+        $this->assertSame([], $site->getPublicBundle('en')['navigation']);
+        $this->assertSame('Synthetic menu', $site->getPublicBundle('bn')['navigation']['header'][0]['label']);
+    }
+
     public function test_p03_t12_and_t13_middleware_security_headers_correlation_id_and_no_exposed_admin_routes(): void
     {
         Locale::factory()->create(['code' => 'en', 'name' => 'English', 'native_name' => 'English', 'is_default' => true]);

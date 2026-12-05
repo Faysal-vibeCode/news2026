@@ -1,5 +1,7 @@
 # AEO, AIO, GEO & SXO
 
+Phase 18 keeps exact, prefix, partial, summary and localized category relevance ordering. The verified translation join now supplies both the match and public-translation eligibility, with stable date/ID ties and bound literal query values. [MySQL plans and relevance coverage](TESTING.md#phase-18-performance-optimization)
+
 Phase 17.1 verified the large-image preview gate using a real 1,200 × 675 synthetic PNG and the simulated production rules. The live CDN artwork, relevance and cropping require verification against approved articles. Helpful original reporting, accurate headline framing and transparent bylines remain editorial decisions. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit) · [Google Discover guidance](https://developers.google.com/search/docs/appearance/google-discover)
 
 ## Phase 17 Google News and Discover readiness

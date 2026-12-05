@@ -193,7 +193,6 @@ class AdminWebsiteSettingsService
                 actorId: $actorId,
                 actorType: $actorId !== null ? 'user' : 'system'
             );
-            $this->settings->invalidateAllPublicConfigCaches();
 
             return $item;
         });
@@ -217,7 +216,6 @@ class AdminWebsiteSettingsService
                 actorId: $actorId,
                 actorType: $actorId !== null ? 'user' : 'system'
             );
-            $this->settings->invalidateAllPublicConfigCaches();
 
             return $item;
         });
@@ -237,7 +235,6 @@ class AdminWebsiteSettingsService
                 actorId: $actorId,
                 actorType: $actorId !== null ? 'user' : 'system'
             );
-            $this->settings->invalidateAllPublicConfigCaches();
         });
     }
 

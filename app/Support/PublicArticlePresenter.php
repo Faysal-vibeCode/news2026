@@ -33,6 +33,7 @@ final class PublicArticlePresenter
         }
 
         $media = $article->featuredMedia;
+        $imageSet = PublicMediaPresenter::imageSet($media);
 
         return [
             'headline' => (string) ($translation->headline ?? ''),
@@ -42,8 +43,8 @@ final class PublicArticlePresenter
             'author' => self::nullableText($article->author?->name),
             'category_name' => $categoryName,
             'category_url' => $categoryUrl,
-            'image_url' => PublicMediaPresenter::publicUrl($media),
-            'image_set' => PublicMediaPresenter::imageSet($media),
+            'image_url' => $imageSet['url'] ?? null,
+            'image_set' => $imageSet,
             'image_alt' => (string) ($media->alt_text ?? ''),
             'image_width' => $media?->width,
             'image_height' => $media?->height,

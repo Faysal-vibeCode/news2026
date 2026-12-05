@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 18 performance optimization (2026-12-05)
+
+Batched homepage relationship loading and branding media lookups, shared locale resolution within each request, removed redundant search joins and added commit-safe public cache generations. Minified and versioned the public assets and adjusted responsive image hints and lead priority. [Verification and deployment limits](TESTING.md#phase-18-performance-optimization)
+
 ## Phase 17.1 discovery completeness audit (2026-12-05)
 
 Required a configured HTTPS origin for production News XML, aligned the effective default locale across alternate links and canonicals, and kept malformed stored slugs out of News XML, language annotations and language-switch destinations. Excluded nested slugs from public article cards. Verified publication and correction refresh, withdrawal, image dimensions and the public annotation boundaries. [Acceptance matrix](TESTING.md#phase-171-news-discover-and-international-seo-audit)

@@ -33,7 +33,7 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
     @endif
     @if (! empty($article['image_url']))
     <figure class="article-hero-image">
-        <x-media.image :set="$article['image_set'] ?? []" :url="$article['image_url']" :alt="$article['image_alt'] ?? ''" :width="$article['image_width'] ?? null" :height="$article['image_height'] ?? null" :priority="true" sizes="(max-width: 991px) 100vw, 780px" />
+        <x-media.image :set="$article['image_set'] ?? []" :url="$article['image_url']" :alt="$article['image_alt'] ?? ''" :width="$article['image_width'] ?? null" :height="$article['image_height'] ?? null" :priority="true" sizes="(max-width: 891px) calc(100vw - 64px), (max-width: 991px) 828px, 780px" />
         @if (! empty($article['caption']) || ! empty($article['attribution']))
         <figcaption>
             {{ $article['caption'] ?? '' }}

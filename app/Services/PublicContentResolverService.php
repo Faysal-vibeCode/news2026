@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\ArticleContentType;
 use App\Enums\PageStatus;
 use App\Models\Article;
-use App\Models\ArticleTranslation;
 use App\Models\Category;
 use App\Models\Page;
 use App\Support\InputSanitizer;
@@ -196,36 +195,32 @@ class PublicContentResolverService
     }
 
     /**
-     * @return Collection<int, Article>
+     * @return array{stories: Collection<int, Article>, featured: ?Article, latest: Collection<int, Article>, groups: list<array{category: Category, articles: list<Article>}>}
      */
-    public function stories(string $locale, int $limit = 12): Collection
+    public function homeFeed(string $locale, array $sections): array
     {
-        return $this->listingQuery($locale, ArticleContentType::News, null, true)
+        $query = $this->listingQuery($locale, ArticleContentType::News)
+            ->withoutEagerLoads()
             ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->limit($limit)
-            ->get();
-    }
+            ->orderByDesc('id');
 
-    public function featuredNews(string $locale): ?Article
-    {
-        return $this->listingQuery($locale, ArticleContentType::News)
-            ->where('is_featured', true)
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->first();
-    }
+        $stories = ($sections['stories']['visible'] ?? false)
+            ? (clone $query)->where('is_story', true)->limit(12)->get()
+            : new Collection;
+        $featured = ($sections['news']['visible'] ?? false)
+            ? (clone $query)->where('is_featured', true)->first()
+            : null;
+        $latest = ($sections['latest-news']['visible'] ?? false)
+            ? (clone $query)->limit(6)->get()
+            : new Collection;
+        $groupCandidates = ($sections['all-news']['visible'] ?? false)
+            ? $query->limit(80)->get()
+            : new Collection;
 
-    /**
-     * @return Collection<int, Article>
-     */
-    public function latestNews(string $locale, int $limit = 6): Collection
-    {
-        return $this->listingQuery($locale, ArticleContentType::News)
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->limit($limit)
-            ->get();
+        $all = new Collection([...$stories, ...$latest, ...$groupCandidates, ...($featured === null ? [] : [$featured])]);
+        $all->load($this->cardRelations($locale));
+
+        return ['stories' => $stories, 'featured' => $featured, 'latest' => $latest, 'groups' => $this->groupLatestNews($groupCandidates)];
     }
 
     /**
@@ -233,14 +228,8 @@ class PublicContentResolverService
      *
      * @return list<array{category: Category, articles: list<Article>}>
      */
-    public function groupedLatestNews(string $locale, int $scan = 80, int $perCategory = 4): array
+    private function groupLatestNews(Collection $articles): array
     {
-        $articles = $this->listingQuery($locale, ArticleContentType::News)
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->limit($scan)
-            ->get();
-
         $groups = [];
 
         foreach ($articles as $article) {
@@ -254,7 +243,7 @@ class PublicContentResolverService
                 $groups[$key] = ['category' => $category, 'articles' => []];
             }
 
-            if (count($groups[$key]['articles']) >= $perCategory) {
+            if (count($groups[$key]['articles']) >= 4) {
                 continue;
             }
 
@@ -268,29 +257,26 @@ class PublicContentResolverService
     {
         $literal = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
         $contains = '%'.$literal.'%';
-        $headline = "article_translations.headline LIKE ? ESCAPE '!'";
-        $summary = "article_translations.summary LIKE ? ESCAPE '!'";
+        $headline = "search_translation.headline LIKE ? ESCAPE '!'";
+        $summary = "search_translation.summary LIKE ? ESCAPE '!'";
         $category = "search_category.is_active = 1 AND search_label.is_active = 1 AND search_label.name LIKE ? ESCAPE '!'";
-        $matches = ArticleTranslation::query()
-            ->join('articles as search_articles', 'search_articles.id', '=', 'article_translations.article_id')
-            ->leftJoin('categories as search_category', 'search_category.id', '=', 'search_articles.category_id')
+
+        return $this->listingQuery($locale, requireTranslation: false)
+            ->join('article_translations as search_translation', function ($join) use ($locale): void {
+                $join->on('search_translation.article_id', '=', 'articles.id')->where('search_translation.locale', $locale)
+                    ->where('search_translation.verification_status', 'verified')->where('search_translation.slug', 'not like', '%/%');
+            })
+            ->leftJoin('categories as search_category', 'search_category.id', '=', 'articles.category_id')
             ->leftJoin('category_translations as search_label', function ($join) use ($locale) {
                 $join->on('search_label.category_id', '=', 'search_category.id')->where('search_label.locale', $locale);
             })
-            ->where('article_translations.locale', $locale)
-            ->where('article_translations.verification_status', 'verified')
             ->where(fn ($query) => $query->whereRaw($headline, [$contains])
                 ->orWhereRaw($summary, [$contains])
                 ->orWhereRaw($category, [$contains]))
-            ->select('article_translations.article_id')
-            ->selectRaw(
-                "CASE WHEN article_translations.headline = ? THEN 0 WHEN {$headline} THEN 1 WHEN {$headline} THEN 2 WHEN {$summary} THEN 3 ELSE 4 END AS relevance",
+            ->orderByRaw(
+                "CASE WHEN search_translation.headline = ? THEN 0 WHEN {$headline} THEN 1 WHEN {$headline} THEN 2 WHEN {$summary} THEN 3 ELSE 4 END",
                 [$term, $literal.'%', $contains, $contains]
-            );
-
-        return $this->listingQuery($locale)
-            ->joinSub($matches, 'search_match', 'search_match.article_id', '=', 'articles.id')
-            ->orderBy('search_match.relevance')
+            )
             ->orderByDesc('articles.published_at')
             ->orderByDesc('articles.id')
             ->paginate($this->boundPerPage($perPage));
@@ -374,7 +360,8 @@ class PublicContentResolverService
         string $locale,
         ?ArticleContentType $contentType = null,
         ?int $categoryId = null,
-        bool $storiesOnly = false
+        bool $storiesOnly = false,
+        bool $requireTranslation = true,
     ): Builder {
         return Article::query()
             ->publiclyVisible()
@@ -387,9 +374,8 @@ class PublicContentResolverService
             ->when($storiesOnly, function (Builder $query): void {
                 $query->where('is_story', true);
             })
-            ->whereHas('translations', function (Builder $query) use ($locale): void {
-                $query->where('locale', $locale)->where('verification_status', 'verified')->where('slug', 'not like', '%/%');
-            })
+            ->when($requireTranslation, fn (Builder $query) => $query->whereHas('translations', fn (Builder $translation) => $translation
+                ->where('locale', $locale)->where('verification_status', 'verified')->where('slug', 'not like', '%/%')))
             ->with($this->cardRelations($locale))
             ->select([
                 'articles.id',

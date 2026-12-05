@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use App\Models\Media;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
-use App\Support\PublicMediaPresenter;
 use App\Support\PublicSitePresenter;
 use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
@@ -24,12 +22,7 @@ class HomeController extends Controller
         $chrome = $content->homeChrome($locale, $settings);
         $sections = $chrome['sections'];
 
-        $stories = ($sections['stories']['visible'] ?? false)
-            ? $content->stories($locale)->values()
-            : collect();
-        $featured = ($sections['news']['visible'] ?? false) ? $content->featuredNews($locale) : null;
-        $latest = ($sections['latest-news']['visible'] ?? false) ? $content->latestNews($locale) : collect();
-        $groups = ($sections['all-news']['visible'] ?? false) ? $content->groupedLatestNews($locale) : [];
+        ['stories' => $stories, 'featured' => $featured, 'latest' => $latest, 'groups' => $groups] = $content->homeFeed($locale, $sections);
 
         $priorityAssigned = $featured !== null;
         $storyCards = $stories->map(function ($article, int $index) use ($locale, $priorityAssigned) {
@@ -79,7 +72,7 @@ class HomeController extends Controller
                 PublicUrl::canonical(PublicUrl::route('home'), $heading['canonical'] ?? null),
                 PublicSitePresenter::robots(is_array($heading) ? ($heading['robots'] ?? null) : null, null, false),
                 'website',
-                PublicMediaPresenter::publicUrl(Media::find($settings['site.default_social_media_id'] ?? null)),
+                $site['default_social_image'] ?? null,
                 $ownsPageSeo ? null : $this->filledText($settings['site.social_share_title'] ?? null),
                 $ownsPageSeo ? null : $this->filledText($settings['site.social_share_description'] ?? null)
             ),

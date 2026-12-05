@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+Phase 18 minifies the compiled public CSS and shared JavaScript without changing layouts or vendor files. The existing npm asset sync emits content-version query values and requires Node only on the build machine. Article and listing image hints follow the responsive grid and retain native lazy loading for secondary cards. The system type stack and Bengali fallback stay in place. [Performance evidence](TESTING.md#phase-18-performance-optimization)
+
 Phase 17.1 keeps the bare canonical stable on article and category routes when the reader has a different session language or no active locale is flagged as the site default. Invalid legacy translation paths are omitted from the document head. [Route coverage](SEO.md#phase-171-discovery-audit)
 
 Phase 16 retains the search and article layouts. Public article citations use the existing source list. Browser and crawler views receive the same headline, summary, body, dates, references and visible provenance. [Phase 16 scope](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)

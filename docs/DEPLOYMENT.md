@@ -1,5 +1,20 @@
 # cPanel Production Deployment Runbook
 
+## Phase 18 production performance readiness
+
+Build the public assets with the pinned npm tools before deploying the repository output. Include the generated asset version configuration with those files. The PHP runtime serves the built assets directly. With authorization, compile Laravel configuration, routes and views and verify a representative public page, authenticated page, media response and discovery endpoint before completing a release. Build-time results and the local CLI OPcache configuration do not establish the live cPanel worker configuration. [Laravel deployment](https://laravel.com/docs/13.x/deployment) · [PHP OPcache](https://www.php.net/manual/en/book.opcache.php)
+
+| Surface | Required handling and verification |
+|---|---|
+| Content-versioned CSS and JS, approved public media | Permit static caching only for verified public asset paths. Include the asset version query in the cache key. Set a long versioned TTL only after verifying actual host headers and a changed-asset deploy. Public derivative object metadata can use immutable URLs. [Cloudflare cache behavior](https://developers.cloudflare.com/cache/concepts/default-cache-behavior/) · [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| HTML, private and personalized responses | Bypass edge caching for application HTML, admin, preview, protected media, API, OAuth and preferences. Include non-cacheable session/consent cookies, Set-Cookie responses, error views and CSP nonce responses in the validation. Keep blanket Cache Everything disabled. |
+| XML discovery, RSS and robots | Respect the current origin freshness directives and language/canonical behavior. Verify withdrawals, approved corrections and policy updates immediately on the deployed path before considering a separate edge TTL. |
+| Targeted invalidation | Deploy changed asset versions together with their manifest and purge affected public asset URLs only when appropriate. Keep dynamic publication and consent outside edge HTML caches. Verify a new read after each authorized change. |
+| Delivery and compression | On the authorized host, compare gzip or Brotli negotiation for static CSS/JS and public XML, document compression handling and assess HTTP/2, HTTP/3, connection reuse, ETag and Last-Modified responses where supported. Preserve no-store and private rules and keep already compressed images out of redundant compression. |
+| PHP worker configuration | Verify web-SAPI OPcache capacity, script count, timestamp validation, worker memory and execution limits against observed workload. Confirm deployment refresh behavior. Use an optimized Composer autoloader and separately confirm scheduler locks and worker supervision. |
+
+The loopback PHP measurements do not verify Cloudflare cache hits, Brotli/gzip, HTTP/2 or HTTP/3, production queue persistence or field Core Web Vitals. [Isolated benchmark report](TESTING.md#phase-18-performance-optimization)
+
 For the Phase 17.1 production handover, confirm the News XML routes return 404 if APP_URL is configured with HTTP. Verify the approved HTTPS variants through the actual cPanel and proxy configuration. For Search Console, use DNS verification for a Domain property or a supported method for the exact HTTPS URL-prefix property. The separate AdSense verification setting belongs to advertising. Property ownership, inspection and sitemap submission require authorized access. [Search Console ownership methods](https://support.google.com/webmasters/answer/9008080) · [Audit](TESTING.md#phase-171-news-discover-and-international-seo-audit)
 
 ## Phase 17 production discovery

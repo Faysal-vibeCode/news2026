@@ -35,6 +35,7 @@ class EnsureLocaleContext
 
         $normalized = is_string($candidate) ? InputSanitizer::normalizeLocaleCode($candidate) : null;
 
+        $request->attributes->set(LocaleResolverService::ACTIVE_LOCALES_ATTRIBUTE, $this->localeResolver->activeLocales());
         $resolved = $this->localeResolver->resolve($normalized);
         abort_if($request->query->has('locale') && ($normalized === null || strcasecmp($normalized, $resolved['code']) !== 0), 404);
         $request->attributes->set('resolved_locale', $resolved);

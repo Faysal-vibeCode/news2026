@@ -1,5 +1,7 @@
 # System Architecture
 
+Phase 18 shares an active-locale snapshot within each request and batches homepage relationship hydration across bounded sections. Cached public settings and navigation use locale-specific generations that rotate after committed changes. Time-sensitive publication and ad eligibility remain live checks. [Performance evidence](TESTING.md#phase-18-performance-optimization)
+
 Phase 17.1 reuses CMS slug validation before News XML and HTML alternate links expose persisted paths. The locale resolver supplies a single effective default. Production News XML requires the configured HTTPS origin. No schema or service dependency is required. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)
 
 Phase 17 reuses the public article-eligibility and canonical URL rules in the dedicated News XML index and bounded parts. `LocalizedAlternates` uses persisted article/category relationships and excludes unapproved variants. The layout renders the resulting absolute links in the existing document head. The same code uses MySQL, existing Blade templates and the approved deployment stack. [News and international discovery](SEO.md#phase-17-news-and-international-discovery)

@@ -12,7 +12,7 @@
     @if (count($cards) > 0)
     <div class="card-grid">
         @foreach ($cards as $card)
-        @include('partials.article-card', ['card' => $card, 'titleTag' => 'h2'])
+        @include('partials.article-card', ['card' => $card, 'titleTag' => 'h2', 'priority' => $loop->first])
         @endforeach
     </div>
     @if ($articles->hasPages())

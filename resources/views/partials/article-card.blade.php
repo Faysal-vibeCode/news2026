@@ -1,13 +1,18 @@
 @php
 $variant = $variant ?? ($card['variant'] ?? 'card');
 $titleTag = $titleTag ?? 'h3';
-$priority = ! empty($card['priority']);
+$priority = $priority ?? ! empty($card['priority']);
+$mediaSizes = $mediaSizes ?? ($variant === 'featured'
+    ? '(max-width: 991px) calc(100vw - 66px), (max-width: 1399px) calc((100vw - 152px) * 0.5455), 635px'
+    : ($priority
+        ? '(max-width: 767px) calc(100vw - 66px), (max-width: 991px) calc((100vw - 84px) / 2), (max-width: 1199px) calc((100vw - 170px) / 2), (max-width: 1699px) calc((100vw - 188px) / 3), 373px'
+        : 'auto, (max-width: 767px) 100vw, 400px'));
 $published = ! empty($card['published_at']) ? \Illuminate\Support\Carbon::parse($card['published_at']) : null;
 @endphp
 <article class="news-card @if ($variant === 'featured') news-card-featured @endif">
     <a class="news-card-media" href="{{ $card['url'] }}">
         @if (! empty($card['image_url']))
-        <x-media.image :set="$card['image_set'] ?? []" :url="$card['image_url']" :alt="$card['image_alt'] ?? ''" :width="$card['image_width'] ?? null" :height="$card['image_height'] ?? null" :priority="$priority" :sizes="$variant === 'featured' ? '(max-width: 767px) 100vw, 635px' : '(max-width: 767px) 100vw, 400px'" />
+        <x-media.image :set="$card['image_set'] ?? []" :url="$card['image_url']" :alt="$card['image_alt'] ?? ''" :width="$card['image_width'] ?? null" :height="$card['image_height'] ?? null" :priority="$priority" :sizes="$mediaSizes" />
         @else
         <span class="media-placeholder @if ($variant === 'featured') media-placeholder-featured @endif" aria-hidden="true"></span>
         @endif

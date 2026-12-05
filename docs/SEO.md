@@ -1,5 +1,7 @@
 # Technical, On-Page & News SEO
 
+Phase 18 preserves visible, server-rendered canonical documents and live publication eligibility. News and standard XML, RSS, robots, hreflang and Discover image rules still use the existing discovery workflow. The performance changes add no field, ranking or indexing claim. [Acceptance evidence](TESTING.md#phase-18-performance-optimization)
+
 ## Phase 17.1 discovery audit
 
 Production News XML requires an HTTPS canonical origin in the application configuration. Local HTTP remains available to isolated tests. Standard XML rules, the original publication date and the 48-hour window use the approved Phase 17 contract. Discovery and the language switch validate stored slugs against the CMS rules. Public article cards omit stored slugs that point to nested paths. When no active locale is flagged as default, the first active locale by sort order and ID supplies the same bare canonical to the renderer, News XML and reciprocal language links. [Audit and defect retests](TESTING.md#phase-171-news-discover-and-international-seo-audit)

@@ -70,13 +70,13 @@ class Article extends Model
      */
     public function scopePubliclyVisible(Builder $query): Builder
     {
-        return $query->where('status', ArticleStatus::Published)
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now())
-            ->where('verification_status', VerificationStatus::Verified)
+        return $query->where($this->qualifyColumn('status'), ArticleStatus::Published)
+            ->whereNotNull($this->qualifyColumn('published_at'))
+            ->where($this->qualifyColumn('published_at'), '<=', now())
+            ->where($this->qualifyColumn('verification_status'), VerificationStatus::Verified)
             ->where(function (Builder $query): void {
-                $query->whereNull('story_expires_at')
-                    ->orWhere('story_expires_at', '>', now());
+                $query->whereNull($this->qualifyColumn('story_expires_at'))
+                    ->orWhere($this->qualifyColumn('story_expires_at'), '>', now());
             });
     }
 

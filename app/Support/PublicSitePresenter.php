@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\AdPlacement;
 use App\Models\Media;
 
 /**
@@ -19,14 +18,22 @@ final class PublicSitePresenter
         $settings = is_array($bundle['settings'] ?? null) ? $bundle['settings'] : [];
         $brand = $this->text($settings['site.brand_name'] ?? null) ?? (string) config('app.name');
         $navigation = is_array($bundle['navigation'] ?? null) ? $bundle['navigation'] : [];
-        $logo = isset($settings['site.logo_media_id']) ? Media::find($settings['site.logo_media_id']) : null;
+        $logoId = $this->mediaId($settings['site.logo_media_id'] ?? null);
+        $faviconId = $this->mediaId($settings['site.favicon_media_id'] ?? null);
+        $socialImageId = request()->routeIs('home') ? $this->mediaId($settings['site.default_social_media_id'] ?? null) : null;
+        $mediaIds = array_values(array_unique(array_filter([$logoId, $faviconId, $socialImageId])));
+        $media = $mediaIds === [] ? collect() : Media::query()->whereKey($mediaIds)
+            ->get(['id', 'disk', 'storage_key', 'visibility', 'rights_status', 'processing_status', 'mime_type', 'variants_json', 'width', 'height', 'alt_text'])
+            ->keyBy('id');
+        $logo = PublicMediaPresenter::imageSet($media->get($logoId));
 
         return [
             'brand' => $brand,
             'tagline' => $this->text($settings['site.tagline'] ?? null),
-            'logo_url' => PublicMediaPresenter::publicUrl($logo),
-            'logo_set' => PublicMediaPresenter::imageSet($logo),
-            'favicon_url' => $this->mediaUrl($settings['site.favicon_media_id'] ?? null),
+            'logo_url' => $logo['url'] ?? null,
+            'logo_set' => $logo,
+            'favicon_url' => PublicMediaPresenter::publicUrl($media->get($faviconId)),
+            'default_social_image' => PublicMediaPresenter::publicUrl($media->get($socialImageId)),
             'email' => $this->email($settings['site.public_email'] ?? null),
             'phone' => $this->phone($settings['site.public_phone'] ?? null),
             'address' => $this->text($settings['site.public_address'] ?? null),
@@ -37,7 +44,6 @@ final class PublicSitePresenter
             'social_links' => array_values(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href']))),
             'locales' => is_array($bundle['active_locales'] ?? null) ? $bundle['active_locales'] : [],
             'settings' => $settings,
-            'active_ad_keys' => AdPlacement::query()->where('is_active', true)->pluck('placement_key')->all(),
         ];
     }
 
@@ -174,15 +180,6 @@ final class PublicSitePresenter
         return ! is_string($appHost) || $appHost === '' || strcasecmp($host, $appHost) !== 0;
     }
 
-    private function mediaUrl(mixed $id): ?string
-    {
-        if (! is_numeric($id) || (int) $id <= 0) {
-            return null;
-        }
-
-        return PublicMediaPresenter::publicUrl(Media::query()->find((int) $id));
-    }
-
     private function email(mixed $value): ?string
     {
         $text = $this->text($value);
@@ -191,6 +188,11 @@ final class PublicSitePresenter
         }
 
         return $text;
+    }
+
+    private function mediaId(mixed $value): ?int
+    {
+        return is_numeric($value) && (int) $value > 0 ? (int) $value : null;
     }
 
     private function phone(mixed $value): ?string
