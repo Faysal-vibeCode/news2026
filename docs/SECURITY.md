@@ -1,5 +1,7 @@
 # Security, Privacy & Trust Boundaries
 
+Phase 17.1 verifies production News XML fails closed for a non-HTTPS configured origin and excludes unroutable stored paths. Protected previews, unpublished data and private source evidence retain their visibility boundaries. D09 execution and D10 crawler choices remain gated. [Security regression](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
 Phase 16 public source output excludes unverified rows, private application destinations and credential-bearing links. The public projection selects the source URL and label rather than internal evidence. Quality checks use local CMS lookups and execute inside the authorized revision screen. [Phase 16 security evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)
 
 ## Phase 15 crawler and redirect controls

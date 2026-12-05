@@ -1,5 +1,20 @@
 # Technical, On-Page & News SEO
 
+## Phase 17.1 discovery audit
+
+Production News XML requires an HTTPS canonical origin in the application configuration. Local HTTP remains available to isolated tests. Standard XML rules, the original publication date and the 48-hour window use the approved Phase 17 contract. Discovery and the language switch validate stored slugs against the CMS rules. Public article cards omit stored slugs that point to nested paths. When no active locale is flagged as default, the first active locale by sort order and ID supplies the same bare canonical to the renderer, News XML and reciprocal language links. [Audit and defect retests](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
+| Public route family | Language annotation policy |
+|---|---|
+| Individual news and blog posts | Reciprocal en/bn links and self-references for eligible translations of the same article. Missing, invalid, unverified, inactive, noindex and overridden canonicals are omitted. |
+| Category listings | The first page uses equivalent active translations of the same category. Later pages keep their own language-qualified canonical because the sets of articles can differ by language. |
+| Homepage, stories, latest news, all news and blog index | Existing locale-specific canonicals. Editorial homepage sections and archive membership can differ, so translations are outside the approved article/category annotation scope. |
+| About, Contact, Editorial Policy, Corrections, Privacy Policy, Terms, FAQ and custom pages | Published localized content and canonicals. Informational and legal variants have no approved annotation policy. |
+| Search, advertising preferences, errors and protected previews | No language annotation group. Search and preferences retain their indexing and privacy boundaries. |
+| Robots, News XML, general XML, RSS, health, API and static assets | Resource responses. HTML language annotations apply to the published page documents. |
+
+Use explicit en/bn codes on qualifying equivalents. The site has no designated language-neutral fallback destination for those pairs, so x-default is omitted. [Google localized page guidelines](https://developers.google.com/search/docs/specialty/international/localized-versions)
+
 ## Phase 17 news and international discovery
 
 `/news-sitemap.xml` indexes root-level numbered News XML files. Each file has at most 1,000 entries from the previous 48 hours, including the exact cutoff. Each entry uses its original publication timestamp, localized visible headline, and canonical URL. The shared public visibility scope excludes unpublished, withdrawn, unverified, future or expired articles. Verified, indexable translations in enabled English and Bengali locales are eligible. Blog posts and translations with another valid canonical are excluded. With no valid configured publisher or suitable news, the first file is a valid empty feed. The approved publication name comes from `SEO_PUBLISHER_NAME`. The News XML value omits parenthetical text and is limited to 190 characters after normalization. Confirm the Google-visible name before submission. [Google News sitemap requirements](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap)

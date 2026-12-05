@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+Phase 17.1 keeps the bare canonical stable on article and category routes when the reader has a different session language or no active locale is flagged as the site default. Invalid legacy translation paths are omitted from the document head. [Route coverage](SEO.md#phase-171-discovery-audit)
+
 Phase 16 retains the search and article layouts. Public article citations use the existing source list. Browser and crawler views receive the same headline, summary, body, dates, references and visible provenance. [Phase 16 scope](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
 
 ## Phase 15 discovery and metadata

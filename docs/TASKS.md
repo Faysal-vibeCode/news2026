@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 17.1 discovery completeness audit
+
+The independent acceptance audit covers all submitted News, international SEO, Discover, transparency and policy requirements. Three reproduced gaps were corrected and regression-tested. Phase 17 remains partial for production and owner decisions. Phase 18 is ready for separate authorization and has not started. [Acceptance matrix](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
 ## Phase 17 News XML, Discover and international SEO
 
 Phase 17 is **PARTIALLY COMPLETE**. The authorized independent scope covers recent verified News XML, reciprocal article and category language links, eligible large-image previews and gated crawler configuration. Production publisher transparency, Search Console, actual search visibility and D10 approval remain open. Phase 18 has not started. [Verification and remaining dependencies](TESTING.md#phase-17-news-discovery-and-international-seo)

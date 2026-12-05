@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Article;
 use App\Models\Category;
+use App\Support\CmsContent;
 use App\Support\PublicUrl;
 
 final class LocalizedAlternates
@@ -25,6 +26,9 @@ final class LocalizedAlternates
             ->whereHas('localeConfig', fn ($locale) => $locale->where('is_active', true))
             ->get(['locale', 'slug', 'canonical_url']);
         foreach ($translations as $translation) {
+            if (! CmsContent::isValidSlug($translation->slug)) {
+                continue;
+            }
             $url = PublicUrl::article($article->content_type, $translation->slug, $translation->locale, $default);
             if (PublicUrl::canonical($url, $translation->canonical_url, $translation->locale) === $url) {
                 $urls[$translation->locale] = $url;
@@ -45,6 +49,7 @@ final class LocalizedAlternates
         $urls = $category->translations()->where('is_active', true)->whereIn('locale', self::LANGUAGES)
             ->whereHas('localeConfig', fn ($locale) => $locale->where('is_active', true))
             ->get(['locale', 'slug'])
+            ->filter(fn ($translation) => CmsContent::isValidSlug($translation->slug))
             ->mapWithKeys(fn ($translation) => [$translation->locale => PublicUrl::route('category.show', ['slug' => $translation->slug], $translation->locale, $default)])
             ->all();
 

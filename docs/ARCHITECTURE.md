@@ -1,5 +1,7 @@
 # System Architecture
 
+Phase 17.1 reuses CMS slug validation before News XML and HTML alternate links expose persisted paths. The locale resolver supplies a single effective default. Production News XML requires the configured HTTPS origin. No schema or service dependency is required. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
 Phase 17 reuses the public article-eligibility and canonical URL rules in the dedicated News XML index and bounded parts. `LocalizedAlternates` uses persisted article/category relationships and excludes unapproved variants. The layout renders the resulting absolute links in the existing document head. The same code uses MySQL, existing Blade templates and the approved deployment stack. [News and international discovery](SEO.md#phase-17-news-and-international-discovery)
 
 Phase 16 reuses the public eligibility resolver for ranked MySQL search, verified SSR citations and internal link checks. Editorial quality warnings are computed on the authorized working revision separately from stored factual assessment and approval. [Architecture and evidence](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)

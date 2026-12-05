@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureLocaleContext;
 use App\Services\LocaleResolverService;
 use App\Services\PublicContentResolverService;
+use App\Support\CmsContent;
 use App\Support\InputSanitizer;
 use App\Support\PublicNavigation;
 use App\Support\PublicUrl;
@@ -58,7 +59,9 @@ class LocaleController extends Controller
             }
             [$route, $slug] = $this->equivalent($parts[1], rawurldecode($parts[2]), $source, $locale, $content);
 
-            return $slug === null ? $home : PublicUrl::route($route, ['slug' => $slug], $locale, $default);
+            return $slug !== null && CmsContent::isValidSlug($slug)
+                ? PublicUrl::route($route, ['slug' => $slug], $locale, $default)
+                : $home;
         }
 
         foreach (PublicNavigation::routeKeys() as $key) {

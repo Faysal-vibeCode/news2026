@@ -16,6 +16,10 @@ use Illuminate\Validation\ValidationException;
 
 final class CmsContent
 {
+    private const SLUG_PATTERN = '/^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:-[\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*$/uD';
+
+    private const SLUG_LIMIT = 180;
+
     public static function utcDate(?string $value): ?string
     {
         return $value === null || $value === '' ? null : Carbon::parse($value, 'UTC')->utc()->toDateTimeString();
@@ -45,7 +49,12 @@ final class CmsContent
 
     public static function slugRules(): array
     {
-        return ['required', 'string', 'max:180', 'regex:/^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:-[\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*$/u'];
+        return ['required', 'string', 'max:'.self::SLUG_LIMIT, 'regex:'.self::SLUG_PATTERN];
+    }
+
+    public static function isValidSlug(string $slug): bool
+    {
+        return mb_strlen($slug) <= self::SLUG_LIMIT && preg_match(self::SLUG_PATTERN, $slug) === 1;
     }
 
     public static function checkVersion(Model $model, mixed $expected): void

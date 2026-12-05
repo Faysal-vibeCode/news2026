@@ -10,6 +10,7 @@ use App\Models\PageTranslation;
 use App\Services\LocaleResolverService;
 use App\Services\LocalizedAlternates;
 use App\Services\SiteConfigurationService;
+use App\Support\CmsContent;
 use App\Support\PublicNavigation;
 use App\Support\PublicUrl;
 use Closure;
@@ -91,13 +92,13 @@ final class DiscoveryController
 
     public function newsIndex(): Response
     {
-        abort_unless(PublicUrl::origin(), 404);
+        $origin = $this->newsOrigin();
         $count = $this->newsPublisher() === '' ? 0 : $this->newsEntries()->count();
 
-        return $this->xml('sitemapindex', self::SITEMAP_NAMESPACE, function (XMLWriter $xml) use ($count): void {
+        return $this->xml('sitemapindex', self::SITEMAP_NAMESPACE, function (XMLWriter $xml) use ($count, $origin): void {
             for ($chunk = 1; $chunk <= max(1, (int) ceil($count / self::CHUNK)); $chunk++) {
                 $xml->startElement('sitemap');
-                $xml->writeElement('loc', PublicUrl::origin().route('seo.news-sitemap.part', ['chunk' => $chunk], false));
+                $xml->writeElement('loc', $origin.route('seo.news-sitemap.part', ['chunk' => $chunk], false));
                 $xml->endElement();
             }
         });
@@ -105,7 +106,7 @@ final class DiscoveryController
 
     public function newsPart(int $chunk, LocaleResolverService $locales): Response
     {
-        abort_unless(PublicUrl::origin(), 404);
+        $this->newsOrigin();
         $publisher = $this->newsPublisher();
         $entries = $publisher === '' ? collect() : $this->newsEntries()
             ->with(['article' => fn ($article) => $article->publiclyVisible()->select(['id', 'content_type', 'published_at'])])
@@ -116,6 +117,9 @@ final class DiscoveryController
         return $this->xml('urlset', self::SITEMAP_NAMESPACE, function (XMLWriter $xml) use ($entries, $publisher, $default): void {
             $xml->writeAttribute('xmlns:news', self::NEWS_NAMESPACE);
             foreach ($entries as $entry) {
+                if (! CmsContent::isValidSlug($entry->slug)) {
+                    continue;
+                }
                 $url = $this->entryUrl($entry, $entry->locale, $default);
                 $headline = trim($this->xmlText($entry->headline));
                 if ($url === null || strlen($url) >= 2048 || $headline === '') {
@@ -134,6 +138,14 @@ final class DiscoveryController
                 $xml->endElement();
             }
         });
+    }
+
+    private function newsOrigin(): string
+    {
+        $origin = PublicUrl::origin();
+        abort_unless($origin !== null && (! app()->isProduction() || str_starts_with($origin, 'https://')), 404);
+
+        return $origin;
     }
 
     private function newsPublisher(): string

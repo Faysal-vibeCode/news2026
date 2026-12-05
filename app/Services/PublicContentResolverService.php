@@ -388,7 +388,7 @@ class PublicContentResolverService
                 $query->where('is_story', true);
             })
             ->whereHas('translations', function (Builder $query) use ($locale): void {
-                $query->where('locale', $locale)->where('verification_status', 'verified');
+                $query->where('locale', $locale)->where('verification_status', 'verified')->where('slug', 'not like', '%/%');
             })
             ->with($this->cardRelations($locale))
             ->select([

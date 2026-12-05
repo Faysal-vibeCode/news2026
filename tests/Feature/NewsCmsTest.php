@@ -196,19 +196,31 @@ class NewsCmsTest extends TestCase
 
     public function test_corrections_are_staged_until_reverification_preserve_url_and_emit_no_duplicate_share(): void
     {
-        $article = $this->publish($this->draft());
+        config(['seo.publisher_name' => 'Synthetic CMS Publisher']);
+        $article = $this->draft();
+        $this->get('/news-sitemap-1.xml')->assertOk()->assertDontSee('synthetic-cms-editorial-fixture', false);
+        $article = $this->publish($article);
         $publishedAt = $article->published_at->toISOString();
+        $newsDate = $article->published_at->toAtomString();
+        $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('synthetic-cms-editorial-fixture', false)
+            ->assertSee('<news:publication_date>'.$newsDate.'</news:publication_date>', false);
         $payload = $this->payload(['revision_id' => $article->current_revision_id, 'headline' => '[SYNTHETIC CMS] Corrected fixture', 'correction_reason' => 'Synthetic significant correction test.']);
         $this->put('/admin/articles/'.$article->id, $payload)->assertSessionHasNoErrors();
         $this->get('/news/synthetic-cms-editorial-fixture')->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
         $this->get('/admin/articles/'.$article->id.'/preview')->assertSee('[SYNTHETIC CMS] Corrected fixture');
+        $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
         $article = $this->publish($article->refresh());
         $this->assertSame($publishedAt, $article->published_at->toISOString());
         $this->assertNotNull($article->last_significant_corrected_at);
         $this->assertSame(1, $article->publicationEvents()->count());
         $this->get('/news/synthetic-cms-editorial-fixture')->assertSee('[SYNTHETIC CMS] Corrected fixture')->assertSee('Synthetic significant correction test.');
+        $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('[SYNTHETIC CMS] Corrected fixture')
+            ->assertSee('<news:publication_date>'.$newsDate.'</news:publication_date>', false);
         $this->put('/admin/articles/'.$article->id, array_replace($payload, ['revision_id' => $article->current_revision_id, 'slug' => 'changed-url']))->assertSessionHasErrors('slug');
         $this->assertGreaterThan(8, $article->revisions()->count());
+        $this->act($article, 'withdraw');
+        $this->get('/news-sitemap-1.xml')->assertOk()->assertDontSee('synthetic-cms-editorial-fixture', false);
+        $this->get('/news/synthetic-cms-editorial-fixture')->assertNotFound();
     }
 
     public function test_withdrawal_removes_public_content_and_retains_history(): void

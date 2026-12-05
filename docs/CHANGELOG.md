@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 17.1 discovery completeness audit (2026-12-05)
+
+Required a configured HTTPS origin for production News XML, aligned the effective default locale across alternate links and canonicals, and kept malformed stored slugs out of News XML, language annotations and language-switch destinations. Excluded nested slugs from public article cards. Verified publication and correction refresh, withdrawal, image dimensions and the public annotation boundaries. [Acceptance matrix](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
 ## Phase 17 Google News, Discover and international SEO (2026-12-05)
 
 Added a dedicated News XML index and bounded parts for recent verified news, reciprocal canonical English/Bengali equivalents, and optional large-image previews for eligible news. Added disabled-by-default configuration for sitemap advertisement and future approved crawler selections. [Acceptance and limitations](TESTING.md#phase-17-news-discovery-and-international-seo)

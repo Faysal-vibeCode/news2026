@@ -1,5 +1,7 @@
 # Editorial Governance & Authenticity
 
+Phase 17.1 verified that a News XML headline changes only after the existing correction approval flow republishes it. The original date stays fixed and withdrawal removes the URL from discovery. Approve production publisher, author, contact and policy information through the existing editorial process. [Discovery lifecycle evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
 Phase 17 uses the published byline, original publication date, documented significant corrections and confirmed publisher identity. Publish approved author and organization information and usable contact, editorial and corrections pages for readers. Review Discover headlines and images for accuracy and relevance. The existing exact-revision, verification, disclosure and publication gates govern both languages. [Google News policies](https://support.google.com/news/publisher-center/answer/6204050) · [Discover editorial guidance](https://developers.google.com/search/docs/appearance/google-discover)
 
 Phase 16 adds read-only quality feedback in exact-revision validation. Review names, attribution, quotations, dates, uncertainty and material claims against the actual supporting evidence before approval. Public citation links use verified source rows and expose the approved publisher label and safe HTTPS reference. Originality and genuine contextual value require editorial judgment. [Phase 16 checks](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)

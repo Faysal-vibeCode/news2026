@@ -1,5 +1,7 @@
 # Performance & Global Delivery
 
+Phase 17.1 kept the existing image pipeline and layouts. The audit exercised mobile readability and the 1,200 × 675 image gate locally. Live CDN delivery, physical devices and field Core Web Vitals remain Phase 18 or production verification work. [Browser and image evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit)
+
 Phase 16 uses the existing MySQL, Blade and asset pipeline. The browser report compares matched cold-navigation samples. Production latency and field INP remain pending Phase 18 verification. [Measured evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)
 
 ## Phase 14.1 AdSense lab comparison

@@ -1,5 +1,7 @@
 # AEO, AIO, GEO & SXO
 
+Phase 17.1 verified the large-image preview gate using a real 1,200 × 675 synthetic PNG and the simulated production rules. The live CDN artwork, relevance and cropping require verification against approved articles. Helpful original reporting, accurate headline framing and transparent bylines remain editorial decisions. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit) · [Google Discover guidance](https://developers.google.com/search/docs/appearance/google-discover)
+
 ## Phase 17 Google News and Discover readiness
 
 Google News considers eligible publisher content automatically. The dedicated sitemap describes recent canonical news. Discover depends on indexability and its content policies. The local implementation supplies metadata and the publication controls used to prepare pages for those surfaces. [Google News publication pages](https://support.google.com/news/publisher-center/answer/14859160) · [Google Discover guidance](https://developers.google.com/search/docs/appearance/google-discover)

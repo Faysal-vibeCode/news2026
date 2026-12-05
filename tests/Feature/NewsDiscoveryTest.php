@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\ArticleContentType;
 use App\Enums\ArticleStatus;
+use App\Enums\PageStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Middleware\EnsureLocaleContext;
 use App\Models\Article;
@@ -12,6 +13,8 @@ use App\Models\Category;
 use App\Models\CategoryTranslation;
 use App\Models\Locale;
 use App\Models\Media;
+use App\Models\Page;
+use App\Models\PageTranslation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -164,8 +167,15 @@ final class NewsDiscoveryTest extends TestCase
     public function test_large_image_preview_requires_opt_in_and_an_indexable_news_page_with_cleared_large_media(): void
     {
         Storage::fake('public');
-        $media = Media::factory()->create(['disk' => 'public', 'visibility' => 'public', 'rights_status' => 'cleared', 'width' => 1200, 'height' => 675]);
-        Storage::disk('public')->put($media->storage_key, 'Isolated fixture object');
+        $media = Media::factory()->create(['disk' => 'public', 'storage_key' => 'discover-fixture.png', 'mime_type' => 'image/png',
+            'visibility' => 'public', 'rights_status' => 'cleared', 'width' => 1200, 'height' => 675]);
+        $image = imagecreatetruecolor(1200, 675);
+        ob_start();
+        imagepng($image);
+        $bytes = ob_get_clean();
+        $this->assertTrue(Storage::disk('public')->put($media->storage_key, $bytes));
+        $dimensions = getimagesizefromstring(Storage::disk('public')->get($media->storage_key));
+        $this->assertSame([1200, 675], array_slice($dimensions, 0, 2));
         config(['filesystems.disks.public.url' => self::ORIGIN.'/storage']);
         $story = $this->story('large-preview', article: ['featured_media_id' => $media->id]);
         $url = self::ORIGIN.'/news/'.$story->slug;
@@ -199,6 +209,84 @@ final class NewsDiscoveryTest extends TestCase
         $this->get('https://untrusted.example/news-sitemap.xml')->assertStatus(400);
         config(['seo.publisher_name' => null]);
         $this->get(self::ORIGIN.'/robots.txt')->assertDontSee('/news-sitemap.xml');
+    }
+
+    public function test_production_news_sitemaps_require_a_configured_https_origin(): void
+    {
+        $this->story('origin-check');
+        config(['app.url' => 'http://newsroom.example', 'seo.news_sitemap_advertise' => true]);
+        $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('http://newsroom.example/news/origin-check', false);
+
+        app()['env'] = 'production';
+        $this->get('http://newsroom.example/robots.txt')->assertOk()->assertDontSee('Sitemap:');
+        $this->get('http://newsroom.example/news-sitemap.xml')->assertNotFound();
+        $this->get('http://newsroom.example/news-sitemap-1.xml')->assertNotFound();
+    }
+
+    public function test_effective_default_locale_keeps_alternates_and_news_canonicals_aligned(): void
+    {
+        Locale::where('code', 'en')->update(['is_default' => false, 'sort_order' => 1]);
+        Locale::where('code', 'bn')->update(['sort_order' => 2]);
+        $en = $this->story('default-english');
+        $this->translate($en->article, 'alternate-bengali', 'bn');
+        $enUrl = self::ORIGIN.'/news/default-english';
+        $bnUrl = self::ORIGIN.'/news/alternate-bengali?locale=bn';
+
+        $this->withSession([EnsureLocaleContext::SESSION_KEY => 'bn'])->get($enUrl)->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$enUrl.'">', false)
+            ->assertSee($this->alternate('en', $enUrl), false)->assertSee($this->alternate('bn', $bnUrl), false);
+        $this->get($bnUrl)->assertOk()->assertSee($this->alternate('en', $enUrl), false)
+            ->assertSee($this->alternate('bn', $bnUrl), false);
+        $part = $this->xml('/news-sitemap-1.xml');
+        $this->assertSame($enUrl, (string) $part->url[0]->loc);
+        $this->assertSame($bnUrl, (string) $part->url[1]->loc);
+    }
+
+    public function test_news_sitemaps_and_alternates_exclude_unroutable_legacy_slugs(): void
+    {
+        $en = $this->story('valid-story');
+        $this->translate($en->article, 'nested/path', 'bn');
+        $this->get('/news/nested/path?locale=bn')->assertNotFound();
+        $this->get('/news/valid-story')->assertOk()->assertDontSee('hreflang=', false);
+        $part = $this->xml('/news-sitemap-1.xml');
+        $this->assertCount(1, $part->url);
+        $this->assertSame(self::ORIGIN.'/news/valid-story', (string) $part->url->loc);
+
+        $this->from(self::ORIGIN.'/news/valid-story')->post('/locale', ['locale' => 'bn'])
+            ->assertRedirect(self::ORIGIN.'/?locale=bn');
+        $this->story('related-bengali', 'bn');
+        $this->get('/news/related-bengali?locale=bn')->assertOk()->assertDontSee('/news/nested/path', false);
+
+        CategoryTranslation::factory()->for($this->desk)->create(['locale' => 'en', 'slug' => 'valid-desk', 'is_active' => true]);
+        CategoryTranslation::factory()->for($this->desk)->create(['locale' => 'bn', 'slug' => 'nested/category', 'is_active' => true]);
+        $this->get('/category/nested/category?locale=bn')->assertNotFound();
+        $this->get('/category/valid-desk')->assertOk()->assertDontSee('hreflang=', false);
+        $this->from(self::ORIGIN.'/category/valid-desk')->post('/locale', ['locale' => 'bn'])
+            ->assertRedirect(self::ORIGIN.'/?locale=bn');
+    }
+
+    public function test_blog_detail_and_other_public_route_types_follow_the_approved_language_scope(): void
+    {
+        $blog = $this->story('english-blog', article: ['content_type' => ArticleContentType::Blog]);
+        $this->translate($blog->article, 'bengali-blog', 'bn');
+        $en = self::ORIGIN.'/blog/english-blog';
+        $bn = self::ORIGIN.'/blog/bengali-blog?locale=bn';
+        foreach ([$en, $bn] as $url) {
+            $this->get($url)->assertOk()->assertSee('BlogPosting')
+                ->assertSee($this->alternate('en', $en), false)->assertSee($this->alternate('bn', $bn), false)
+                ->assertDontSee('hreflang="x-default"', false);
+        }
+        foreach (['/', '/stories', '/latest-news', '/all-news', '/blog', '/search?q=Synthetic', '/advertising-preferences'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('hreflang=', false);
+        }
+        foreach (['about', 'contact', 'editorial-policy', 'corrections', 'privacy-policy', 'terms', 'faq', 'page.extra-policy'] as $routeKey) {
+            $page = Page::factory()->create(['route_key' => $routeKey, 'status' => PageStatus::Published]);
+            $slug = str($routeKey)->afterLast('.')->toString();
+            PageTranslation::factory()->for($page)->create(['locale' => 'en', 'title' => 'Synthetic transparency fixture',
+                'slug' => $slug, 'body_sanitized' => '<p>Synthetic policy body.</p>']);
+            $this->get($routeKey === 'page.extra-policy' ? '/pages/'.$slug : '/'.$slug)->assertOk()
+                ->assertSee('Synthetic transparency fixture')->assertDontSee('hreflang=', false);
+        }
     }
 
     private function xml(string $uri): SimpleXMLElement

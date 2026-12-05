@@ -19,6 +19,7 @@ class LocaleResolverService
     {
         return Locale::query()
             ->active()
+            ->orderBy('id')
             ->get(['id', 'code', 'name', 'native_name', 'script', 'direction', 'is_default', 'sort_order']);
     }
 
@@ -30,17 +31,17 @@ class LocaleResolverService
     public function resolve(?string $requestedLocale = null): array
     {
         $locales = $this->activeLocales();
+        $default = $locales->firstWhere('is_default', true) ?? $locales->first();
 
         if ($requestedLocale !== null) {
             $match = $locales->first(fn (Locale $item): bool => strcasecmp($item->code, $requestedLocale) === 0);
             if ($match !== null) {
-                return $this->formatLocale($match);
+                return $this->formatLocale($match, $match->is($default));
             }
         }
 
-        $default = $locales->firstWhere('is_default', true) ?? $locales->first();
         if ($default !== null) {
-            return $this->formatLocale($default);
+            return $this->formatLocale($default, true);
         }
 
         $fallbackCode = (string) config('app.locale', 'en');
@@ -65,14 +66,14 @@ class LocaleResolverService
     /**
      * @return array{code: string, name: string, native_name: string, direction: string, is_default: bool}
      */
-    private function formatLocale(Locale $locale): array
+    private function formatLocale(Locale $locale, bool $isDefault): array
     {
         return [
             'code' => $locale->code,
             'name' => $locale->name,
             'native_name' => $locale->native_name,
             'direction' => $locale->direction,
-            'is_default' => (bool) $locale->is_default,
+            'is_default' => $isDefault,
         ];
     }
 }
