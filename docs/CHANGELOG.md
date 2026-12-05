@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 15 technical SEO (2026-12-05)
+
+Added configured-origin canonicals, stable locale URLs, per-page pagination metadata, consistent article and breadcrumb JSON-LD, dynamic robots, bounded sitemaps, locale RSS and audited redirect settings. Existing schema and activation gates remain in place. Live crawl and indexing acceptance remain open. Phase 16 has not started. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Phase 14.2 development synchronization and handover (2026-12-05)
 
 Verified and restored the local development backup in a separate MySQL instance. Applied the two approved migrations, preserved all 91 existing records and matched development and isolated testing at 24 migrations and 52 tables. Fresh QA passed 220 tests with 3,491 assertions and 10 Chromium workflows with 42 geometry checks. Reconciled the existing acceptance records. Phase 14 remains partially complete, and Phase 15 is ready for separate authorization. [Phase 14.2 report](TESTING.md#phase-142-development-synchronization-and-handover)

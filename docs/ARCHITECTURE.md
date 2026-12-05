@@ -1,5 +1,9 @@
 # System Architecture
 
+## Phase 15 SEO architecture
+
+`PublicUrl` centralizes the configured origin, locale query, canonical override validation and pagination URLs. The discovery controller reads public editorial state and emits XML in bounded groups. Renderer and discovery share URL rules and publication eligibility. Stored redirects are checked against the live public destination before response. No schema change or indexing service is required. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Phase 14.1 AdSense boundaries
 
 The existing ad candidate pipeline supplies either an isolated fixture or a reviewed Google display template. The serving contract binds the verified publisher, HTTPS site, placements, consent decision and nonce-based CSP. The reporting service shares existing Laravel authentication, cache locks and audit logging, with a separate Google OAuth transport and durable reporting tables. [Serving and reporting design](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)

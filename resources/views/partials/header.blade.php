@@ -3,7 +3,7 @@ $publicSite = isset($publicSite) && is_array($publicSite) ? $publicSite : [];
 $brand = is_string($publicSite['brand'] ?? null) && $publicSite['brand'] !== '' ? $publicSite['brand'] : config('app.name');
 $headerLinks = is_array($publicSite['header_links'] ?? null) ? $publicSite['header_links'] : [];
 $locales = is_array($publicSite['locales'] ?? null) ? $publicSite['locales'] : [];
-$searchHref = route('search.index');
+$searchHref = \App\Support\PublicUrl::route('search.index');
 $hasSearch = false;
 
 foreach ($headerLinks as $link) {
@@ -15,7 +15,7 @@ break;
 @endphp
 <header class="site-header">
     <div class="site-header-bar">
-        <a class="site-brand" href="{{ route('home') }}">
+        <a class="site-brand" href="{{ \App\Support\PublicUrl::route('home') }}">
             @if (! empty($publicSite['logo_url']))
             <x-media.image :set="$publicSite['logo_set'] ?? []" :url="$publicSite['logo_url']" alt="" :width="40" :height="40" :eager="true" sizes="40px" />
             @endif
@@ -30,7 +30,7 @@ break;
             @forelse ($headerLinks as $link)
             <a href="{{ $link['href'] }}" @if (! empty($link['current'])) aria-current="page" @endif @if (! empty($link['external'])) rel="noopener noreferrer" target="_blank" @endif>{{ $link['label'] }}</a>
             @empty
-            <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page"@endif>Home</a>
+            <a href="{{ \App\Support\PublicUrl::route('home') }}" @if (request()->routeIs('home')) aria-current="page"@endif>Home</a>
             @endforelse
             @unless ($hasSearch)
             <a href="{{ $searchHref }}" @if (request()->routeIs('search.index')) aria-current="page"@endif>Search</a>

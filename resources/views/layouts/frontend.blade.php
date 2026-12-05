@@ -19,9 +19,9 @@ $adSettings = app(\App\Services\Advertising\AdSettings::class);
 @if (! empty($meta['robots']))
 <meta name="robots" content="{{ $meta['robots'] }}">
 @endif
-<meta property="og:title" content="{{ $meta['og_title'] ?: ($meta['title'] ?? config('app.name')) }}">
-@if (! empty($meta['og_description'] ?: ($meta['description'] ?? null)))
-<meta property="og:description" content="{{ $meta['og_description'] ?: $meta['description'] }}">
+<meta property="og:title" content="{{ ($meta['og_title'] ?? null) ?: ($meta['title'] ?? config('app.name')) }}">
+@if (! empty(($meta['og_description'] ?? null) ?: ($meta['description'] ?? null)))
+<meta property="og:description" content="{{ ($meta['og_description'] ?? null) ?: $meta['description'] }}">
 @endif
 <meta property="og:type" content="{{ $meta['og_type'] ?? 'website' }}">
 @if (! empty($meta['canonical']))
@@ -29,6 +29,10 @@ $adSettings = app(\App\Services\Advertising\AdSettings::class);
 @endif
 @if (! empty($meta['image']))
 <meta property="og:image" content="{{ $meta['image'] }}">
+@endif
+<meta name="twitter:card" content="{{ empty($meta['image']) ? 'summary' : 'summary_large_image' }}">
+@if (\App\Support\PublicUrl::origin() !== null && empty($isPreview))
+<link rel="alternate" type="application/rss+xml" href="{{ \App\Support\PublicUrl::route('seo.feed') }}" title="{{ $publicSite['brand'] ?? config('app.name') }}">
 @endif
 @if (! empty($publicSite['favicon_url']))
 <link rel="icon" href="{{ $publicSite['favicon_url'] }}">

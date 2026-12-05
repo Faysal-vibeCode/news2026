@@ -1,5 +1,7 @@
 # AEO, AIO, GEO & SXO
 
+Phase 15 provides canonical URLs, locale-stable internal links, crawler-readable XML and RSS, and structured data grounded in visible content. Live crawl and search performance require production verification. Phase 16 retains AEO, AIO, GEO and SXO scope. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Editorial discovery with advertising
 
 Advertising eligibility leaves the article text, source links and structured data authoritative. Search, legal and insufficient-content pages carry no advertisements. Preserve readable article order and compare off and consented layout evidence when Phase 15 work is authorized. [Frontend and evidence](TESTING.md#phase-14-advertising-execution-report)

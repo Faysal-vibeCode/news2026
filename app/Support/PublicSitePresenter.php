@@ -80,10 +80,10 @@ final class PublicSitePresenter
         return [
             'title' => self::formatTitle($title) ?? (string) config('app.name'),
             'description' => PublicArticlePresenter::metaDescription($description),
-            'canonical' => $canonical,
+            'canonical' => PublicUrl::origin() !== null ? $canonical : '',
             'robots' => $robots,
             'og_type' => $ogType,
-            'image' => $image,
+            'image' => PublicUrl::image($image),
             'og_title' => $formattedOgTitle,
             'og_description' => self::socialDescription($ogDescription),
         ];

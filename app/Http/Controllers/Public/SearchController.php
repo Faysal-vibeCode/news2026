@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
 use App\Support\PublicSitePresenter;
+use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,7 +32,7 @@ class SearchController extends Controller
         $meta = PublicSitePresenter::document(
             is_array($headingData) ? ($headingData['seo_title'] ?? $heading) : $heading,
             is_array($headingData) ? $headingData['seo_description'] : null,
-            route('search.index'),
+            PublicUrl::route('search.index'),
             PublicSitePresenter::robots(is_array($headingData) ? $headingData['robots'] : null, null, true)
         );
 

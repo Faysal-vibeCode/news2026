@@ -27,7 +27,7 @@ final class PublicArticlePresenter
             $categoryTranslation = $category->translations->first();
             $categoryName = (string) ($categoryTranslation->name ?? $category->default_name);
             $categorySlug = (string) ($categoryTranslation->slug ?? $category->slug);
-            $categoryUrl = $categorySlug !== '' ? route('category.show', ['slug' => $categorySlug]) : null;
+            $categoryUrl = $categorySlug !== '' ? PublicUrl::route('category.show', ['slug' => $categorySlug], $locale) : null;
         }
 
         $media = $article->featuredMedia;
@@ -35,9 +35,7 @@ final class PublicArticlePresenter
         return [
             'headline' => (string) ($translation->headline ?? ''),
             'summary' => self::nullableText($translation->summary ?? null),
-            'url' => $article->content_type === ArticleContentType::Blog
-                ? route('blog.show', ['slug' => $slug])
-                : route('news.show', ['slug' => $slug]),
+            'url' => PublicUrl::route($article->content_type === ArticleContentType::Blog ? 'blog.show' : 'news.show', ['slug' => $slug], $locale),
             'published_at' => $article->published_at,
             'author' => self::nullableText($article->author?->name),
             'category_name' => $categoryName,
@@ -82,7 +80,7 @@ final class PublicArticlePresenter
         $card['variant'] = 'featured';
         $card['seo_title'] = self::nullableText($translation->seo_title ?? null);
         $card['seo_description'] = self::nullableText($translation->seo_description ?? null);
-        $card['canonical'] = InputSanitizer::normalizeSafeUrl($translation->canonical_url ?? null, false);
+        $card['canonical'] = PublicUrl::canonical($card['url'], $translation->canonical_url, $locale);
         $card['og_title'] = self::nullableText($translation->og_title ?? null);
         $card['og_description'] = self::nullableText($translation->og_description ?? null);
         $card['og_image'] = PublicMediaPresenter::publicUrl($translation->ogImage);
@@ -96,6 +94,16 @@ final class PublicArticlePresenter
             ? $article->content_type->value
             : 'news';
         $card['json_ld'] = self::jsonLd($card, $article);
+        if ($card['category_url'] !== null && PublicUrl::origin() !== null) {
+            $card['breadcrumb_ld'] = self::encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => $card['category_name'], 'item' => $card['category_url']],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $card['headline'], 'item' => $card['canonical']],
+                ],
+            ]);
+        }
 
         return $card;
     }
@@ -109,7 +117,7 @@ final class PublicArticlePresenter
             '@context' => 'https://schema.org',
             '@type' => ($card['content_type'] ?? 'news') === 'blog' ? 'BlogPosting' : 'NewsArticle',
             'headline' => $card['headline'],
-            'mainEntityOfPage' => $card['url'],
+            'mainEntityOfPage' => $card['canonical'],
             'datePublished' => optional($article->published_at)->toAtomString(),
         ];
 
@@ -121,14 +129,23 @@ final class PublicArticlePresenter
             $data['author'] = ['@type' => 'Person', 'name' => $card['author']];
         }
 
-        if (is_string($card['image_url'] ?? null)) {
-            $data['image'] = [$card['image_url']];
+        if (($image = PublicUrl::image($card['image_url'] ?? null)) !== null) {
+            $data['image'] = [$image];
         }
 
         if ($article->last_significant_corrected_at !== null) {
             $data['dateModified'] = $article->last_significant_corrected_at->toAtomString();
         }
 
+        if (is_string($publisher = config('seo.publisher_name')) && trim($publisher) !== '') {
+            $data['publisher'] = ['@type' => 'Organization', 'name' => trim($publisher)];
+        }
+
+        return self::encode($data);
+    }
+
+    private static function encode(array $data): string
+    {
         return json_encode(
             $data,
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT

@@ -1,5 +1,9 @@
 # Public Frontend & Editable Page Contract
 
+## Phase 15 discovery and metadata
+
+Existing public templates render canonical, robots, Open Graph and RSS discovery metadata without adding a public navigation surface. Article breadcrumbs use the visible category and headline. Translated card, category and navigation links include the resolved locale. The SEO settings form displays the configured origin and publisher and manages content redirects using the existing admin design. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Phase 14.1 AdSense runtime
 
 Approved Google slots reuse the existing banner surfaces and editorial eligibility. One asynchronous loader is shared across eligible units, with viewport, consent and duplicate checks before initialization. The isolated loader uses a loopback fixture. Consent-dependent HTML remains private and no-store. [Serving conditions](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)

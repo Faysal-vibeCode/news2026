@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Admin\AdvertisingController;
 use App\Http\Controllers\Admin\AdSenseReportingController;
+use App\Http\Controllers\Admin\AdvertisingController;
 use App\Http\Controllers\Admin\AiEngineController;
 use App\Http\Controllers\Admin\ArticleCmsController;
 use App\Http\Controllers\Admin\Auth\LoginController;
@@ -215,6 +215,9 @@ Route::prefix('admin')
                 Route::put('/settings/seo', [WebsiteSettingsController::class, 'updateSeo'])
                     ->middleware('throttle:admin-sensitive')
                     ->name('settings.seo.update');
+                Route::put('/settings/seo/redirects', [WebsiteSettingsController::class, 'saveRedirect'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.seo.redirects.save');
             });
         });
     });

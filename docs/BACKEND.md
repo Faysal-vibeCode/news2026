@@ -1,5 +1,9 @@
 # Admin Backend & CMS
 
+## Phase 15 URL and discovery endpoints
+
+Laravel renders `/robots.txt`, `/sitemap.xml`, bounded sitemap shards and `/rss.xml`. Public article eligibility and translation status constrain discovery and redirect targets. The existing `redirects` table stores same-site mappings with one row per locale and old path. The site-settings permission, CSRF, write throttle and audit log cover redirect updates. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Phase 14.1 reporting administration
 
 The existing advertising report screen links to account status, authorized account selection, manual synchronization, date and unit filters, recent runs and disconnection. The report table shows provider estimates, currency, timezone and unavailable values alongside explicit zeros. Live account controls stay gated. [Reporting design](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)

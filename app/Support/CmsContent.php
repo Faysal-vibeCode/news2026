@@ -84,11 +84,7 @@ final class CmsContent
     public static function canonicalRules(): array
     {
         return ['nullable', 'string', 'max:500', 'url:http,https', function ($attribute, $value, $fail): void {
-            $url = parse_url($value);
-            $trusted = parse_url((string) config('app.url'));
-            if (! is_array($url) || isset($url['user']) || isset($url['pass']) || isset($url['fragment']) || isset($url['query'])
-                || strcasecmp($url['host'] ?? '', $trusted['host'] ?? '') !== 0
-                || ($url['port'] ?? null) !== ($trusted['port'] ?? null)) {
+            if (! PublicUrl::validOverride($value)) {
                 $fail('Use a canonical URL on the configured website origin without query or fragment.');
             }
         }];

@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 15 crawler and redirect controls
+
+Public metadata uses the configured canonical origin rather than request host headers. Private previews omit structured data and retain noindex/no-store. Article and translation eligibility protect XML/RSS output. Redirects validate the scheme-free path and same-language published target and stop before following a chain. Existing settings permissions, CSRF, throttling and audit logging govern redirect writes. D09 removal and HTTP 410 remain disabled. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Phase 14.2 recovery and activation controls
 
 The restricted development backup was restored into a separate loopback MySQL instance with foreign-key checks enabled. Record fingerprints and relationships matched and the existing application key was preserved. Isolated regression exercised RBAC and CSRF, deny-by-default CMP, scoped script CSP, session-bound OAuth, hidden encrypted reporting credentials and bounded synchronization. Live privacy policy, Google CMP deployment, production CSP resource origins and hosting verification remain open. [Local evidence and outstanding dependencies](TESTING.md#phase-142-development-synchronization-and-handover)

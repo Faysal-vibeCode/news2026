@@ -8,6 +8,7 @@ use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
 use App\Support\PublicMediaPresenter;
 use App\Support\PublicSitePresenter;
+use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -68,14 +69,14 @@ class HomeController extends Controller
 
                 return [
                     'name' => $translation?->name ?? $group['category']->default_name,
-                    'url' => route('category.show', ['slug' => $translation?->slug ?? $group['category']->slug]),
+                    'url' => PublicUrl::route('category.show', ['slug' => $translation?->slug ?? $group['category']->slug]),
                     'cards' => collect($group['articles'])->map(fn ($article) => PublicArticlePresenter::card($article, $locale))->all(),
                 ];
             })->all(),
             'meta' => PublicSitePresenter::document(
                 $title,
                 is_string($description) ? $description : null,
-                url()->current(),
+                PublicUrl::canonical(PublicUrl::route('home'), $heading['canonical'] ?? null),
                 PublicSitePresenter::robots(is_array($heading) ? ($heading['robots'] ?? null) : null, null, false),
                 'website',
                 PublicMediaPresenter::publicUrl(Media::find($settings['site.default_social_media_id'] ?? null)),

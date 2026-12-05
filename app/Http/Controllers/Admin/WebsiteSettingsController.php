@@ -12,12 +12,19 @@ use App\Http\Requests\Admin\Settings\UpdateSeoRequest;
 use App\Models\Category;
 use App\Models\Locale;
 use App\Models\NavigationItem;
+use App\Models\Redirect;
 use App\Services\AdminWebsiteSettingsService;
+use App\Services\AuditLogService;
+use App\Services\LocaleResolverService;
+use App\Services\PublicContentRedirect;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicNavigation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Authorized global website settings. News, media upload, AI, social accounts, and ads stay closed.
@@ -177,7 +184,33 @@ class WebsiteSettingsController extends Controller
             'socialDescription' => $this->settings->text('site.social_share_description'),
             'socialImageId' => $this->settings->mediaId('site.default_social_media_id'),
             'socialImageChoices' => $this->settings->mediaChoices($this->settings->mediaId('site.default_social_media_id')),
+            'redirects' => Redirect::query()->orderByDesc('id')->paginate(15, pageName: 'redirect_page'),
+            'redirectLocales' => app(LocaleResolverService::class)->activeLocales(),
         ]);
+    }
+
+    public function saveRedirect(Request $request, PublicContentRedirect $content, AuditLogService $audit): RedirectResponse
+    {
+        $input = $request->validate([
+            'redirect_locale' => ['required', 'string', 'max:16', Rule::exists('locales', 'code')->where('is_active', true)],
+            'old_path' => ['required', 'string', 'max:190'],
+            'destination_path' => ['required', 'string', 'max:500'],
+            'status_code' => ['required', 'integer', Rule::in([301, 302, 307, 308])],
+            'redirect_active' => ['required', 'boolean'],
+        ]);
+        $mapping = $content->mapping($input['old_path'], $input['destination_path'], $input['redirect_locale'], (bool) $input['redirect_active']);
+        if ($mapping === null) {
+            throw ValidationException::withMessages(['destination_path' => 'Use different local paths in the same content section and a published destination for an active redirect.']);
+        }
+
+        $row = $mapping + ['locale' => $input['redirect_locale'], 'status_code' => $input['status_code'], 'is_active' => (bool) $input['redirect_active']];
+        DB::transaction(function () use ($row, $request, $audit): void {
+            Redirect::query()->upsert([$row], ['locale', 'old_path'], ['destination_path', 'status_code', 'is_active']);
+            $id = Redirect::query()->where('locale', $row['locale'])->where('old_path', $row['old_path'])->value('id');
+            $audit->record('seo.redirect.saved', 'redirect', $id, ['locale' => $row['locale'], 'status_code' => $row['status_code'], 'is_active' => $row['is_active']], $request->user()->id);
+        });
+
+        return redirect()->route('admin.settings.seo')->with('status', 'Redirect mapping saved.');
     }
 
     public function updateSeo(UpdateSeoRequest $request): RedirectResponse

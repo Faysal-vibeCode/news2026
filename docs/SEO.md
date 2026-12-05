@@ -1,8 +1,20 @@
 # Technical, On-Page & News SEO
 
+## Phase 15 technical SEO
+
+Public canonicals and Open Graph URLs use the configured `APP_URL` origin. The application preserves the base paths for the default language and uses an explicit `?locale=CODE` for translated URLs. Translated links work without an existing locale session. Existing session-based navigation remains compatible. Session-dependent translated responses use private, no-store. Subsequent listing pages use their own canonical and drop unrelated parameters. Malformed page values return 400, and out-of-range pages return 404. Editorial canonical overrides are constrained to the exact configured origin and an eligible public destination.
+
+`/robots.txt` is rendered by Laravel. Production advertises `/sitemap.xml` when the configured origin is HTTPS. Non-production HTML and discovery responses use noindex. Authentication, editorial visibility, and media permissions protect private content. The XML sitemap indexes bounded locale and resource shards. `/rss.xml` lists up to 50 recent indexable articles for the resolved locale. Discovery uses current published data, omits noindex and unverified content, and avoids advertising duplicate canonical sources. Google News sitemap and reciprocal hreflang remain Phase 17. D10 AI crawler policy remains an owner decision.
+
+NewsArticle and BlogPosting identify the same URL as the HTML canonical and Open Graph metadata. The visible byline, publication date, significant corrections and rights-cleared images supply article structured data. Publisher markup requires an owner-verified name in `SEO_PUBLISHER_NAME`. The existing category link and article heading supply breadcrumb markup. Private previews omit structured data.
+
+Authorized owners can save, update or disable existing path mappings under **Settings → SEO**. An active redirect requires a published destination in the same locale and content section. The resolver accepts 301, 302, 307 and 308 and refuses external URLs, private routes and redirect chains. Published pages keep precedence over stored redirects. The route and redirect settings reuse the existing schema and administrative permissions.
+
+Official guidance reviewed on 2026-12-05. [Canonical URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) · [Pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading) · [Multilingual URLs](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) · [Robots](https://developers.google.com/search/docs/crawling-indexing/robots/intro) · [Sitemaps and RSS](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article) · [Breadcrumb markup](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)
+
 ## Advertising boundary for technical SEO
 
-The seller file and optional owner-authorized homepage verification meta are independent of ad serving. The preference page is noindex. Sponsored outbound links carry `rel="sponsored noopener noreferrer"`. Ads do not generate canonical or article metadata. Phase 15 may proceed independently after separate authorization, with existing ad, consent and eligibility behavior as regression coverage. [Ad verification boundary](ADS_MANAGEMENT.md#seller-record-and-site-verification)
+The seller file and optional owner-authorized homepage verification meta are independent of ad serving. The preference page is noindex. Sponsored outbound links carry `rel="sponsored noopener noreferrer"`. Advertising gates and consent are regression cases for Phase 15. [Ad verification boundary](ADS_MANAGEMENT.md#seller-record-and-site-verification)
 
 ## Phase 13 social distribution (2026-12-05)
 
@@ -49,5 +61,5 @@ https://developers.google.com/search/docs/appearance/structured-data/article
 https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap
 https://developers.google.com/search/docs/appearance/ai-features
 
-## Phase 06 foundation actually rendered (2026-12-04)
+## Historical Phase 06 foundation (2026-12-04)
 Each public template emits one `h1`, a title that includes `config('app.name')`, a canonical link, and a robots directive. Non-production robots are `noindex, nofollow`. Search is `noindex` and its canonical omits the query string. Article pages can emit sanitized `NewsArticle` JSON-LD from visible fields only. Image `alt` uses stored alt text. Drafts and unpublished pages return 404 rather than a noindex 200. XML sitemaps, news sitemaps, RSS, and `robots.txt` are not implemented; they remain Phases 15 and 17. Hreflang is not emitted until a real translated equivalent exists. No ranking or rich-result outcome is claimed. Lighthouse SEO was not measured.

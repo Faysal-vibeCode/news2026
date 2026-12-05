@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
 use App\Support\PublicSitePresenter;
+use App\Support\PublicUrl;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -34,12 +36,14 @@ class ListingController extends Controller
         return $this->render($content, 'blog.index', 'Blog', $content->paginatePublishedArticles(app()->getLocale(), 12, ArticleContentType::Blog));
     }
 
-    private function render(PublicContentResolverService $content, string $routeKey, string $fallback, $articles): View
+    private function render(PublicContentResolverService $content, string $routeKey, string $fallback, LengthAwarePaginator $articles): View
     {
         $locale = app()->getLocale();
         $page = $content->findPublishedPageByRouteKey($routeKey, $locale);
         $headingData = $page !== null ? $content->publishedPageHeading($page, $locale) : null;
         $heading = is_array($headingData) && $headingData['title'] !== '' ? $headingData['title'] : $fallback;
+        $url = PublicUrl::route((string) request()->route()->getName());
+        $canonical = PublicUrl::paginate($articles, $url);
 
         return view('frontend.listings.index', [
             'heading' => $heading,
@@ -52,7 +56,7 @@ class ListingController extends Controller
             'meta' => PublicSitePresenter::document(
                 is_array($headingData) ? ($headingData['seo_title'] ?? $heading) : $heading,
                 is_array($headingData) ? $headingData['seo_description'] : null,
-                is_array($headingData) && is_string($headingData['canonical']) ? $headingData['canonical'] : url()->current(),
+                $articles->currentPage() === 1 ? PublicUrl::canonical($canonical, $headingData['canonical'] ?? null) : $canonical,
                 PublicSitePresenter::robots(is_array($headingData) ? $headingData['robots'] : null, null, false)
             ),
         ]);

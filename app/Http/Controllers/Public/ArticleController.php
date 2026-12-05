@@ -6,33 +6,35 @@ use App\Enums\ArticleContentType;
 use App\Http\Controllers\Controller;
 use App\Services\Advertising\AdDelivery;
 use App\Services\Advertising\AdEditorialReview;
+use App\Services\PublicContentRedirect;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
 use App\Support\PublicSitePresenter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Public news and blog article pages.
  */
 class ArticleController extends Controller
 {
-    public function news(string $slug, PublicContentResolverService $content): View
+    public function news(string $slug, PublicContentResolverService $content): View|RedirectResponse
     {
         return $this->show($slug, ArticleContentType::News, $content);
     }
 
-    public function blog(string $slug, PublicContentResolverService $content): View
+    public function blog(string $slug, PublicContentResolverService $content): View|RedirectResponse
     {
         return $this->show($slug, ArticleContentType::Blog, $content);
     }
 
-    private function show(string $slug, ArticleContentType $type, PublicContentResolverService $content): View
+    private function show(string $slug, ArticleContentType $type, PublicContentResolverService $content): View|RedirectResponse
     {
         $locale = app()->getLocale();
         $article = $content->findPublishedArticleBySlug($locale, $slug, $type);
 
         if ($article === null) {
-            abort(404);
+            return app(PublicContentRedirect::class)->resolve($type->value, $slug);
         }
 
         $detail = PublicArticlePresenter::detail($article, $locale);
@@ -55,7 +57,7 @@ class ArticleController extends Controller
             'meta' => PublicSitePresenter::document(
                 $detail['seo_title'] ?? $detail['headline'],
                 $detail['seo_description'] ?? $detail['summary'],
-                $detail['canonical'] ?? url()->current(),
+                $detail['canonical'],
                 PublicSitePresenter::robots(null, $detail['robots_index'], false),
                 'article',
                 $detail['og_image'] ?? $detail['image_url'],

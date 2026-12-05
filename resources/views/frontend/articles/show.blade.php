@@ -75,8 +75,11 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
         @endforeach
     </ul>
     @endif
-        @if (! empty($article['json_ld']))
+    @if (empty($isPreview) && ! empty($article['json_ld']))
     <script type="application/ld+json" @if ($nonce = request()->attributes->get('advertising.csp_nonce')) nonce="{{ $nonce }}" @endif>{!! $article['json_ld'] !!}</script>
+    @endif
+    @if (empty($isPreview) && ! empty($article['breadcrumb_ld']))
+    <script type="application/ld+json" @if ($nonce = request()->attributes->get('advertising.csp_nonce')) nonce="{{ $nonce }}" @endif>{!! $article['breadcrumb_ld'] !!}</script>
     @endif
 </article>
 @if (count($related) > 0)

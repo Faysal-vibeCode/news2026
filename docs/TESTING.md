@@ -1,8 +1,24 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 15 technical SEO
+
+Phase 15 implements the independently authorized local technical SEO scope. Live crawl, indexing and production acceptance remain open, and Phase 16 has not started. The separately referenced Master Implementation Prompt was unavailable. Implementation follows the supplied technical priorities and project documentation, which assigns RSS to Phase 15.
+
+| Pre-change check | Verified basis |
+|---|---|
+| Application and database | Laravel 13.45.0, PHP 8.5.13 and MySQL 8.4.9. `news_app_dev` and `news_app_test` matched at 24 migrations, 52 tables and 76 foreign keys, with zero orphan relationships. |
+| Isolated regression | 220 tests and 3,491 assertions passed in 55.309 seconds before editing. |
+| Development smoke | Homepage, latest news, preferences and guest administration routes behaved as expected. An unavailable article and the disabled seller endpoint returned 404. |
+
+Final isolated regression passed 226 tests and 3,567 assertions in 57.924 seconds. The six SEO tests cover host and forwarded-host input, canonical/OG/JSON-LD agreement, author and publisher provenance, news and blog types, breadcrumbs, sitemap and RSS parsing, locale and editorial eligibility, noindex and duplicate exclusions, pagination status, and redirect permission, validation and audit behavior. The full suite includes preview privacy, public error contracts, advertising, consent, CSRF, media, publication, retention and reporting controls.
+
+Real Chromium 159.0.8154.6 passed six workflows with 16 responsive checks across 320–1920 CSS pixels. The browser exercised article metadata, locale-stable internal links, robots and feed discovery, expected 400/404 responses, the seller gate, administration access, SEO form validation, rejection of external redirects and Cancel. It recorded zero JavaScript errors, external requests or HTTP 5xx responses. The test server was stopped and synthetic articles, users and ad/reporting fixtures were cleaned up. Other browser engines, physical devices and live search-engine indexing were outside this run. Private evidence is under `storage/app/phase15/`.
+
+The implementation uses existing tables. [URL and discovery implementation](SEO.md#phase-15-technical-seo) · [Outstanding dependencies](#u-consolidated-phase-0914-dependency-register)
+
 ## Phase 14.2 development synchronization and handover
 
-**PHASE 14.2 — DATABASE SYNCHRONIZATION & HANDOVER COMPLETED.** Phase 14 remains **PARTIALLY COMPLETE** for live, policy and production acceptance. Phase 15 remains **NOT STARTED**.
+**PHASE 14.2 — DATABASE SYNCHRONIZATION & HANDOVER COMPLETED.** At this handover, Phase 14 remained **PARTIALLY COMPLETE** for live, policy and production acceptance, and Phase 15 had not started.
 
 ### Current verification
 
@@ -520,7 +536,7 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 ### U. Consolidated Phase 09–14 dependency register
 
-This is the current dependency register for Phases 09–14. It supersedes the earlier phase snapshots.
+This is the current dependency register for Phases 09–15. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -546,6 +562,8 @@ This is the current dependency register for Phases 09–14. It supersedes the ea
 | AdSense reporting | The owner requests read-only reporting. Isolated OAuth, encrypted grants, typed reports and manual synchronization are implemented. Actual account connection is disabled. | Obtain live authorization and verify dedicated OAuth credentials, exact callback, approved account and readonly scope. | 14.1 |
 | Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
+| Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the deployed origin and cache behavior, supply the verified publisher name if desired, and verify Search Console ownership before authorized sitemap submission | 15 |
+| D10 crawler policy and Phase 17 discovery | Owner crawler policy and later implementation pending | Approve AI crawler directives. Verify eligible Google News sitemap and reciprocal hreflang under Phase 17 authorization. | 15/17 |
 
 ### V. Phase 13 acceptance matrix
 

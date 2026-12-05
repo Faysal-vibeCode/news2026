@@ -30,8 +30,7 @@ class PublicContentResolverService
         return $this->listingQuery($locale, $contentType, $categoryId, $storiesOnly)
             ->orderByDesc('published_at')
             ->orderByDesc('id')
-            ->paginate($this->boundPerPage($perPage))
-            ->withQueryString();
+            ->paginate($this->boundPerPage($perPage));
     }
 
     /**
@@ -89,6 +88,16 @@ class PublicContentResolverService
                 },
             ])
             ->first();
+    }
+
+    public function findPublishedCustomPageBySlug(string $locale, string $slug): ?string
+    {
+        $routeKey = Page::query()->where('route_key', 'like', 'page.%')
+            ->where('status', PageStatus::Published)
+            ->whereHas('translations', fn ($query) => $query->where('locale', $locale)->where('slug', $slug))
+            ->value('route_key');
+
+        return is_string($routeKey) ? $routeKey : null;
     }
 
     /**

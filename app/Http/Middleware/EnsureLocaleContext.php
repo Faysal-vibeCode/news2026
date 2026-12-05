@@ -21,7 +21,7 @@ class EnsureLocaleContext
 
     public function handle(Request $request, Closure $next): Response
     {
-        $candidate = $request->route('locale') ?? $request->query('locale');
+        $candidate = $request->route('locale') ?? ($request->query()['locale'] ?? null);
 
         if (! is_string($candidate) && $request->hasSession()) {
             $sessionLocale = $request->session()->get(self::SESSION_KEY);
@@ -33,9 +33,15 @@ class EnsureLocaleContext
         $normalized = is_string($candidate) ? InputSanitizer::normalizeLocaleCode($candidate) : null;
 
         $resolved = $this->localeResolver->resolve($normalized);
+        abort_if($request->query->has('locale') && ($normalized === null || strcasecmp($normalized, $resolved['code']) !== 0), 404);
         $request->attributes->set('resolved_locale', $resolved);
         app()->setLocale($resolved['code']);
 
-        return $next($request);
+        $response = $next($request);
+        if (! $request->query->has('locale') && ! $resolved['is_default']) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
+
+        return $response;
     }
 }

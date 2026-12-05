@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\AdvertisingController;
 use App\Http\Controllers\Public\ArticleController;
 use App\Http\Controllers\Public\CategoryController;
+use App\Http\Controllers\Public\DiscoveryController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ListingController;
 use App\Http\Controllers\Public\LocaleController;
@@ -15,6 +16,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/ads.txt', [AdvertisingController::class, 'sellers'])->middleware('no.cache')->name('ads.sellers');
+Route::get('/robots.txt', [DiscoveryController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [DiscoveryController::class, 'index'])->name('seo.sitemap');
+Route::get('/sitemaps/{locale}/{type}/{chunk}.xml', [DiscoveryController::class, 'part'])
+    ->where(['locale' => '[a-zA-Z0-9-]{2,16}', 'type' => 'articles|categories|pages', 'chunk' => '[1-9][0-9]{0,6}'])->name('seo.sitemap.part');
+Route::get('/rss.xml', [DiscoveryController::class, 'feed'])->middleware('locale.context')->name('seo.feed');
 
 Route::middleware(['locale.context', 'public.site'])->group(function (): void {
     Route::get('/', HomeController::class)->name('home');

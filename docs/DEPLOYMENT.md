@@ -1,5 +1,9 @@
 # cPanel Production Deployment Runbook
 
+## Phase 15 production SEO verification
+
+Set the owner-approved HTTPS origin in `APP_URL`. Set `SEO_PUBLISHER_NAME` after verifying the publisher's public identity. Confirm PHP XMLWriter and the public rewrite rules, verify dynamic robots and sitemap/RSS content on the live host, and keep staging authentication and noindex headers active. Validate Search Console ownership and submit the sitemap only after the owner authorizes live verification. [Technical SEO](SEO.md#phase-15-technical-seo)
+
 ## Phase 14.2 development schema preflight
 
 The two approved migrations were applied locally after verifying `APP_ENV=local`, the effective loopback `news_app_dev` connection, the exact `migrate --pretend` plan and a restore on a separate MySQL instance. The post-check matched the isolated testing schema and retained all existing records. Production changes require separate authorization and host-specific validation of recovery, CSP resources, cache bypass and provider access. [Execution and recovery procedure](TESTING.md#phase-142-development-synchronization-and-handover)

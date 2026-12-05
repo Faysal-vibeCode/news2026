@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 15 technical SEO
+
+Independent implementation covers canonical and locale URLs, paginated metadata, verified JSON-LD, sitemap and locale RSS, dynamic robots, and audited redirect settings. Live origin, crawler policy and Search Console verification remain owner or production dependencies. Google News sitemap and reciprocal hreflang remain Phase 17. [Phase 15 evidence](TESTING.md#phase-15-technical-seo)
+
 ## Phase 14.2 development synchronization and handover
 
 Complete for development. A verified backup and restore preceded the two approved migrations. The development and isolated schemas match at 24 migrations and 52 tables, and Phase 14 remains partially complete for policy, live provider and production acceptance. Phase 15 technical SEO is ready for separate authorization and has not started. [Fresh checks and current acceptance records](TESTING.md#phase-142-development-synchronization-and-handover)
@@ -87,7 +91,7 @@ Phases 01–08 remain PASS. Phase 09 is **PARTIAL**, with **105 passing tests / 
 | 12 | Conditional news automation and retention architecture | Independent/isolated implementation PASS; production publication, live dependencies and retention policy/destructive execution pending | PARTIAL |
 | 13 | Facebook-first multi-platform social distribution | Post-commit outbox, sandbox fan-out/dedupe/retry; unsupported channels explicit | PLANNED |
 | 14 | Banner/interstitial ad management | Config/disable, policy, responsive overlays, blocked/no-fill behavior | PLANNED |
-| 15 | Technical and on-page SEO | Metadata, canonical, schema, robots, XML and status validation | PLANNED |
+| 15 | Technical and on-page SEO | Metadata, canonical, schema, robots, XML, RSS, redirects and HTTP status behavior. Live acceptance is tracked separately. | PARTIAL |
 | 16 | AEO/AIO/GEO/SXO | Editorial quality, crawlable content, UX checks, no manipulative claims | PLANNED |
 | 17 | News sitemap, Google News/Discover/global SEO readiness | Eligibility/readiness checked, approved locale consistency; no ranking claim | PLANNED |
 | 18 | Performance/cache/lazy loading | Recorded lab benchmarks, no private cache leaks, regression with ads | PLANNED |

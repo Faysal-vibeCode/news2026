@@ -56,6 +56,11 @@ final class PublicNavigation
         return isset(self::ROUTE_MAP[$routeKey]);
     }
 
+    public static function routeName(string $routeKey): ?string
+    {
+        return self::ROUTE_MAP[$routeKey] ?? null;
+    }
+
     /**
      * @return array<string, string>
      */
@@ -81,7 +86,7 @@ final class PublicNavigation
     public static function resolveHref(?string $routeKey, ?string $url): ?string
     {
         if (is_string($routeKey) && isset(self::ROUTE_MAP[$routeKey]) && Route::has(self::ROUTE_MAP[$routeKey])) {
-            return route(self::ROUTE_MAP[$routeKey]);
+            return PublicUrl::route(self::ROUTE_MAP[$routeKey]);
         }
 
         return InputSanitizer::normalizeSafeUrl($url, true, false);

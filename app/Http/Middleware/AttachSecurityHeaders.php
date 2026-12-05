@@ -20,6 +20,9 @@ class AttachSecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN', false);
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin', false);
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()', false);
+        if (! app()->isProduction() && ($request->routeIs('seo.*') || $request->attributes->has('resolved_locale'))) {
+            $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
         if ($request->routeIs('admin.ads.*', 'ads.preferences*')) {
             $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
             $response->headers->set('Referrer-Policy', 'no-referrer');

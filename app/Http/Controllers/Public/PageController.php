@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
-use App\Models\Page;
+use App\Services\PublicContentRedirect;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicMediaPresenter;
 use App\Support\PublicSitePresenter;
+use App\Support\PublicUrl;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -16,10 +18,12 @@ use Illuminate\Http\Request;
  */
 class PageController extends Controller
 {
-    public function custom(Request $request, string $slug, PublicContentResolverService $content): View
+    public function custom(Request $request, string $slug, PublicContentResolverService $content): View|RedirectResponse
     {
-        $routeKey = Page::where('route_key', 'like', 'page.%')->whereHas('translations', fn ($q) => $q->where('locale', app()->getLocale())->where('slug', $slug))->value('route_key');
-        abort_unless($routeKey, 404);
+        $routeKey = $content->findPublishedCustomPageBySlug(app()->getLocale(), $slug);
+        if ($routeKey === null) {
+            return app(PublicContentRedirect::class)->resolve('pages', $slug);
+        }
         $request->route()->setParameter('routeKey', $routeKey);
 
         return $this->show($request, $content);
@@ -71,7 +75,7 @@ class PageController extends Controller
             'meta' => PublicSitePresenter::document(
                 $heading['seo_title'] ?? $title,
                 $heading['seo_description'],
-                $heading['canonical'] ?? url()->current(),
+                PublicUrl::canonical(PublicUrl::route((string) $request->route()->getName(), $request->routeIs('pages.custom') ? ['slug' => $request->route('slug')] : []), $heading['canonical']),
                 PublicSitePresenter::robots($heading['robots'], null, false)
             ),
         ]);
