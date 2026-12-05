@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 22.1 host preflight and restricted staging
+
+The existing release passed integrity verification. Actual host verification and restricted staging are **BLOCKED** pending an approved cPanel or SSH endpoint, a private staging hostname and usable account access. Host mutations, uploads, migrations, DNS changes and provider operations require separate approval. Phase 22 overall is **PARTIALLY COMPLETE**, public production launch is **NO-GO**, and Phase 23 is **NOT READY**. [Phase 22.1 report](TESTING.md#phase-221-host-preflight-and-staging-acceptance) · [Current dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)
+
 ## Phase 22 deployment preparation
 
 The release build and local evidence are recorded in the Phase 22 report. The restricted staging deployment is **BLOCKED** pending verified cPanel access, the private staging target and explicit authorization to change it. Phase 22 overall is **PARTIALLY COMPLETE**, public production launch is **NO-GO**, and Phase 23 is **NOT READY**. [Execution report](TESTING.md#phase-22-deployment-preparation-and-rehearsal) · [Remaining dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)

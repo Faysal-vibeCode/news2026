@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 22.1 host preflight and restricted staging (2026-12-06)
+
+Reverified the existing release ZIP, sidecar, runtime files and production dependency set. Recorded missing host access and the owner approval gates. Updated the preflight and staging acceptance procedure, including the current locked PHP floor, stage-only access and indexing controls, and distinct prior-release rollback evidence. [Phase 22.1 report](TESTING.md#phase-221-host-preflight-and-staging-acceptance)
+
 ## Phase 22 deployment preparation (2026-12-06)
 
 Added a deterministic cPanel ZIP builder, archive and file checksums, a closed staging environment template and a host acceptance runbook. Reverified the isolated MySQL suite and recorded the packaged runtime and recovery rehearsal. The release keeps the existing application, UI and migration set. [Execution report and release gates](TESTING.md#phase-22-deployment-preparation-and-rehearsal)

@@ -1,5 +1,23 @@
 # cPanel Production Deployment Runbook
 
+## Phase 22.1 read-only host preflight and staging acceptance
+
+Record the owner-approved cPanel account, control-panel URL or SSH endpoint, and private staging hostname. Use the approved cPanel session or key-based SSH with the host identity verified. Keep credentials and raw account diagnostics in the approved private channel. Read-only preflight permits inspection of existing settings, limits, logs and database metadata. Obtain separate approval for upload, extraction, configuration, DNS, TLS, database writes, worker or cron changes and provider operations. [cPanel Terminal](https://docs.cpanel.net/cpanel/advanced/terminal-in-cpanel/)
+
+| Surface | Read-only evidence and acceptance criteria |
+|---|---|
+| PHP and Composer | Record the domain PHP version and handler from cPanel and compare them with the resolved CLI binary, PHP version, loaded configuration and module list. Use existing authorized web diagnostics or provider evidence for effective web-SAPI settings. Capture memory, request, upload and process limits, worker timeout support and OPcache. Compare the release lock and extensions using verified patched Composer. Use `check-platform-reqs --lock --no-dev` when the lock is already available to the host account and repeat the installed-platform check after the authorized private extraction. [MultiPHP Manager](https://docs.cpanel.net/cpanel/software/multiphp-manager-for-cpanel/) · [Composer platform checks](https://getcomposer.org/doc/03-cli.md#check-platform-reqs) |
+| Account capacity and Apache | Inspect account quota, free space and inodes for simultaneous releases, cache, logs and recovery. Record the configured document root, Apache rewrite and override support, and account process limits. Shortfalls and unknown mandatory capabilities block cutover. [cPanel Disk Usage](https://docs.cpanel.net/cpanel/files/disk-usage/) |
+| Database | If an approved target/schema already exists, capture engine/vendor and server version, default charset/collation, schema identity and the actual grants for authorized principals. Compare the real server with the MySQL 8.4.9 baseline. MariaDB or another engine/version requires explicit compatibility evidence from a disposable replica before changes. |
+| TLS, origin and storage | Inspect the approved hostname, certificate chain and expiry, canonical routing, Cloudflare origin TLS and origin access controls, scoped proxy trust, cache bypass for private responses, versioned assets, gzip and supported Brotli. Confirm outbound DNS and HTTPS capability within the allowed checks. R2 settings can be inspected where approved. Object access, checksum validation, denial testing and targeted invalidation require separately authorized provider scope. |
+| Cron, queue and recovery | Read existing cron entries, cadence and logs, worker supervisor limits, shared cache locks, queue age and failed-job monitoring. Verify backup metadata and key custody available to this account. Record owner decisions for RPO, RTO, retention and off-host storage. Obtain approval before starting job runs, restoring target data or rehearsing rollback. |
+
+Before an authorized cutover, enable a private access gate for the entire staging origin, including direct-origin paths and assets. Because the packaged template uses `APP_ENV=production`, apply staging-specific `X-Robots-Tag: noindex, nofollow` at the staging vhost or authorized edge and check the delivered header. Verify unauthenticated denial and an approved authenticated session. Keep indexing submissions and provider activation disabled. [cPanel Directory Privacy](https://docs.cpanel.net/cpanel/files/directory-privacy/) · [Staging indexing controls](https://developers.google.com/search/docs/crawling-indexing/control-what-you-share)
+
+After the separately approved migration, compare applied migrations, tables, columns, indexes, foreign keys and orphan checks with the baseline and reconcile approved reference and existing records. Run the restricted browser acceptance on synthetic staging content. Cover English and Bengali navigation, home, news, blog and category pages, search and pagination, admin authentication and RBAC, draft through publication, private media and previews, writes and modal behavior, responsive layout, canonical metadata, XML sitemaps and RSS, consent with ads off, error/cache controls and HTTPS. Run the applicable full regression on separate disposable test data. Measure the target with bounded smoke checks under the approved scope.
+
+Record the rollback target before cutover. Where a compatible previous release exists, exercise it against a disposable staging copy with the approved schema and verify encrypted data and media relationships. For first deployment, record how to restore the prior hosting configuration and preserve any preexisting data. A same-revision switch establishes restore and startup behavior. Prior-version rollback requires a distinct compatible revision and target evidence. [Phase 22.1 execution report](TESTING.md#phase-221-host-preflight-and-staging-acceptance)
+
 ## Phase 22 release package and staging procedure
 
 ### Build and verify the release
@@ -241,12 +259,12 @@ https://developers.cloudflare.com/r2/buckets/public-buckets/
 https://docs.cpanel.net/
 
 ## Phase 01 production compatibility status (2026-12-04)
-- **cPanel host verification (`D03`):** **NOT VERIFIED** — production host access, PHP `8.3–8.5` web/CLI parity, extensions, Composer availability, MySQL server version, outbound HTTPS to R2/APIs, and minute-cron vs queue worker limits remain pending until host inspection / Phase 22.
+- **cPanel host verification (`D03`):** **NOT VERIFIED**. Phase 01 used an earlier PHP compatibility target. The current production lock requires PHP `^8.4.1`. Verify actual web/CLI PHP, extensions, patched Composer, the database engine, outbound HTTPS and cron and worker limits on the approved host.
 - **Asset deployability note:** Phase 01 serves pinned minified Bootstrap `5.3.9` and jQuery `3.8.0` from `public/assets/vendor/` with minimal CSS/JS in `public/assets/`, avoiding any Node.js runtime requirement on cPanel production.
 
 ## Phase 02 database deployment compatibility notes (2026-12-04)
-- All migrations enforce `InnoDB`, `utf8mb4`, and `utf8mb4_unicode_ci` with indexed key prefixes <= `190` chars (`760` bytes) for broad MySQL 5.7/8.0/8.4 and MariaDB 10.3+ cPanel compatibility.
-- Production migrations require an explicit pre-migration database backup (`mysqldump` or cPanel backup), `php artisan migrate --pretend` review, and authorized `php artisan migrate --force` (never `migrate:fresh` or `db:wipe` on production). Note MySQL DDL statements perform implicit commits and are not wrapped in single rollback transactions.
+- Phase 02 used `InnoDB`, `utf8mb4`, `utf8mb4_unicode_ci` and conservative indexed key lengths. Phase 22 verified the current schema on MySQL 8.4.9. Verify the actual engine and the complete migration set before approving another version or MariaDB.
+- Before production DDL, verify the backup and restoration and review `php artisan migrate --pretend` against a disposable copy. Run `php artisan migrate --force` only against the verified production target under explicit authorization. Keep `migrate:fresh` and `db:wipe` out of production procedures. MySQL DDL performs implicit commits, so inspect the actual migration state after an interruption.
 
 ## Phase 04 production authentication & session deployment dependencies (2026-12-04)
 - Set `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax`, and `APP_DEBUG=false` over HTTPS on cPanel production (local HTTP dev keeps `SESSION_SECURE_COOKIE=` empty).

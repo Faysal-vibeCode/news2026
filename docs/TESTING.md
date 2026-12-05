@@ -1,5 +1,33 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 22.1 host preflight and staging acceptance
+
+### Fresh local evidence
+
+The starting checkout and the verified remote branch were both `88564a2fa58095683e86c879155891d8b3b15792`. The Phase 22 release candidate `storage/app/phase22/verified-a/news2026-51db3406ecce.zip` was reverified at runtime revision `51db3406ecce4f0a4e1f358d271ba81f1a52899a`. The ZIP size is 17,770,661 bytes and its sidecar matches SHA-256 `09126f8c8d330f4e6c87e732c8a6508002a8341209a1e600275b80044aa067f7`. All 10,870 manifest paths matched their hashes. The ZIP has one additional entry for the manifest and no duplicate paths. All 82 installed production dependency names and versions matched the lock. The release template has empty application-key, database-credential and R2-credential fields, a reserved staging hostname and debug disabled. The verified artifact was reused for the existing runtime.
+
+Reconciled the Phase 22 JUnit and deployment rehearsal evidence. The historical isolated regression passed 263 tests and 4,356 assertions with zero failures, errors or skips. Its MySQL 8.4.9 baseline had 24 migrations, 52 tables, 561 columns, 76 foreign keys and zero orphans. PHP 8.5.13, Laravel 13.45.0 and verified Composer 2.11.3 are the tested local versions. The lock requires PHP `^8.4.1`. The full suite and the loopback deployment were carried forward for the unchanged runtime.
+
+### Actual target disposition
+
+| Area | Phase 22.1 evidence and remaining requirement |
+|---|---|
+| cPanel account and runtime | Blocked. The accessible project configuration supplies only reserved example hostnames. An approved cPanel URL or SSH endpoint, account access and the private staging hostname are missing. Actual web/CLI PHP, extensions, Composer, Apache, account disk and inode quotas, memory/process limits and outbound HTTPS are unverified. |
+| Restricted staging deployment | Blocked. Host inspection needs the approved endpoint and access. Upload, configuration, DNS, database changes and deployment need separate explicit approval. The access gate, staging-only indexing controls, `public/` document root and protected storage require target verification. |
+| MySQL, migration and integrity | Local schema evidence is available. Target engine/version, schema identity, privileges, recovery, migration results, indexes, foreign keys and record preservation are awaiting the target. MySQL 8.4.9 evidence applies to the tested schema and runtime. Evaluate MariaDB separately if offered. |
+| SSL, proxy, Cloudflare and R2 | The prior validated loopback certificate, gzip and cache privacy prove the local paths. Target certificate chain, origin TLS, hostname, proxy trust, edge cache bypass, asset caching, gzip/Brotli and private bucket behavior are unverified. Object verification and CDN mutations require separate authorization. |
+| Scheduler and queue | Phase 22 ran `schedule:run` and a database-backed worker locally and verified duplicate dispatch suppression. Host cron cadence, overlap locks, process timeouts, worker supervision and failed-job monitoring remain unverified. |
+| Backup, restore and rollback | Phase 22 restored synthetic MySQL data and recovered an encrypted record with the original synthetic key. Both healthy copies used the same release revision. The verified workspace release inventory contains that one runtime revision. Target backup custody, RPO/RTO, retention, off-host storage, media recovery and an approved prior-version rollback remain open. |
+| Browser and regression acceptance | Historical isolated browser and automated results remain valid for their tested scope. Restricted staging browser coverage, response/cache controls and bounded target performance require a private deployment. Run any applicable full regression in a separate test environment. |
+
+The security and software gates from Phases 19–22 remain open. These include privileged MFA and recovery, the applicable ASVS gaps and effective session controls, account/role/language management, AI-image rights and ingest, semantic fact-checking and duplicate limitations, remaining social operations, dynamic action coverage and accessibility. Production launch also depends on host recovery evidence and the owner, publisher, legal and provider requirements in the consolidated register. [Host preflight](DEPLOYMENT.md#phase-221-read-only-host-preflight-and-staging-acceptance) · [Consolidated dependencies](#u-consolidated-phase-09211-dependency-register)
+
+- **PHASE 22.1 HOST VERIFICATION — BLOCKED**
+- **RESTRICTED STAGING DEPLOYMENT — BLOCKED**
+- **PHASE 22 OVERALL — PARTIALLY COMPLETE**
+- **PUBLIC PRODUCTION LAUNCH — NO-GO**
+- **PHASE 23 READINESS — NOT READY**
+
 ## Phase 22 deployment preparation and rehearsal
 
 ### Baseline and authorization
@@ -1445,16 +1473,18 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 <a id="u-consolidated-phase-0920-dependency-register"></a>
 <a id="u-consolidated-phase-09211-dependency-register"></a>
+<a id="u-consolidated-phase-0922-dependency-register"></a>
 
-### U. Consolidated Phase 09–22 dependency register
+### U. Consolidated Phase 09–22.1 dependency register
 
-The [Phase 22 release gate](#phase-22-deployment-preparation-and-rehearsal) and [Phase 21.1 blocker matrix](#release-blocker-matrix) identify when each dependency blocks staging, public launch or feature activation. Earlier phase registers are historical snapshots.
+The [Phase 22.1 release status](#phase-221-host-preflight-and-staging-acceptance) and [Phase 21.1 blocker matrix](#release-blocker-matrix) identify when each dependency blocks staging, public launch or feature activation. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
 | R2 private/public buckets and CDN lifecycle | External configuration and live verification pending | Approve credentials, access, HTTPS CDN and actual lifecycle tests | 09 |
 | AI credentials, capabilities, live billing and fallback | External configuration and cost/privacy authorization pending | Select approved model pair, verify encrypted credentials, budgets and capabilities, separately approve paid retry/fallback | 10–12 |
 | Authentic news feeds, search and live fact-checking | Publisher, live retrieval and independent corroboration pending | Approve verified publisher identities, terms, feeds/search access, and bounded independent live corroboration | 11–12 |
+| Semantic fact-checking | Editorial workflow and isolated service contracts are verified. Broader semantic fact-checking acceptance remains partial. | Agree acceptance scope and independently adjudicated examples. Verify against authorized sources while retaining human editorial approval. | 11–12/22.1 |
 | Long-tail duplicate detection | Independent scope is partial | Review measured limitations in the Phase 12.2 evaluation and collect more adjudicated cases | 12.2 |
 | AI image generation, rights and ingest | Implementation/live provider and storage dependencies remain | Select approved model, cost, rights and verified media operation | 10–12 |
 | Automated production publication | Host and activation authorization pending | Verify operational gates before separate production start | 12 |
@@ -1473,7 +1503,7 @@ The [Phase 22 release gate](#phase-22-deployment-preparation-and-rehearsal) and 
 | Google CMP and display activation | Google AdSense is primary and Google Privacy & Messaging is proposed. The controlled loader, isolated CMP fixture and CSP contract are implemented. Live ads and vignettes remain disabled. | Approve regional policy, then verify the deployed CMP, five placements and production resource requirements under separate live authorization. | 14–14.1 |
 | AdSense reporting | The owner requests read-only reporting. Isolated OAuth, encrypted grants, typed reports and manual synchronization are implemented. Actual account connection is disabled. | Obtain live authorization and verify dedicated OAuth credentials, exact callback, approved account and readonly scope. | 14.1 |
 | Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
-| cPanel staging access and deployment | Blocked pending verified account, private hostname and explicit permission for host changes | Verify access, configure the private staging gate within the authorized window and collect the target preflight evidence | 22 |
+| cPanel staging access and deployment | Blocked. Approved endpoint, private staging hostname and usable account access are missing. Host mutations await separate authorization. | Complete read-only host checks, then obtain explicit authority for private staging provisioning and deployment. | 22–22.1 |
 | cPanel runtime, cron, workers and backups | Local evidence available. Target verification pending. | Verify actual PHP web and CLI, patched build tooling, egress, shared cache, retry/timeout behavior, credentials, host backup and rollback, monitoring and approved RPO/RTO. | 09–14/22 |
 | Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the canonical Host, actual trusted proxies, HTTPS, rewrite/cache behavior and discovery endpoints. Supply the verified publisher name and verify Search Console ownership before authorized submission. | 15–15.1 |
 | D10 crawler policy | Owner decision pending. Explicit crawler selection is implemented and disabled by default. | Approve each selected token and verify the authorized directives at the deployed HTTPS origin. | 15–17 |
@@ -1487,6 +1517,8 @@ The [Phase 22 release gate](#phase-22-deployment-preparation-and-rehearsal) and 
 | Phase 20 ASVS Level 2 and privileged MFA | Phase 20.1 mapped all applicable-level identifiers and Phase 21.1 reran defensive regression. The worksheet still has 29 partial and nine open controls, plus external and owner dependencies. | Resolve the applicable ASVS controls and approve privileged MFA and recovery. Verify owner/role, session and host requirements. | 20–21.1 |
 | Phase 20 production security | Application defaults verified locally. Actual TLS, proxy/origin protection, CSP, logging, rate limits, shared locks and provider operations are pending. | Verify on the authorized cPanel and Cloudflare configuration before production acceptance. | 20–22 |
 | Phase 20 operational recovery and alerting | Historic development restore evidence, fresh digest match and a current-schema restore with synthetic records. Full application-data recovery and production monitoring acceptance remain open. | Rehearse authorized application and encrypted-data recovery, approve RTO/RPO and verify access and alert routing. | 20–22 |
+| Target backup policy and prior-release rollback | Same-revision local recovery verified. Target backup and distinct compatible previous release are unverified. | Approve RPO, RTO, retention and off-host storage. Verify custody and media recovery, and rehearse the compatible previous release against a disposable target copy when available. | 22–22.1 |
+| SMTP and mail-based recovery | Live mail transport and delivery acceptance pending. Recovery is disabled in the staging template. | Approve the sender and SMTP provider, verify the configured host and bounded delivery, and complete the approved recovery acceptance. | 04/22.1 |
 | Account, role and locale administration | Software scope gap. Provisioning, permission readout, and English/Bengali content editing and switching are implemented. The release inventory lacks dedicated user/role and language management CRUD screens. | Resolve D05 language rollout and D09 role grants, then approve the missing administration scope before adding mutation controls. | 04, 06–08, 21.1 |
 | Dynamic control and state coverage | Static template audit and isolated key workflows passed. Full positive and negative action coverage across role, record and provider states remains partial. | Complete persistence, response, loading/disabled, duplicate submission and keyboard verification for remaining action states. | 21–21.1 |
 | Release Composer and PHP | High advisories found in the old global build tool. Patched 2.11.3 PHAR and PHP 8.5.13 passed locally. The lock requires `^8.4.1`. | Verify patched Composer and PHP web/CLI platform parity on every authorized staging and production release environment. | 21.1–22 |
