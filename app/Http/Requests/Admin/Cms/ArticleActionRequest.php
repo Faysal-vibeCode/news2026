@@ -23,6 +23,15 @@ class ArticleActionRequest extends FormRequest
         };
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->route('action') === 'schedule' && $this->hasAny(['publication_date', 'publication_time'])) {
+            $date = $this->input('publication_date');
+            $time = $this->input('publication_time');
+            $this->merge(['scheduled_at' => is_string($date) && is_string($time) ? $date.'T'.$time : null]);
+        }
+    }
+
     protected function passedValidation(): void
     {
         $data = $this->validated();
@@ -63,6 +72,8 @@ class ArticleActionRequest extends FormRequest
             'notes' => CmsContent::plainRules(5000, in_array($this->route('action'), ['verify', 'reject', 'approve', 'withdraw'], true)),
             'editor_locale' => ['nullable', 'string', CmsContent::localeRule()],
             'schedule_timezone' => ['nullable', 'string', 'timezone:all'],
+            'publication_date' => ['nullable', 'date_format:Y-m-d'],
+            'publication_time' => ['nullable', 'date_format:H:i'],
             'scheduled_at' => [$this->route('action') === 'schedule' ? 'required' : 'nullable', 'date_format:Y-m-d\TH:i,Y-m-d H:i:s,Y-m-d\TH:i:sP'],
         ];
     }

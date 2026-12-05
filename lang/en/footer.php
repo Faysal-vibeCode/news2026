@@ -4,6 +4,7 @@ return [
     'links' => 'Footer links',
     'policies' => 'Policies and information',
     'social' => 'Social profiles',
+    'follow_us' => 'Follow Us',
     'ad_privacy' => 'Advertising privacy',
     'ad_preferences' => 'Advertising preferences',
     'policies_drafts' => [

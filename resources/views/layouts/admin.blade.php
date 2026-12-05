@@ -9,17 +9,22 @@
     <title>@yield('title', 'Administration — ' . config('app.name', 'News Web Application'))</title>
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/admin-foundation.css') }}">
+    @stack('styles')
     <script defer src="{{ asset('assets/vendor/jquery/jquery.min.js') }}"></script>
     <script defer src="{{ asset('assets/vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <script defer src="{{ asset('assets/js/admin-foundation.js') }}"></script>
 </head>
 
-<body class="admin-surface">
+<body class="admin-surface @hasSection('compactWorkspace') news-editor-surface @endif">
     <a class="admin-skip-link" href="#main">Skip to content</a>
     <header class="admin-header-bar py-3">
         <div class="container">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                @hasSection('compactWorkspace')
+                <a class="fw-bold text-white" href="{{ route('admin.dashboard') }}">Administration</a>
+                @else
                 <div class="fw-bold">{{ config('app.name', 'News Web Application') }} — Administration</div>
+                @endif
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="small">{{ auth()->user()?->email }}</span>
                     <form method="POST" action="{{ route('admin.logout') }}" class="m-0" data-single-submit>
@@ -33,8 +38,9 @@
         </div>
     </header>
 
-    <div class="container py-4">
+    <div class="@hasSection('compactWorkspace') news-editor-shell @else container py-4 @endif">
         <div class="row g-4">
+            @sectionMissing('compactWorkspace')
             <aside class="col-12 col-md-4 col-lg-3" aria-label="Administrative Navigation">
                 <nav class="d-grid gap-2" aria-label="Administrative sections">
                     <a href="{{ route('admin.dashboard') }}"
@@ -45,8 +51,9 @@
                     @include('admin.navigation')
                 </nav>
             </aside>
+            @endif
 
-            <main id="main" tabindex="-1" class="col-12 col-md-8 col-lg-9">
+            <main id="main" tabindex="-1" class="@hasSection('compactWorkspace') col-12 @else col-12 col-md-8 col-lg-9 @endif">
                 @if (session('status'))
                 <div class="alert alert-light border border-dark mb-3" role="status">
                     {{ session('status') }}

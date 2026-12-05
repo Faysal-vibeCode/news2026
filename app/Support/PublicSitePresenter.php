@@ -31,6 +31,7 @@ final class PublicSitePresenter
         $legal = $this->uniqueLinks($this->links($navigation['legal'] ?? []), $seen);
         $socialSeen = [];
         $social = $this->uniqueLinks(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href'])), $socialSeen);
+        $feed = collect([...$footer, ...$legal])->firstWhere('route_key', 'rss');
 
         return [
             'brand' => $brand,
@@ -48,6 +49,7 @@ final class PublicSitePresenter
             'footer_links' => $footer,
             'legal_links' => $legal,
             'social_links' => $social,
+            'footer_feed' => $feed,
             'locales' => is_array($bundle['active_locales'] ?? null) ? $bundle['active_locales'] : [],
             'settings' => $settings,
         ];
@@ -168,6 +170,7 @@ final class PublicSitePresenter
             $links[] = [
                 'label' => $label,
                 'href' => $href,
+                'route_key' => $item['route_key'] ?? null,
                 'external' => (bool) ($item['open_in_new_tab'] ?? false) || $offsite,
                 'new_tab' => (bool) ($item['open_in_new_tab'] ?? false),
                 'current' => ! $offsite && PublicNavigation::isCurrent($href),

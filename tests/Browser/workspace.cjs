@@ -4,8 +4,10 @@ const { execFileSync } = require('node:child_process');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const base = 'http://127.0.0.1:8022';
-const out = 'storage/app/phase22-2/workspace-browser';
-const fixture = JSON.parse(fs.readFileSync(out + '/login.json', 'utf8'));
+const fixtureDirectory = 'storage/app/phase22-2/workspace-browser';
+const out = process.env.WORKSPACE_EVIDENCE_DIR || fixtureDirectory;
+fs.mkdirSync(out, { recursive: true });
+const fixture = JSON.parse(fs.readFileSync(fixtureDirectory + '/login.json', 'utf8'));
 const evidence = { checks: [], screenshots: [], geometry: [], accessibility: [], errors: [] };
 const reset = () => execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'rate-reset']);
 const record = (name) => { evidence.checks.push(name); process.stdout.write(name + '\n'); };
@@ -65,8 +67,13 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         record('A: Configured encrypted fixture key, Connect, verified model, and saved task defaults');
 
         await goto('/admin/news-editor');
-        const research = main.locator('details').filter({ hasText: 'Research and Resource Settings' });
-        await research.locator('summary').click();
+        const workspaceHeadings = await main.locator('.news-editor > h1, .news-editor-section h2').allTextContents();
+        assert.deepEqual(workspaceHeadings.map((heading) => heading.trim()), ['AI News Editor', 'News Editor', 'SEO & Metadata', 'Publication Settings']);
+        assert.equal(await main.locator('.news-editor-tools button').count(), 6);
+        await main.locator('.news-editor').screenshot({ path: out + '/07-reference-editor.png' });
+        evidence.screenshots.push('07-reference-editor.png');
+        const research = main.locator('#editor-research-settings');
+        await button('RSS').click();
         await label('Research topic').fill('Harbor board evidence');
         await research.locator('[name="source_ids[]"][value="' + fixture.source_id + '"]').check();
         await research.locator('[name="source_ids[]"][value="' + fixture.independent_source_id + '"]').check();
@@ -96,11 +103,15 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await reviewed.getByRole('button', { name: 'Record Claim Assessment' }).click();
         await visible(reviewed.getByText(/Decision: ready for editorial/));
         await researchPage.close();
-        await research.locator('summary').click();
         record('Resource settings: approved RSS retrieval through existing research records');
 
-        const source = async (url, excerpt) => {
-            await button('Add source').click();
+        const details = main.locator('#editor-article-details');
+        const showDetails = async () => {
+            if (!await details.evaluate((element) => element.open)) await details.locator('summary').first().click();
+        };
+        const source = async (url, excerpt, existing = false) => {
+            await showDetails();
+            if (!existing) await button('Add source').click();
             const row = main.locator('[data-repeat-row]').last();
             await row.getByLabel('Original HTTPS URL').fill(url);
             await row.getByLabel('Publisher', { exact: true }).fill('Fixture official publisher');
@@ -111,20 +122,38 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         };
         const heading = 'Harbor board meeting';
         const body = 'The harbor board met in public.';
+        const bodyField = label('Article Content');
+        await bodyField.fill('Fixture text');
+        await bodyField.selectText();
+        await button('Underline').click();
+        assert.equal(await bodyField.inputValue(), '<u>Fixture text</u>');
+        await button('Undo').click();
+        assert.equal(await bodyField.inputValue(), 'Fixture text');
+        await button('Redo').click();
+        assert.equal(await bodyField.inputValue(), '<u>Fixture text</u>');
+        await bodyField.fill('');
         const apply = async () => button('Apply to Editor').click();
-        const consent = () => page.locator('#editor-ai-consent').check();
-        const aiPanel = () => main.locator('details').filter({ hasText: 'AI text tools' });
-        const openAi = async () => {
-            if (!await aiPanel().evaluate((element) => element.open)) await aiPanel().locator('summary').click();
+        const openPanel = async (name) => {
+            const toggle = button(name);
+            if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
         };
-        const start = async (name) => button(name).click();
+        const start = async (name) => {
+            const panels = { 'AI Rewrite': 'Run Rewrite', Translate: 'Run Translation', 'Generate Image': 'Generate Illustration', 'SEO Optimize': 'Run SEO Optimization' };
+            if (panels[name]) await openPanel(name);
+            const action = button(panels[name] || name);
+            await action.click();
+            const consent = page.locator('#editor-ai-consent');
+            if (await consent.isVisible() && !await consent.isChecked()) {
+                await consent.check();
+                await action.click();
+            }
+        };
         await button('Refresh Reviewed Evidence').click();
         const choice = main.locator('#editor-research-options option[value^="Harbor board evidence"]');
         await choice.waitFor({ state: 'attached' });
         await label('Resource From').fill('Unknown research');
-        await label('News topic').fill('Harbor board meeting');
+        await label('News topic / AI prompt').fill('Harbor board meeting');
         await label('Category').selectOption(String(fixture.category_id));
-        await consent();
         await start('Generate News');
         await visible(status.getByText(/Choose reviewed research/));
         await label('Resource From').fill(await choice.getAttribute('value'));
@@ -132,17 +161,20 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await start('Generate News');
         await visible(result.getByRole('heading', { name: heading }));
         await label('Resource From').fill('');
-        await label('News topic').focus();
+        await label('News topic / AI prompt').focus();
         record('Resource picker: reviewed two publisher feeds, rejected unknown research, refreshed and generated from selected evidence');
-        await source('https://publisher.workspace.example.test/harbor', body);
+        await label('Source URL (Optional)').fill('https://publisher.workspace.example.test/harbor');
+        await button('Generate News').click();
+        await visible(status.getByText('Add the publisher, review time and evidence for the source URL.'));
+        await source('https://publisher.workspace.example.test/harbor', body, true);
         await label('Category').selectOption(String(fixture.category_id));
-        await label('News topic').fill('Fixture quota');
+        await label('News topic / AI prompt').fill('Fixture quota');
         await label('Headline').fill('Existing manual content');
-        await consent();
         await start('Generate News');
         await visible(status.getByText('QUOTA EXCEEDED'));
         assert.equal(await label('Headline').inputValue(), 'Existing manual content');
-        await label('News topic').fill('Harbor board meeting');
+        await label('News topic / AI prompt').fill('Harbor board meeting');
+        await openPanel('Other');
         await label('Custom AI prompt').fill('Use a short, neutral opening.');
         await label('Content length preference').selectOption('brief');
         await start('Generate News');
@@ -152,19 +184,20 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await page.waitForURL(/\/news-editor\/articles\/\d+\?locale=en$/);
         const editorPath = new URL(page.url()).pathname;
         assert.equal(await label('Headline').inputValue(), heading);
+        await main.locator('details > summary').filter({ hasText: /^Editorial workflow$/ }).click();
         assert.match(await main.innerText(), /Public state: draft/);
+        await showDetails();
         const guest = await browser.newContext();
         assert.equal((await guest.request.get(base + '/news/' + await label('URL slug').inputValue())).status(), 404);
         record('A: Generate with evidence, preserve manual text on quota failure, save a private draft');
 
-        await openAi();
-        await consent();
-        await label('AI provider').fill('Workspace fixture AI (#' + provider + ')');
-        await label('AI model').fill('invalid-fixture-model');
+        await openPanel('AI Rewrite');
+        await label('AI Provider').fill('Workspace fixture AI (#' + provider + ')');
+        await label('AI Model').fill('invalid-fixture-model');
         await start('AI Rewrite');
         await visible(status.getByText(/Choose the configured model/));
-        await label('AI model').fill('workspace-fixture-model');
-        await label('Rewrite or SEO instructions').fill('Use active voice.');
+        await label('AI Model').fill('workspace-fixture-model');
+        await label('Rewrite instructions').fill('Use active voice.');
         await label('Headline').fill('Harbor board met in public');
         await start('AI Rewrite');
         await visible(result.getByText('Harbor board holds public meeting', { exact: true }));
@@ -174,14 +207,13 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await start('AI Rewrite');
         await visible(result.getByText('Harbor board holds public meeting', { exact: true }));
         await apply();
-        await label('Article body').fill('<p>' + body + '</p>');
+        await label('Article Content').fill('<p>' + body + '</p>');
         await button('Save Draft').click();
         await visible(main.getByText(/Article revision saved/));
         assert.equal(await label('Headline').inputValue(), 'Harbor board holds public meeting');
-        await openAi();
-        await consent();
+        await openPanel('AI Rewrite');
         await label('Rewrite scope').selectOption('selection');
-        await label('Article body').evaluate((textarea) => {
+        await label('Article Content').evaluate((textarea) => {
             const start = textarea.value.indexOf('The harbor');
             textarea.focus();
             textarea.setSelectionRange(start, start + 'The harbor board met in public.'.length);
@@ -189,16 +221,15 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await start('AI Rewrite');
         await visible(result.getByText('The harbor board held a public meeting.', { exact: true }));
         await apply();
-        assert.match(await label('Article body').inputValue(), /held a public meeting/);
-        await label('Article body').fill('<p>' + body + '</p>');
+        assert.match(await label('Article Content').inputValue(), /held a public meeting/);
+        await label('Article Content').fill('<p>' + body + '</p>');
         await label('Rewrite scope').selectOption('article');
         await start('AI Rewrite');
         await visible(result.getByRole('heading', { name: 'Compare original and proposed content' }));
         await button('Dismiss Proposal').click();
         record('B: Invalid model, headline/selection/full rewrite comparison, dismissal, apply, and saved revision');
 
-        await openAi();
-        await consent();
+        await openPanel('Translate');
         await label('Target language').fill('bn');
         await start('Translate');
         await visible(result.getByText('বন্দর বোর্ডের সভা', { exact: true }));
@@ -210,19 +241,17 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         assert.equal(await label('Headline').inputValue(), 'Harbor board holds public meeting');
         record('C: Reviewed and saved Bengali translation on the same article');
 
-        await label('Article body').fill('<p>' + body + ' The board spent 900 dollars.</p>');
+        await label('Article Content').fill('<p>' + body + ' The board spent 900 dollars.</p>');
         await start('Fact Check');
         await visible(result.getByText(/Unsupported literal.*900 dollars/));
         await result.getByText(/Unsupported literal.*900 dollars/).click();
         await visible(result.getByText(/unsupported number or date:900/));
-        await label('Article body').fill('<p>' + body + '</p>');
+        await label('Article Content').fill('<p>' + body + '</p>');
         await start('Fact Check');
         await visible(result.getByText(/Evidence match/).first());
         record('D: Fact Check exposed unsupported numbers, then checked the corrected edit against evidence');
 
-        const images = main.locator('details').filter({ hasText: 'AI Image' });
-        await images.locator('summary').click();
-        await consent();
+        await openPanel('Generate Image');
         await label('Illustration prompt').fill('Abstract harbor at sunset');
         await label('Image alternative text').fill('Illustrated harbor and sun');
         await label('Image caption').fill('AI-generated illustration');
@@ -237,13 +266,14 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         const imageId = await label('Featured image').inputValue();
         await button('Save Draft').click();
         await visible(main.getByText(/Article revision saved/));
+        await showDetails();
         assert.equal(await label('Featured image').inputValue(), imageId);
         await visible(main.getByText('AI-generated illustration', { exact: true }));
         record('E: Private fixture image preview, regeneration, featured selection, and saved revision');
 
         await goto('/admin/news-editor');
         await label('Headline').fill(heading);
-        await label('Article body').fill(body);
+        await label('Article Content').fill(body);
         await source('https://publisher.workspace.example.test/harbor', body);
         await start('Duplicate Check');
         await visible(result.getByRole('link', { name: 'Harbor board holds public meeting' }));
@@ -251,39 +281,38 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
 
         await goto('/admin/news-editor');
         await label('Headline').fill('Council opens a community library');
+        await showDetails();
         await label('Summary').fill('The council opened the community library on Saturday.');
-        await label('Article body').fill('<p>The council opened the community library on Saturday.</p>');
+        await label('Article Content').fill('<p>The council opened the community library on Saturday.</p>');
         await source('https://publisher.workspace.example.test/library', 'The council opened the community library on Saturday.');
         await label('Category').selectOption(String(fixture.category_id));
-        await page.locator('[data-open-media-picker="featured_media_id"]').click();
+        await page.locator('.news-editor-toolbar [data-open-media-picker="featured_media_id"]').click();
         await visible(page.locator('#media-picker-modal.show'));
         assert.equal(await page.locator('#media-picker-modal').evaluate((modal) => Number(getComputedStyle(modal).zIndex) > Number(getComputedStyle(document.querySelector('.modal-backdrop')).zIndex)), true);
         await page.waitForFunction(() => document.activeElement === document.querySelector('#media-picker-modal .btn-close'));
         await page.keyboard.press('Escape');
         await page.locator('#media-picker-modal').waitFor({ state: 'hidden' });
-        await page.waitForFunction(() => document.activeElement === document.querySelector('[data-open-media-picker="featured_media_id"]'));
+        await page.waitForFunction(() => document.activeElement === document.querySelector('.news-editor-toolbar [data-open-media-picker="featured_media_id"]'));
         await label('Featured image').selectOption(String(fixture.media_id));
         await start('Auto Generate SEO & Meta');
         await visible(result.getByRole('heading', { name: /Compare original/ }));
         await apply();
-        await main.getByText('SEO and sharing metadata', { exact: true }).click();
-        await label('SEO title').fill('Community library opens');
+        await main.getByText('Sharing metadata', { exact: true }).click();
+        await label('Meta Title').fill('Community library opens');
         await label('Social title').fill('Community library opens');
-        await label('Meta description').fill('The council opened the new community library.');
+        await label('Meta Description').fill('The council opened the new community library.');
         const slug = await label('URL slug').inputValue();
         await button('Save Draft').click();
         await page.waitForURL(/\/news-editor\/articles\/\d+\?locale=en$/);
         const manualArticle = Number(new URL(page.url()).pathname.split('/').at(-1));
-        await openAi();
-        await consent();
+        await openPanel('AI Rewrite');
         await start('SEO Optimize');
         await visible(result.getByRole('heading', { name: 'Compare original and proposed content' }));
         await visible(result.getByText('community library', { exact: true }).first());
         await button('Dismiss Proposal').click();
-        await page.locator('form').filter({ has: page.getByRole('button', { name: 'Submit for Review', exact: true }) }).locator('[name=confirm]').check();
-        await button('Submit for Review').click();
+        await button('Submit for Editorial Review').click();
         await visible(main.getByText(/Editorial action completed: submit/));
-        const editorial = main.locator('section').filter({ hasText: 'Editorial workflow' });
+        const editorial = main.getByRole('region', { name: 'Editorial workflow' });
         const editorialAction = async (action, text) => {
             await editorial.locator('[name=confirm]').check();
             if (text) await label('Review, approval or withdrawal notes').fill(text);
@@ -293,24 +322,26 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await visible(main.getByText(/Editorial action completed: verify/));
         await editorialAction('Approve', 'Reviewed article, original source and image.');
         await visible(main.getByText(/Editorial action completed: approve/));
-        await label('Schedule date and time').fill('2020-01-01T08:00');
-        await label('Schedule timezone').fill('Asia/Dhaka');
-        await editorialAction('Schedule');
-        await visible(main.locator('#field-scheduled-at-error'));
+        const schedule = async (value) => {
+            await label('Publication date').fill(value.slice(0, 10));
+            await label('Publication time').fill(value.slice(11, 16));
+            const timezone = label('Schedule timezone');
+            if (!await timezone.isVisible()) await main.getByText('Schedule timezone', { exact: true }).first().click();
+            await timezone.fill('Asia/Dhaka');
+            await button('Schedule').click();
+        };
+        await schedule('2020-01-01T08:00');
+        await visible(main.getByRole('alert').getByText('Choose a future date and time.'));
         const due = new Date(Date.now() + 10 * 60 * 1000);
         due.setUTCSeconds(0, 0);
         const dhaka = new Date(due.valueOf() + 6 * 3600000).toISOString().slice(0, 16);
-        await label('Schedule date and time').fill(dhaka);
-        await label('Schedule timezone').fill('Asia/Dhaka');
-        await editorialAction('Schedule');
+        await schedule(dhaka);
         await visible(main.getByText(/Editorial action completed: schedule/));
         assert.equal((await guest.request.get(base + '/news/' + slug)).status(), 404);
         reset();
         await editorialAction('Cancel schedule');
         await visible(main.getByText(/Editorial action completed: cancel-schedule/));
-        await label('Schedule date and time').fill(dhaka);
-        await label('Schedule timezone').fill('Asia/Dhaka');
-        await editorialAction('Schedule');
+        await schedule(dhaka);
         await visible(main.getByText(/Editorial action completed: schedule/));
         const published = JSON.parse(execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'schedule', String(manualArticle)], { encoding: 'utf8' }));
         assert.equal(new Date(published.scheduled_at).valueOf(), due.valueOf());
@@ -325,8 +356,8 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         record('F/H: SEO suggestion, human review, past-time rejection, UTC scheduling, cancellation, and one publication event');
 
         await goto('/admin/settings/footer/follow-us');
-        const addProfile = async (destination, profileLabel, order) => {
-            await label('Platform and icon').selectOption('x');
+        const addProfile = async (destination, profileLabel, order, platform = 'x') => {
+            await label('Platform and icon').selectOption(platform);
             await label('Public profile URL').fill(destination);
             await label('Accessible label').fill(profileLabel);
             await label('Display order').fill(String(order));
@@ -396,6 +427,36 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         assert.equal(await reader.locator('.footer-social-profiles a').count(), 0);
         record('L: Profile edit, reorder, disable and deletion reached the public footer');
 
+        await goto('/admin/settings/footer');
+        await button('Add reference footer links').click();
+        await goto('/admin/settings/footer/follow-us');
+        const platforms = [
+            ['facebook', 'https://www.facebook.com/WorkspaceFixture', 'Facebook'],
+            ['instagram', 'https://www.instagram.com/WorkspaceFixture', 'Instagram'],
+            ['x', 'https://x.com/WorkspaceFixture', 'X'],
+            ['youtube', 'https://www.youtube.com/@WorkspaceFixture', 'YouTube'],
+            ['linkedin', 'https://www.linkedin.com/company/workspace-fixture', 'LinkedIn'],
+            ['telegram', 'https://t.me/WorkspaceFixture', 'Telegram'],
+            ['github', 'https://github.com/WorkspaceFixture', 'GitHub'],
+        ];
+        for (const [index, [platform, destination, name]] of platforms.entries()) {
+            await addProfile(destination, name, index + 1, platform);
+        }
+        await reader.reload();
+        const follow = reader.getByRole('navigation', { name: 'Follow Us' });
+        const tiles = await follow.locator('a').evaluateAll((links) => links.map((link) => ({
+            label: link.getAttribute('aria-label'), svg: Boolean(link.querySelector('svg')), y: link.offsetTop, width: link.offsetWidth,
+        })));
+        assert.deepEqual(tiles.map(({ label }) => label), [...platforms.map(([, , name]) => name), 'RSS Feed']);
+        assert.ok(tiles.every(({ svg, width }) => svg && width === 50));
+        assert.equal(new Set(tiles.slice(0, 7).map(({ y }) => y)).size, 1);
+        assert.ok(tiles[7].y > tiles[6].y);
+        const feed = await follow.getByRole('link', { name: 'RSS Feed' }).getAttribute('href');
+        assert.equal((await reader.request.get(feed)).status(), 200);
+        await reader.locator('.footer-follow').screenshot({ path: out + '/08-reference-footer.png' });
+        evidence.screenshots.push('08-reference-footer.png');
+        record('Reference layout: editor section order, toolbar undo/redo and eight outlined Follow Us tiles');
+
         const modules = ['AI News Editor', 'News & Blog', 'Categories', 'Pages & Legal', 'Media Library', 'Research', 'Publishing Automation',
             'Social Distribution', 'Branding', 'Navigation', 'Homepage', 'Footer', 'SEO', 'Advertising', 'AI Providers & Connections', 'Password Security', 'Access & Permissions'];
         await goto('/admin');
@@ -446,8 +507,7 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         assert.ok(await csrf());
         execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'queue-on']);
         await goto(editorPath + '?locale=en');
-        await openAi();
-        await consent();
+        await openPanel('AI Rewrite');
         await start('AI Rewrite');
         await visible(button('Cancel Queued Operation'));
         await button('Cancel Queued Operation').click();

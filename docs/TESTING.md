@@ -1,5 +1,13 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 22.2 editor and Follow Us reference alignment
+
+The owner supplied screenshots for the dark AI News Editor and standalone Follow Us block. The editor follows the shown generation, writing, metadata and publication order. Secondary controls open only when needed. Disabled provider notices describe the actual development prerequisites. The independent footer uses configured destinations and the enabled RSS entry for the active locale. The remaining footer columns and copyright still use the existing site settings.
+
+Chromium verified the actual owner login and the 920 px workspace card at a 960 px viewport, plus the stacked 320 px layout. In isolation, the workspace suite covered two reviewed publisher feeds, direct URL evidence, toolbar formatting and undo/redo, draft and translation, private image selection, saved metadata, date/time scheduling and cancellation. The footer test confirmed seven configured platform SVG links followed by the wrapping RSS icon and checked the feed response. Screenshots and raw browser results are private under `storage/app/phase22-2/reference-design/`.
+
+The isolated browser completed 16 checkpoints and 30 viewport measurements from 320–2560 px, with no page errors or automated accessibility violations. The axe-core contrast review flagged select backgrounds for manual inspection. Development editor samples measured 4.92:1 for the primary action, 6.44:1 for the topic label, and 12.12:1 for select text. Development retained the original 91 tracked records and application key.
+
 ## Phase 22.2 final verification and corrections
 
 This follow-up began at `57e2a55`. The authenticated loopback development server used `news_app_dev`. The provider, editorial publication and scheduler fixture tests used `news_app_test`. [Provider and search implementation](AI_ENGINE.md#phase-222-editor-operations)

@@ -78,6 +78,30 @@
         return config.providers?.find((provider) => provider.id === choice?.id && provider.model === choice?.model);
     }
 
+    const panelToggles = [...tools.querySelectorAll('[data-editor-panel]')];
+    for (const toggle of panelToggles) {
+        toggle.addEventListener('click', () => {
+            const target = document.getElementById(toggle.dataset.editorPanel);
+            const opening = target.hidden;
+            const group = toggle.closest('.news-editor-tools');
+            if (group) {
+                for (const other of group.querySelectorAll('[data-editor-panel]')) {
+                    document.getElementById(other.dataset.editorPanel).hidden = true;
+                    other.setAttribute('aria-expanded', 'false');
+                }
+            }
+            target.hidden = !opening;
+            toggle.setAttribute('aria-expanded', String(opening));
+        });
+    }
+    for (const control of tools.querySelectorAll('[data-editor-focus]')) {
+        control.addEventListener('click', () => document.getElementById(control.dataset.editorFocus).focus());
+    }
+    tools.querySelector('[data-editor-locale]')?.addEventListener('change', (event) => {
+        const destination = event.currentTarget.selectedOptions[0]?.dataset.url;
+        if (destination) window.location.assign(destination);
+    });
+
     if (element('provider')) {
         element('provider').addEventListener('input', () => {
             providerChosen = Boolean(value('provider'));
@@ -118,7 +142,7 @@
         }
     }
 
-    if (element('research')) {
+    if (element('research')?.dataset.refreshUrl) {
         element('research').addEventListener('input', renderEvidence);
         field('locale').addEventListener('change', renderEvidence);
         tools.querySelector('[data-refresh-evidence]').addEventListener('click', async (event) => {
@@ -163,6 +187,7 @@
             data[key] = field(key)?.value || null;
         }
         data.article_id = tools.dataset.article || null;
+        data.content_type ??= 'news';
         const sources = {};
         for (const [name, value] of new FormData(form)) {
             const match = name.match(/^sources\[(\d+)]\[(url|publisher_name|retrieved_at|evidence_excerpt)]$/);
@@ -171,6 +196,35 @@
         data.sources = Object.values(sources).filter((source) => Object.values(source).some(Boolean));
         return data;
     }
+
+    function prepareDirectSource(operation) {
+        const directUrl = value('source-url');
+        if (!directUrl) return true;
+        const reviewed = selectedResearch();
+        if (operation === 'draft' && reviewed?.evidence.some((record) =>
+            record.url === directUrl && tools.querySelector('[data-editor-evidence-choice][value="' + record.id + '"]')?.checked)) return true;
+
+        const details = element('article-details');
+        const inputs = () => [...form.querySelectorAll('[data-repeat-list="sources"] input[type="url"]')];
+        if (inputs().some((input) => input.value.trim() === directUrl)) return true;
+        details.open = true;
+        let urlField = inputs().find((input) => !input.value.trim());
+        if (!urlField) {
+            form.querySelector('[data-repeat-add="sources"]').click();
+            urlField = inputs().find((input) => !input.value.trim());
+        }
+        if (!urlField) {
+            status.textContent = 'The source list is full. Remove an entry before adding this URL.';
+            return false;
+        }
+        urlField.value = directUrl;
+        urlField.closest('[data-repeat-row]').querySelector('input[name$="[publisher_name]"]').focus();
+        status.textContent = 'Add the publisher, review time and evidence for the source URL.';
+        return false;
+    }
+    form.addEventListener('submit', (event) => {
+        if (!prepareDirectSource('save')) event.preventDefault();
+    }, { capture: true });
 
     function build(operation) {
         const input = articleInput();
@@ -211,7 +265,7 @@
             for (const key of ['headline', 'body', 'summary', 'event_date']) delete input[key];
         } else {
             input.scope = operation === 'rewrite' ? value('scope') : 'article';
-            input.instruction = value('instruction');
+            input.instruction = operation === 'seo_optimize' ? value('seo-instruction') : value('instruction');
             if (operation === 'translate') input.target_locale = value('language');
             if (input.scope === 'selection') input.selection = body.value.slice(selection.start, selection.end);
             delete input.sources;
@@ -241,7 +295,7 @@
         result.replaceChildren();
         result.hidden = false;
         add(result, 'h3', title, 'h6');
-        result.focus({ preventScroll: true });
+        result.focus();
         return result;
     }
 
@@ -317,7 +371,7 @@
                 }
             }
             if (data.run_id) field('editor_ai_run_id').value = data.run_id;
-            wordCount();
+            field('body').dispatchEvent(new Event('input'));
             dismiss();
             status.textContent = 'Applied to the editor. Save Draft to create a new working revision' +
                 (operation === 'translate' ? ' in ' + data.target_locale : '') + '.';
@@ -448,6 +502,7 @@
                 select.value = id;
                 select.dispatchEvent(new Event('change', { bubbles: true }));
                 status.textContent = 'Private illustration selected. Save Draft to persist it.';
+                element('article-details').open = true;
                 select.focus();
             });
             button(target, 'Regenerate Image', () => run('image'));
@@ -465,6 +520,13 @@
 
     async function run(operation) {
         if (tools.dataset.busy === 'true') return;
+        if (['draft', 'fact_check'].includes(operation) && !prepareDirectSource(operation)) return;
+        if (!isLocal(operation) && element('ai-consent') && !element('ai-consent').checked) {
+            element('consent-panel').hidden = false;
+            element('ai-consent').focus();
+            status.textContent = 'Authorize this AI operation before continuing.';
+            return;
+        }
         try {
             const baseline = { locale: field('locale').value, headline: field('headline').value, summary: field('summary').value, body: field('body').value };
             const { input, selection } = build(operation);
@@ -492,10 +554,60 @@
     function wordCount() {
         const text = field('body').value.replace(/<[^>]*>/g, ' ').replace(/&(?:[a-z]+|#\d+);/gi, ' ');
         const words = text.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu) || [];
-        document.querySelector('[data-news-word-count]').textContent = words.length + ' words';
+        tools.querySelector('[data-news-word-count]').textContent = 'Word count: ' + words.length;
     }
 
-    field('body').addEventListener('input', wordCount);
+    const body = field('body');
+    const historyControls = [...tools.querySelectorAll('[data-editor-history]')];
+    const snapshots = [{ text: body.value, start: body.selectionStart, end: body.selectionEnd }];
+    let snapshotIndex = 0;
+    const snapshot = () => ({ text: body.value, start: body.selectionStart, end: body.selectionEnd });
+    function updateHistoryControls() {
+        for (const control of historyControls) {
+            const next = snapshotIndex + Number(control.dataset.editorHistory);
+            control.disabled = next < 0 || next >= snapshots.length;
+        }
+    }
+    body.addEventListener('beforeinput', () => {
+        if (snapshots[snapshotIndex].text === body.value) snapshots[snapshotIndex] = snapshot();
+    });
+    body.addEventListener('input', () => {
+        if (snapshots[snapshotIndex].text !== body.value) {
+            snapshots.splice(snapshotIndex + 1);
+            snapshots.push(snapshot());
+            if (snapshots.length > 30) snapshots.shift();
+            snapshotIndex = snapshots.length - 1;
+        }
+        updateHistoryControls();
+        wordCount();
+    });
+    for (const control of historyControls) {
+        control.addEventListener('click', () => {
+            const index = snapshotIndex + Number(control.dataset.editorHistory);
+            if (!snapshots[index]) return;
+            snapshotIndex = index;
+            const step = snapshots[index];
+            body.value = step.text;
+            body.setSelectionRange(step.start, step.end);
+            body.focus();
+            body.dispatchEvent(new Event('input'));
+        });
+    }
+    for (const control of tools.querySelectorAll('[data-editor-format]')) {
+        control.addEventListener('click', () => {
+            const { start, end } = snapshot();
+            const text = body.value.slice(start, end) || 'Text';
+            const tag = control.dataset.editorFormat;
+            const markup = tag === 'a' ? '<a href="https://">' + text + '</a>' :
+                tag === 'ul' || tag === 'ol' ? '<' + tag + '><li>' + text + '</li></' + tag + '>' :
+                '<' + tag + '>' + text + '</' + tag + '>';
+            if (body.value.length - (end - start) + markup.length > body.maxLength) return;
+            snapshots[snapshotIndex] = snapshot();
+            body.setRangeText(markup, start, end, 'select');
+            body.focus();
+            body.dispatchEvent(new Event('input'));
+        });
+    }
     wordCount();
     for (const action of actions) action.addEventListener('click', () => run(action.dataset.editorAction));
 })();

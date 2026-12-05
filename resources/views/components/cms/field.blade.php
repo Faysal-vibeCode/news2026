@@ -17,7 +17,7 @@ $descriptions = implode(' ', array_filter([$help ? $id.'-help' : null, $invalid 
         @endforeach
     </div>
     @endif
-    <textarea id="{{ $id }}" name="{{ $name }}" rows="{{ $rows }}" class="form-control @if ($invalid) is-invalid @endif" @required($required) @if ($max) maxlength="{{ $max }}" @endif @if ($invalid) aria-invalid="true" @endif @if ($descriptions) aria-describedby="{{ $descriptions }}" @endif>{{ $current }}</textarea>
+    <textarea id="{{ $id }}" name="{{ $name }}" rows="{{ $rows }}" class="form-control @if ($invalid) is-invalid @endif" @required($required) @if ($max) maxlength="{{ $max }}" @endif @if ($invalid) aria-invalid="true" @endif @if ($descriptions) aria-describedby="{{ $descriptions }}" @endif {{ $attributes }}>{{ $current }}</textarea>
     @else
     <input id="{{ $id }}" type="{{ $type }}" name="{{ $name }}" value="{{ $current }}" class="form-control @if ($invalid) is-invalid @endif" @required($required) @if ($max) maxlength="{{ $max }}" @endif @if ($invalid) aria-invalid="true" @endif @if ($descriptions) aria-describedby="{{ $descriptions }}" @endif {{ $attributes }}>
     @endif

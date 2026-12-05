@@ -4,6 +4,7 @@ return [
     'links' => 'ফুটারের লিংক',
     'policies' => 'নীতি ও তথ্য',
     'social' => 'সামাজিক মাধ্যম',
+    'follow_us' => 'আমাদের অনুসরণ করুন',
     'ad_privacy' => 'বিজ্ঞাপনের গোপনীয়তা',
     'ad_preferences' => 'বিজ্ঞাপন পছন্দ',
     'policies_drafts' => [
