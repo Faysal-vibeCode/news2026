@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 22.2 project completeness and footer corrections (2026-12-06)
+
+Implemented localized reference footer provisioning, independent description editing, RSS and published custom CMS destinations, policy draft presets and owner-only account readback. Applied the host-only cookie name to the packaged staging environment. Preserved database structures and the existing design palette. The fresh transaction-only suite passed 266 tests and 4,396 assertions. [Traceability and evidence](TESTING.md#phase-222-completeness-audit-and-footer-corrections)
+
 ## Phase 22.1 host preflight and restricted staging (2026-12-06)
 
 Reverified the existing release ZIP, sidecar, runtime files and production dependency set. Recorded missing host access and the owner approval gates. Updated the preflight and staging acceptance procedure, including the current locked PHP floor, stage-only access and indexing controls, and distinct prior-release rollback evidence. [Phase 22.1 report](TESTING.md#phase-221-host-preflight-and-staging-acceptance)

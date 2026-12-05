@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 22.2 completeness and footer follow-up
+
+Approved footer links, custom legal targets, private draft presets, read-only access inventory and staging cookie settings were completed locally. Full project and independent missing-feature acceptance remain **PARTIAL** for unclosed requirements documented in the traceability matrix. Restricted staging is **NOT READY** and public launch is **NO-GO**. [Execution report](TESTING.md#phase-222-completeness-audit-and-footer-corrections) · [Current dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)
+
 ## Phase 22.1 host preflight and restricted staging
 
 The existing release passed integrity verification. Actual host verification and restricted staging are **BLOCKED** pending an approved cPanel or SSH endpoint, a private staging hostname and usable account access. Host mutations, uploads, migrations, DNS changes and provider operations require separate approval. Phase 22 overall is **PARTIALLY COMPLETE**, public production launch is **NO-GO**, and Phase 23 is **NOT READY**. [Phase 22.1 report](TESTING.md#phase-221-host-preflight-and-staging-acceptance) · [Current dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)

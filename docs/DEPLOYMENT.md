@@ -1,5 +1,7 @@
 # cPanel Production Deployment Runbook
 
+Phase 22.2 produced verified runtime revision `da104350741bb8fdd16db5a4484e4044998fcbaf` and ZIP `news2026-da104350741b.zip`. Use its own SHA-256 sidecar and preserve the SHA-256 for the archived Phase 22 ZIP separately. During authorized staging verification, check the packaged `__Host-newsroom_session` response attributes and exercise the footer and private policy flows with synthetic content. Phase 22.1 host access and approvals remain required. [Corrected release and local evidence](TESTING.md#phase-222-completeness-audit-and-footer-corrections)
+
 ## Phase 22.1 read-only host preflight and staging acceptance
 
 Record the owner-approved cPanel account, control-panel URL or SSH endpoint, and private staging hostname. Use the approved cPanel session or key-based SSH with the host identity verified. Keep credentials and raw account diagnostics in the approved private channel. Read-only preflight permits inspection of existing settings, limits, logs and database metadata. Obtain separate approval for upload, extraction, configuration, DNS, TLS, database writes, worker or cron changes and provider operations. [cPanel Terminal](https://docs.cpanel.net/cpanel/advanced/terminal-in-cpanel/)

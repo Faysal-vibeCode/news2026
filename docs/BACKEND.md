@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+Phase 22.2 adds footer description persistence, an authenticated reference-link action, RSS and published custom pages to the Navigation editor. Reference provisioning preserves existing rows and disabled choices. Policy draft presets populate title, slug and indexing settings before the existing Save Draft and review workflow. Access & Permissions provides an owner-only account list and read-only language states. Role grants, account mutations and locale policy remain pending. [Source and acceptance matrix](TESTING.md#requirements-and-implementation-traceability)
+
 Phase 19 associates shared CMS controls with server validation errors and focuses the error summary after a rejected submission. Native form submission retains the selected submit button and action. Wide administrative tables stay in named scroll regions, and the embedded media picker supports Escape and restores focus to the opener. [Keyboard and persistence evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 Phase 18.1 keeps configuration invalidation tied to successful commits. A cache read failure falls back to the same database projection of public settings and navigation. Neither editorial revision state nor consent is stored in those bundles. [Cache and administration verification](TESTING.md#phase-181-targeted-performance-validation)

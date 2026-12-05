@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+Phase 22.2 restores the approved footer link inventory through Footer settings. English and Bengali reference links use named routes, and blog and RSS can appear before the owner publishes legal copy. Existing footer and legal groups support stable custom CMS route keys and resolve only published translations. The description uses its own setting with the branding tagline as fallback. The wordmark, contact fields, reference columns, divider, copyright, optional social links and gated advertising surfaces keep the existing dark footer structure. [Footer acceptance](TESTING.md#phase-222-completeness-audit-and-footer-corrections)
+
 Phase 19 gives the existing skip link a focusable main destination, adds Escape dismissal to mobile navigation and exposes the same links with scripting disabled in supporting browsers. Media cards with a photo use the destination headline as the link name. Placeholder-only cards retain their headline link. Bengali language controls, article labels and supported error messages use the active locale. [Browser acceptance](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 Phase 18.1 delivers existing CSS and JavaScript with gzip when the Apache asset rule and compatible client are available. Stylesheets remain in the original order. Deferred scripts, CSP and image source selection keep the existing contracts. [Asset and mobile evidence](TESTING.md#phase-181-targeted-performance-validation)
