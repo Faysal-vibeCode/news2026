@@ -10,6 +10,7 @@ use Database\Seeders\FoundationReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\AdSenseReportingFixtures as Fixtures;
@@ -48,21 +49,36 @@ final class AdSenseReportingTest extends TestCase
     {
         Fixtures::install();
         $this->actingAs($this->owner);
-        [$state, $params] = $this->start();
+        [$state, $fixtureCallback] = $this->start();
+        $attempt = DB::table('adsense_oauth_attempts')->sole();
+        $this->assertSame(hash('sha256', $state), $attempt->state_hash);
+        $verifier = Crypt::decryptString($attempt->verifier);
+        $this->assertStringNotContainsString($verifier, $attempt->verifier);
+
+        $transport = new class extends AdSenseTransport
+        {
+            public function enabled(): bool
+            {
+                return true;
+            }
+        };
+        $providerUrl = $transport->authorizationUrl($state, $verifier);
+        $this->assertSame('https://accounts.google.com/o/oauth2/v2/auth', explode('?', $providerUrl, 2)[0]);
+        parse_str(parse_url($providerUrl, PHP_URL_QUERY), $params);
+        $this->assertSame($state, $params['state']);
         $this->assertSame('S256', $params['code_challenge_method']);
         $this->assertSame(AdSenseTransport::SCOPE, $params['scope']);
         $this->assertSame(route('admin.ads.reporting.callback'), $params['redirect_uri']);
-        $attempt = DB::table('adsense_oauth_attempts')->sole();
-        $this->assertSame(hash('sha256', $state), $attempt->state_hash);
-        $this->assertStringNotContainsString($state, $attempt->verifier);
         $this->get(self::PATH.'/callback?state='.str_repeat('0', 64).'&code=authorization-code')
             ->assertSessionHasErrors('adsense');
         Http::assertNothingSent();
-        $this->get(self::PATH.'/callback?state='.$state.'&code=authorization-code')->assertRedirect(self::PATH);
+        $this->get($fixtureCallback)->assertRedirect(self::PATH);
         Http::assertSent(function (Request $request) use ($params): bool {
             $verifier = $request['code_verifier'] ?? null;
 
-            return is_string($verifier) && $params['code_challenge'] === rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+            return ($request['code'] ?? null) === Fixtures::AUTHORIZATION_CODE
+                && is_string($verifier)
+                && $params['code_challenge'] === rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
         });
         $this->assertDatabaseCount('adsense_oauth_attempts', 0);
         $this->assertStringNotContainsString(Fixtures::REFRESH, DB::table('adsense_connections')->sole()->credentials);
@@ -191,12 +207,17 @@ final class AdSenseReportingTest extends TestCase
         $connect = $this->post(self::PATH.'/connect', ['confirm' => '1'])->assertRedirect(self::PATH.'/authorize');
         $sessionCookie = config('session.cookie');
         $this->withCookie($sessionCookie, $connect->getCookie($sessionCookie)->getValue());
-        $response = $this->get(self::PATH.'/authorize')->assertOk();
+        $response = $this->get(self::PATH.'/authorize')->assertOk()
+            ->assertSee('Continue with fixture')->assertDontSee('https://accounts.google.com');
         $url = $response->viewData('authorizationUrl');
-        $this->assertSame('accounts.google.com', parse_url($url, PHP_URL_HOST));
+        $this->assertMatchesRegularExpression(
+            '~\A'.self::PATH.'/callback\?state=([a-f0-9]{64})&code='.Fixtures::AUTHORIZATION_CODE.'\z~',
+            $url,
+        );
+        $response->assertSee('href="'.e($url).'"', escape: false);
         parse_str(parse_url($url, PHP_URL_QUERY), $params);
 
-        return [$params['state'], $params];
+        return [$params['state'], $url];
     }
 
     private function range(): array

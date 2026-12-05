@@ -15,6 +15,8 @@ final class AdSenseReportingFixtures
 
     public const REFRESH = 'fixture-reporting-refresh';
 
+    public const AUTHORIZATION_CODE = 'fixture-reporting-authorization';
+
     public static function install(?callable $override = null, ?string $callback = null): void
     {
         if (! app()->environment(['testing', 'local']) || DB::connection()->getDatabaseName() !== 'news_app_test') {
@@ -30,6 +32,14 @@ final class AdSenseReportingFixtures
             public function enabled(): bool
             {
                 return true;
+            }
+
+            public function authorizationUrl(string $state, ?string $verifier): string
+            {
+                return route('admin.ads.reporting.callback', [
+                    'state' => $state,
+                    'code' => AdSenseReportingFixtures::AUTHORIZATION_CODE,
+                ], absolute: false);
             }
         });
         Http::preventStrayRequests();

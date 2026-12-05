@@ -2,7 +2,7 @@
 
 ## Phase 14.1 AdSense and reporting execution report
 
-**Phase 14.1 is partially complete.** Approved independent work added the isolated AdSense loader and read-only reporting workflows. The development migration approval, selected CMP integration, live Google account and site verification, approved disclosures and production hosting remain open. Phase 14 remains partially complete.
+**Phase 14.1 is partially complete.** The owner authorizes isolated work only. The proposal specifies Google AdSense as the primary ad network, Google Privacy & Messaging as the proposed CMP, vignettes disabled and read-only reporting. Additional networks are unapproved. Live ads, actual account connection, tracking and production activation stay disabled pending separate approval. Development migrations, live CMP validation, approved disclosures, publisher and site verification, and hosting remain open. Phase 14 remains partially complete. [Owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
 
 | Area | Evidence and outstanding scope |
 |---|---|
@@ -10,15 +10,17 @@
 | Development migration difference | A read-only inspection confirmed local `news_app_dev` at 22 migrations and 48 tables. Phase 14 applied `000119_extend_advertising_inventory` only in isolation. Development therefore lacks campaign naming, creative FK, priority, archive/version, eligibility index, article review hash and sidebar rows added by that migration. The dry run emitted only the expected additive SQL and inactive sidebar inserts. `000120_create_adsense_reporting_tables` is also pending in development. |
 | Isolated schema lifecycle | `news_app_test` rolled the new reporting migration back and reapplied it, 24 → 23 → 24 migrations and 52 → 48 → 52 physical tables. The populated ad configuration was preserved. A separate pre-Phase-14 fixture retained all legacy campaign values after applying `000119`, with its new index and restrictive creative FK confirmed. The reporting row identity index and restrictive connection FK were also confirmed. Development application of `000119` and `000120` remains pending target authorization and verified backup/recovery. [Reporting ERD](ERD.md#phase-141-adsense-reporting) |
 | Serving contract | Existing eligibility and placement controls protect the trusted responsive display template. Google loading is scoped to approved publisher, site, placements, consent and CSP. The local browser uses a deterministic loopback script. A shared script promise, per-unit initialization guard, current viewport and failure fallback protect the article surface. |
-| CSP and consent | Public Google fixture pages use a scoped nonce, strict-dynamic and exact frame, image and connection origins. Administrative script CSP stays same-origin. The default Google consent contract denies while selection/integration is pending. Consent-dependent HTML stays private and no-store. Production resource inventory and Cloudflare behavior remain unverified. |
-| Vignette readiness | Reserved for Google's provider-controlled format, with separate owner approval and account-side frequency settings pending. [Google vignette guidance](https://support.google.com/adsense/answer/16531962) |
+| CSP and consent | Public Google fixture pages use a scoped nonce, strict-dynamic and exact frame, image and connection origins. Administrative script CSP stays same-origin. The proposed Google Privacy & Messaging path uses synthetic browser events in isolated QA. The live consent contract continues to deny. Consent-dependent HTML stays private and no-store. Production resource inventory and Cloudflare behavior remain unverified. |
+| Vignette scope | Disabled by the owner proposal. Any future format or frequency verification requires separate authorization. [Google vignette guidance](https://support.google.com/adsense/answer/16531962) |
 | OAuth and keys | Fixed Google endpoints, readonly scope, S256 by default, single-use hashed state, verified administrator and session, exact callback, explicit account selection, and encrypted credentials. Disconnect supports local removal and separately authorized revocation. Browser authorization is exercised with an isolated token exchange. |
 | Synchronization | Manual bounded reports for date/unit with account timezone, provider currency, zero/missing separation and estimated earnings. Per-owner lock serializes refresh and sync. Rate-limit backoff and atomic upserts retain previously valid metrics on failure. No scheduled external reporting. [Provider contract](ADS_MANAGEMENT.md#phase-141-serving-and-reporting) |
 | Scope and files | Added `AdSenseServing`, `AdSenseConsent` and the `Advertising/Reporting` services, `AdSenseConnection` model and additive 000120 migration. Updated ad delivery, admin/public controllers and views, nonce/header middleware, one local JavaScript loader, environment defaults, isolated QA and linked project documents. |
-| Owner decisions and live dependencies | Confirm the development target and tested recovery arrangements. Approve CMP and consent retention, region and disclosures, sponsor/sensitive-content eligibility, vignette scope, reporting scope and live authorization. Then verify publisher and site approval, the provider CSP resource inventory, R2/CDN and production hosting under that authorization. [Consolidated register](#u-consolidated-phase-0914-dependency-register) |
+| Owner decisions and live dependencies | Confirm the development target and tested recovery arrangements. Approve regional consent, retention, disclosures and sponsor/sensitive-content eligibility. Separate authorization applies to actual Google account connection, live ads and tracking. Confirm publisher and site approval, the real CMP bootstrap, the CSP resource inventory, R2/CDN and production hosting under the applicable authorization. [Consolidated register](#u-consolidated-phase-0914-dependency-register) |
 | Phase 15 | Technical SEO can proceed independently after separate authorization. Retain ads.txt, sponsored links, consent and provider gates as regression cases. |
 
 ### Phase 14.1 QA evidence
+
+The following evidence records the initial Phase 14.1 implementation run.
 
 **Automated regression.** The final isolated MySQL run passed 220 tests and 3,472 assertions in 58.33 seconds, with zero failures, errors or skips. The two advertising feature suites contributed 19 tests and 388 assertions. PHP and JavaScript syntax, targeted Pint, Blade compilation, Composer validation, platform requirements and dependency advisories checks passed.
 
@@ -39,15 +41,23 @@ The final loopback scenario made a median of one fixture script request. The Pha
 
 **Debugging.** The initial OAuth assertions exposed a missing test-session cookie. Carrying the response cookie through the simulated browser flow completed session-bound state verification. A separate Playwright startup failure occurred because the fixture resolved the callback route before route registration. Supplying the known loopback callback in the isolated router fixed bootstrap. Retests exercised both fixes.
 
+### Owner configuration follow-up
+
+The Advertising Controls proposal is read-only. Its isolated verification covers the proposed Google Privacy & Messaging consent contract with synthetic browser events and read-only reporting with an authorization link on the fixture origin. Actual Google message delivery, provider-side configuration, regional behavior and tracking are outside this authorization. [Consent and deployment boundaries](ADS_MANAGEMENT.md#consent-and-cache)
+
+The full `news_app_test` regression passed 220 tests and 3,491 assertions in 54.87 seconds. Tests checked fixture-only consent script emission under the page nonce, denial on the configured live-host path, and the read-only OAuth scope and S256 challenge. PHP and JavaScript syntax, the edited Blade templates and targeted Pint passed. All seven effective advertising host and fixture switches in the normal local runtime resolved to false.
+
+Chromium 159.0.8154.6 passed 10 workflows and 42 geometry checks at 320–1920 CSS pixels, with zero external request attempts, JavaScript errors or unexpected HTTP failures. Pending, invalid and denied CMP signals left the loader idle. A valid synthetic grant loaded one loopback script for two units. Withdrawal removed mounted fixtures and stopped initialization while the loader was in flight. The browser followed the local authorization link through reporting account selection, sync and disconnect. Cleanup confirmed zero fixture ads, controls, articles, users, active placements, reporting connections, rows, runs and OAuth attempts.
+
 ### Phase 14.1 acceptance reconciliation
 
-The [115-item technical matrix](#phase-14-acceptance-matrix) and [65-item owner checklist](#phase-14-owner-checklist) below carry current statuses. Their pre-change counts were 95 / 6 / 14 and 46 / 10 / 9 respectively. Verified provider rows cover the isolated contract. The final gate covers separately authorized live operation and owner decisions.
+The [115-item technical matrix](#phase-14-acceptance-matrix) and [65-item owner checklist](#phase-14-owner-checklist) below retain the original acceptance criteria and recorded audit counts. Their pre-change counts were 95 / 6 / 14 and 46 / 10 / 9 respectively. Verified provider rows cover the isolated contract. The live criteria still require separate authorization and owner decisions. Vignettes are disabled in the current proposal.
 
 ## Phase 14 advertising execution report
 
 **PHASE 14 — PARTIALLY COMPLETE.** Direct sponsorship and the AdSense preparation workflows are isolated from live advertising. Live delivery, approved CMS disclosures, provider reporting, the certified CMP path and production hosting remain open. The work uses the two existing ad tables, managed media and the current administration and frontend templates.
 
-The [owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal) selects Google AdSense with master OFF, five responsive placements and consent pending. A read-only local check confirmed the master and AdSense switches were OFF, the publisher was unset, and all four ad runtime flags were false. The provider requirements were reviewed against Google's documentation. Account, site, format and consent implementation remain pending verification. The isolated advertising regression was rerun with 11 tests and 255 assertions passing. Browser evidence below is from the recorded Phase 14 run.
+The initial owner proposal selected Google AdSense with master OFF, five responsive placements and consent pending. A read-only local check confirmed the master and AdSense switches were OFF, the publisher was unset, and all four ad runtime flags were false. The provider requirements were reviewed against Google's documentation. The isolated advertising regression was rerun with 11 tests and 255 assertions passing. Browser evidence below is from the recorded Phase 14 run. [Current owner proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
 
 | Report section | Result |
 |---|---|
@@ -91,9 +101,9 @@ The prompt's 115 test IDs are grouped by common evidence or dependency. The Phas
 | P14-T19–T31, T33–T34 | Verified | Structured AdSense data, valid identifiers, restricted canonical import, code safety, inert preview and readiness states |
 | P14-T32 | Verified | Controlled AdSense loader and script deduplication exercised with the loopback fixture. |
 | P14-T35–T62 | Verified | Public banner placement, content/scope gates, local schedule, duplicate initialization control and first-party preference/cache |
-| P14-T63 | Blocked, owner policy | The deny-by-default consent contract is implemented. Certified CMP selection, regional policy and the selected adapter remain pending. |
+| P14-T63 | Blocked for live validation | The deny-by-default consent contract is implemented. Google Privacy & Messaging is proposed and isolated consent handling uses synthetic events. Approved regional policy and a live CMP deployment remain open. |
 | P14-T64–T66 | Verified | No fabricated signals, interstitial rejected at campaign input and no custom popup rendering |
-| P14-T67–T68 | Blocked, owner policy and provider approval | Google-managed vignette and frequency need approved configuration and authorized access before testing. |
+| P14-T67–T68 | Blocked, format disabled in current scope | The owner proposal disables Google-managed vignettes. Any later format and frequency validation requires separate approval and authorized access. |
 | P14-T69 | Verified | Bilingual preference control, mobile and desktop layout and withdrawal |
 | P14-T70 | Partial | Local editorial/commercial holds are implemented. Owner policy and provider acceptance remain open. |
 | P14-T71–T84, T86–T88 | Verified | Rights, file/URL checks, media references, seller output, no-store, layout/responsive and local creative failure checks. Upload validation regressed through the existing Media Library tests. |
@@ -103,7 +113,7 @@ The prompt's 115 test IDs are grouped by common evidence or dependency. The Phas
 | P14-T100–T107 | Verified | Scoped CSP, CSRF, RBAC, escaping, destination safety, redaction and real responsive browser runs |
 | P14-T108 | Partial | Implemented inventory, controls, preview, filtering, archive, review and preference actions exercised. Complete accessibility/browser and provider-action coverage remains open. |
 | P14-T109–T113 | Verified | Full automated regression including social, AI, research, publication events and retention preview |
-| P14-T114 | Blocked, external configuration and provider approval | Owner authorization, Google account/site approval, selected CMP, R2 delivery and production host verification are outstanding. |
+| P14-T114 | Blocked, external configuration and provider approval | Live authorization, Google account/site approval, live CMP and regional policy validation, R2 delivery and production host verification are outstanding. |
 | P14-T115 | Partial | Phase 14 acceptance open |
 
 ### Phase 14 owner checklist
@@ -117,7 +127,7 @@ The original checklist audit used recorded Phase 14 artifacts. The current count
 - [x] **3. Existing advertisement schema inspection.** Inspected the existing placements, configurations, permission and public rendering boundaries.
 - [x] **4. Official advertising policy verification.** Reviewed Google's responsive display, placement, invalid traffic, consent and site approval documentation. See the [configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal).
 - [x] **5. Approved network registry.** Direct sponsorship and AdSense preparation are allowlisted. The current owner proposal selects AdSense.
-- [ ] **6. Google AdSense integration.** *Partial.* The validated public serving contract and isolated loader are implemented. The selected CMP adapter and authorized live account and site verification remain open.
+- [ ] **6. Google AdSense integration.** *Partial.* The validated public serving contract, isolated loader and proposed CMP fixture are implemented. Live CMP, account and site verification remain open.
 - [x] **7. Multi-network architecture.** The registry and eligibility pipeline distinguish direct and AdSense inventory in isolation.
 - [x] **8. Secure ad-code import.** The canonical responsive template import rejects arbitrary markup, script and attributes.
 - [x] **9. Trusted advertisement rendering.** Owned direct templates and the inert AdSense fixture are verified.
@@ -132,8 +142,8 @@ The original checklist audit used recorded Phase 14 artifacts. The current count
 - [x] **18. Right sidebar banner.** Verified in the wide layout and omitted in narrow layouts.
 - [x] **19. Bottom banner.** Verified in isolated browser rendering above the footer.
 - [x] **20. Inline advertisement.** Verified between eligible article paragraphs with fixtures.
-- [ ] **21. Policy-compliant interstitial readiness.** *Partial.* Google vignette requirements are documented and the application rejects custom popup inventory. Provider configuration and acceptance remain open.
-- [ ] **22. Supported frequency controls.** *Pending.* Google-managed vignette frequency requires approved scope and account configuration.
+- [ ] **21. Policy-compliant interstitial readiness.** *Partial against the original checklist.* The proposal disables Google vignettes and the application rejects custom popup inventory.
+- [ ] **22. Supported frequency controls.** *Pending against the original checklist.* Vignettes remain disabled. Frequency verification requires separate format approval.
 - [x] **23. Direct sponsorship banners.** Synthetic Media Library creatives, sponsor disclosures and sponsored links were verified.
 - [ ] **24. Media and R2 integration.** *Partial.* Managed media selection and reference safety are verified. Live R2/CDN delivery and access verification remain pending.
 - [x] **25. Advertisement scheduling.** Asia/Dhaka input, UTC storage and exact start and end boundaries were tested.
@@ -142,7 +152,7 @@ The original checklist audit used recorded Phase 14 artifacts. The current count
 - [x] **28. Responsive device visibility.** Desktop, tablet and mobile behavior and narrow rail exclusion were tested.
 - [x] **29. Placement conflict prevention.** Priority and deterministic tie-breaking were tested.
 - [x] **30. Consent management.** First-party allow, decline, expiry and withdrawal were verified for the implemented sponsorship flow.
-- [ ] **31. Google-certified CMP integration where required.** *Pending owner policy.* Default denial and integration boundaries are implemented. Consent policy approval, regional rules, CMP selection and Google signal integration remain open.
+- [ ] **31. Google-certified CMP integration where required.** *Pending live validation.* The proposal names Google Privacy & Messaging. Synthetic events exercise the isolated consent path. Consent policy, regional rules and deployment of actual Google signals remain open.
 - [ ] **32. Privacy and legal page integration.** *Partial.* Public preferences and the privacy-page link exist. Approved disclosures, consent retention and regional behavior remain pending.
 - [x] **33. Consent cache isolation.** Eligible pages use private, no-store. Isolated consent-state and request exclusion checks passed.
 - [ ] **34. Content monetization eligibility.** *Partial.* Exact-copy approval, holds and insufficient-content exclusions are verified. Owner commercial policy and provider acceptance remain open.
@@ -485,8 +495,8 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 | External-post correction, removal and expiration | Owner lifecycle policy pending | Decide whether and when to correct or remove external posts. Implement and authorize applicable provider operations separately from D09. | 13 |
 | Direct sponsorship activation and creative R2/CDN | External delivery verification and owner decision pending. Local and failure fixtures implemented. | Approve sponsors, creative, destinations, policy and public media origin. Verify managed derivatives, cache and scope before enabling independently. | 09/14 |
 | Google publisher/site/ads.txt | External account and site approval pending. Inert identifier/preview and gated seller/meta supported. | Confirm approved publisher, site ownership, site-review receipt, seller authorization and root host verification. | 14 |
-| Google CMP, display and vignette activation | AdSense is selected in the OFF proposal. The controlled loader and CSP contract are implemented. CMP selection, the selected adapter, provider approval and host verification remain open. | Approve CMP and regional policy, verify the five placements and production resource requirements, and authorize controlled live verification. Vignettes require separate scope approval. | 14–14.1 |
-| AdSense reporting | Isolated read-only OAuth, encrypted grants, typed reports and manual synchronization are implemented. Owner reporting scope and authorized live access remain pending. | Confirm dedicated OAuth credentials, exact callback, approved account and scope, and then verify authorized live reporting. | 14.1 |
+| Google CMP and display activation | Google AdSense is primary and Google Privacy & Messaging is proposed. The controlled loader, isolated CMP fixture and CSP contract are implemented. Live ads and vignettes remain disabled. | Approve regional policy, then verify the deployed CMP, five placements and production resource requirements under separate live authorization. | 14–14.1 |
+| AdSense reporting | The owner requests read-only reporting. Isolated OAuth, encrypted grants, typed reports and manual synchronization are implemented. Actual account connection is disabled. | Obtain live authorization and verify dedicated OAuth credentials, exact callback, approved account and readonly scope. | 14.1 |
 | Development advertising schema | Owner authorization and backup/recovery evidence pending. Isolated MySQL verified 000119 and 000120. | Confirm the local development target and recovery plan. Apply only the approved pending migrations and verify existing data. | 14–14.1 |
 | Advertising privacy and production acceptance | Policy and host verification pending | Approve preferences and disclosure, verify cPanel, consent-specific cache bypass, production CSP, rollback/recovery and live field performance. | 14 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |

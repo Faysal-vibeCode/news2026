@@ -2,15 +2,15 @@
 
 ## Phase 14.1 AdSense and reporting
 
-Phase 14.1 adds publisher-scoped display loading and isolated reporting authorization, storage and synchronization. Developer database migration authorization and backup evidence, selected CMP integration, live Google verification and the production host remain open. [Phase 14.1 report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
+The owner authorizes isolated work for Google AdSense as the primary network, Google Privacy & Messaging as the proposed CMP, and read-only reporting. Vignettes are disabled and additional networks are unapproved. The isolated implementation covers synthetic CMP events and reporting authorization on the fixture origin. Development migration authorization and recovery evidence, actual CMP deployment, regional consent and disclosures, live Google verification and production hosting remain open. [Phase 14.1 report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
 
 ## Phase 14 advertising
 
-The [owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal) records AdSense, five placements and an OFF master switch. Consent approval and account, site and placement verification are open.
+The advertising master stays OFF with five placements in the owner proposal. Live ads, actual account connection, tracking and production activation require separate approval. [Owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
 
 The [65-item owner checklist](TESTING.md#phase-14-owner-checklist) records 51 verified in the implemented scope, 9 partial and 5 pending after the Phase 14.1 audit.
 
-Phase 14 is **PARTIALLY COMPLETE**. The ad inventory, approved banner placements, direct sponsorship preference, exact editorial-copy review, seller and verification preparation, and inert AdSense configuration are implemented. The remaining [acceptance inventory](TESTING.md#phase-14-acceptance-matrix) includes the Google live rendering and certified CMP path, approved reporting, authorized production media and hosting checks. The [Phase 09–14 register](TESTING.md#u-consolidated-phase-0914-dependency-register) remains authoritative. Independently scoped Phase 15 technical SEO is ready for separate authorization when requested.
+Phase 14 is **PARTIALLY COMPLETE**. The ad inventory, approved banner placements, direct sponsorship preference, exact editorial-copy review, seller and verification preparation, and inert AdSense configuration are implemented. The remaining [acceptance inventory](TESTING.md#phase-14-acceptance-matrix) includes live Google rendering, production CMP and reporting verification, and authorized production media and hosting checks. The [Phase 09–14 register](TESTING.md#u-consolidated-phase-0914-dependency-register) remains authoritative. Independently scoped Phase 15 technical SEO is ready for separate authorization when requested.
 
 ## Phase 13.1 final handover
 

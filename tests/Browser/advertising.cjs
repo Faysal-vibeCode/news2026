@@ -15,10 +15,24 @@ const preferences = '/advertising-preferences';
 const placements = {'Top banner': 'top', 'Left sidebar': 'left', 'Right sidebar': 'right', 'Inside articles': 'inline', 'Bottom banner': 'footer'};
 const resetLimits = () => execFileSync('php', ['tests/Browser/advertising-fixtures.php', 'cache'], {windowsHide: true});
 const pass = name => { result.groups.push(name); console.log(name + ' PASS'); };
+const cmpGrant = {
+    cmpId: 300, cmpStatus: 'loaded', eventStatus: 'tcloaded', gdprApplies: true,
+    purpose: {consents: {1: true}}, vendor: {consents: {755: true}},
+};
 let browser;
 
-async function addContext(viewport = {width: 1440, height: 960}) {
+async function addContext(viewport = {width: 1440, height: 960}, initialConsent = cmpGrant) {
     const context = await browser.newContext({viewport, serviceWorkers: 'block'});
+    if (phase141) {
+        await context.addInitScript(initial => {
+            window.googlefc = {callbackQueue: {push: entry => entry.CONSENT_API_READY()}};
+            window.__tcfapi = (command, version, listener) => {
+                if (command !== 'addEventListener' || version !== 2) throw new Error('Unexpected fixture TCF call');
+                window.emitAdSenseFixtureConsent = listener;
+                if (initial) listener(initial, true);
+            };
+        }, initialConsent);
+    }
     await context.route(url => url.origin !== origin, route => {
         result.external.push(new URL(route.request().url()).hostname);
         return route.abort('blockedbyclient');
@@ -185,6 +199,8 @@ async function benchmark(condition, choice, {width = 1440, height = 960, delayMs
     assert.match(await admin.locator('main').innerText(), /No advertisements match/);
     await load(admin, inventory + '/controls');
     assert.equal(await admin.getByLabel('Enable advertising', {exact: true}).isChecked(), false);
+    assert.ok(await admin.getByText('Google Privacy & Messaging. Isolated testing only.', {exact: true}).isVisible());
+    assert.ok(await admin.getByText('Disabled in the owner proposal. Managed in AdSense.', {exact: true}).isVisible());
     const noCsrf = await admin.request.put(origin + inventory + '/controls', {form: {master: '1'}, maxRedirects: 0});
     assert.equal(noCsrf.status(), 419);
     const {context: editorContext, page: editor} = await addContext();
@@ -334,6 +350,65 @@ async function benchmark(condition, choice, {width = 1440, height = 960, delayMs
     pass(phase141 ? 'AdSense one-script loader, nonce, consent, resize, delay and blocked-script fallback'
         : 'Google preview and isolated display require zero provider script or external requests');
 
+    if (phase141) {
+        const {context, page} = await addContext(undefined, null);
+        const providerRequests = [];
+        page.on('request', request => {
+            if (new URL(request.url()).pathname === '/__adsense_fixture.js') providerRequests.push(request);
+        });
+        const emit = (data, success = true) => page.evaluate(
+            ([signal, valid]) => window.emitAdSenseFixtureConsent(signal, valid), [data, success]);
+        await consent(page, 'Allow');
+        await load(page, '/');
+        const units = page.locator('ins[data-google-script]');
+        assert.equal(await page.locator('script[src="/__adsense_consent_fixture.js"]').count(), 1);
+        assert.equal(await units.count(), 0);
+        await emit({...cmpGrant, gdprApplies: false});
+        await emit({...cmpGrant, eventStatus: 'cmpuishown'});
+        await emit({...cmpGrant, cmpId: 1});
+        await emit(cmpGrant, false);
+        await emit({...cmpGrant, vendor: {consents: {755: false}}});
+        assert.equal(await units.count(), 0);
+        assert.equal(providerRequests.length, 0);
+
+        await emit({...cmpGrant, eventStatus: 'useractioncomplete'});
+        await page.waitForFunction(() => window.adsenseFixtureMounts === 2);
+        await emit(cmpGrant);
+        assert.equal(providerRequests.length, 1);
+        await emit({...cmpGrant, eventStatus: 'useractioncomplete', purpose: {consents: {1: false}}});
+        assert.equal(await units.count(), 0);
+        assert.equal(await page.getByText('Isolated advertisement fixture', {exact: true}).count(), 0);
+        await emit(cmpGrant);
+        assert.equal(await units.count(), 0);
+        assert.equal(await page.evaluate(() => window.adsenseFixtureMounts), 2);
+
+        let finishLoader;
+        const holdLoader = new Promise(resolve => { finishLoader = resolve; });
+        await page.route('**/__adsense_fixture.js', async route => {
+            await holdLoader;
+            await route.continue();
+        });
+        try {
+            await page.reload({waitUntil: 'domcontentloaded'});
+            const request = page.waitForRequest('**/__adsense_fixture.js');
+            await emit(cmpGrant);
+            const loader = await request;
+            await emit({...cmpGrant, purpose: {consents: {1: false}}});
+            assert.equal(await units.count(), 0);
+            finishLoader();
+            await (await loader.response()).finished();
+            await page.waitForLoadState('load');
+            assert.equal(await page.evaluate(() => window.adsenseFixtureMounts ?? 0), 0);
+            await emit(cmpGrant);
+            await page.waitForFunction(() => window.adsenseFixtureMounts === 2);
+            assert.equal(providerRequests.length, 2);
+        } finally {
+            finishLoader();
+            await context.close();
+        }
+        pass('Google Privacy & Messaging fixture denies pending and invalid signals, grants and revokes consent');
+    }
+
     resetLimits();
     await load(admin, googlePath);
     await admin.getByLabel(/Confirm archive/).check();
@@ -359,11 +434,9 @@ async function benchmark(condition, choice, {width = 1440, height = 960, delayMs
         await admin.getByRole('button', {name: 'Connect reporting account'}).focus();
         assert.ok(await admin.getByRole('button', {name: 'Connect reporting account'}).evaluate(button => button === document.activeElement));
         await Promise.all([admin.waitForNavigation(), admin.keyboard.press('Enter')]);
-        const authorization = new URL(await admin.getByRole('link', {name: 'Continue to Google'}).getAttribute('href'));
-        assert.equal(authorization.origin, 'https://accounts.google.com');
-        assert.equal(authorization.searchParams.get('code_challenge_method'), 'S256');
-        // Exercise the local callback with a deterministic grant without navigating to Google.
-        await load(admin, inventory + '/reporting/callback?state=' + authorization.searchParams.get('state') + '&code=fixture-code');
+        const authorization = admin.getByRole('link', {name: 'Continue with fixture'});
+        assert.match(await authorization.getAttribute('href'), /^\/admin\/ads\/reporting\/callback\?state=[a-f0-9]{64}&code=fixture-reporting-authorization$/);
+        await Promise.all([admin.waitForNavigation({waitUntil: 'load'}), authorization.click()]);
         await admin.getByLabel('Verified reporting account').selectOption('accounts/pub-0000000000000000');
         await submit(admin, 'Select account');
         const end = new Date(Date.now() - 86400000).toISOString().slice(0, 10);

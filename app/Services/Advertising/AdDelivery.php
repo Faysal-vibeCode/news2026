@@ -143,6 +143,9 @@ final class AdDelivery
             if (! $this->serving->preparePolicy($request)) {
                 return null;
             }
+            if ($isolated) {
+                $request->attributes->set('advertising.adsense_consent_fixture', true);
+            }
 
             return $unit + [
                 'google' => true, 'publisher' => $publisher, 'unit' => $candidate->slot_identifier,

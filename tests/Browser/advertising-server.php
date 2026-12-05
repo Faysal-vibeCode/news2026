@@ -26,6 +26,13 @@ $root = dirname(__DIR__, 2);
 $public = realpath($root.'/public');
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 $phase141 = getenv('ADSENSE_PHASE141') === '1';
+if ($phase141 && $path === '/__adsense_consent_fixture.js') {
+    header('Content-Type: application/javascript');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store');
+    readfile(__DIR__.'/adsense-consent-fixture.js');
+    exit;
+}
 if ($phase141 && $path === '/__adsense_fixture.js') {
     header('Content-Type: application/javascript');
     header('X-Content-Type-Options: nosniff');

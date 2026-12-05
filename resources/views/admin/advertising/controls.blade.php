@@ -6,9 +6,11 @@
     @include('admin.advertising.nav')
     <dl class="row mb-3">
         <dt class="col-sm-5">Direct delivery runtime</dt><dd class="col-sm-7">{{ $fixtureMode ? 'Isolated fixtures only' : ($directServing ? 'Host gate enabled' : 'Host gate disabled') }}</dd>
+        <dt class="col-sm-5">Primary network proposal</dt><dd class="col-sm-7">Google AdSense</dd>
         <dt class="col-sm-5">AdSense serving</dt><dd class="col-sm-7">{{ $fixtureMode ? 'Isolated fixtures only' : 'Disabled' }}</dd>
         <dt class="col-sm-5">AdSense account and site</dt><dd class="col-sm-7">{{ $controls['publisher'] ? 'Publisher configured. Google review and approval pending.' : 'Publisher pending configuration.' }}</dd>
-        <dt class="col-sm-5">Vignettes and frequency</dt><dd class="col-sm-7">Pending provider approval and policy review. Managed in AdSense.</dd>
+        <dt class="col-sm-5">Proposed consent platform</dt><dd class="col-sm-7">Google Privacy &amp; Messaging. Isolated testing only.</dd>
+        <dt class="col-sm-5">Vignette format</dt><dd class="col-sm-7">Disabled in the owner proposal. Managed in AdSense.</dd>
         <dt class="col-sm-5">Seller and site verification gates</dt><dd class="col-sm-7">Seller {{ $sellerPublication ? 'permitted' : 'disabled' }}. Site verification {{ $siteVerification ? 'permitted' : 'disabled' }}.</dd>
     </dl>
     <form method="post" action="{{ route('admin.ads.controls.save') }}">

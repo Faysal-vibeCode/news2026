@@ -40,7 +40,13 @@ $adSettings = app(\App\Services\Advertising\AdSettings::class);
 <link rel="stylesheet" href="{{ asset('assets/css/advertising.css') }}">
 @endpush
 @push('scripts')
-<script defer @if ($nonce = request()->attributes->get('advertising.csp_nonce')) nonce="{{ $nonce }}" @endif src="{{ asset('assets/js/advertising.js') }}"></script>
+@php
+    $nonce = request()->attributes->get('advertising.csp_nonce');
+@endphp
+@if (request()->attributes->get('advertising.adsense_consent_fixture') === true)
+<script defer nonce="{{ $nonce }}" src="/__adsense_consent_fixture.js"></script>
+@endif
+<script defer @if ($nonce) nonce="{{ $nonce }}" @endif src="{{ asset('assets/js/advertising.js') }}"></script>
 @endpush
 @endif
 

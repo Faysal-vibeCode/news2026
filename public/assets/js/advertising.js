@@ -11,11 +11,16 @@
         sidebar: slot.matches('.ad-slot-left_sidebar_banner, .ad-slot-right_sidebar_banner'),
         templates: [...slot.querySelectorAll('template[data-ad-template]')],
         mounted: null,
+        consentRevoked: false,
         expired: false,
     }));
 
-    function hasConsent(unit) {
-        return unit.hasAttribute('data-google-fixture') || window.newsAdSenseConsent?.isGranted?.() === true;
+    function hasConsent() {
+        return window.newsAdSenseConsent?.isGranted?.() === true;
+    }
+
+    function unitKey(unit) {
+        return unit.dataset.adClient + ':' + unit.dataset.adSlot;
     }
 
     function providerScript(unit) {
@@ -46,11 +51,11 @@
 
     async function initialize(unit, slot) {
         if (initializing.has(unit) || unit.dataset.googleInitialized) return;
-        if (!hasConsent(unit)) {
+        if (!hasConsent()) {
             unit.remove();
             return;
         }
-        const key = unit.dataset.adClient + ':' + unit.dataset.adSlot;
+        const key = unitKey(unit);
         if (initializedUnits.has(key)) {
             unit.remove();
             return;
@@ -58,7 +63,7 @@
         initializing.add(unit);
         const loaded = await providerScript(unit);
         initializing.delete(unit);
-        if (!loaded || !hasConsent(unit) || !unit.isConnected || initializedUnits.has(key)) {
+        if (!loaded || !hasConsent() || !unit.isConnected || initializedUnits.has(key)) {
             unit.remove();
             return;
         }
@@ -75,23 +80,31 @@
     function update() {
         const device = desktop.matches ? 'desktop' : tablet.matches ? 'tablet' : 'mobile';
         const now = Date.now() / 1000;
+        const consentGranted = hasConsent();
         for (const item of inventory) {
             const {slot, sidebar, templates} = item;
             const eligible = template => template.dataset.adDevices.split(' ').includes(device)
                 && (!template.dataset.adEnd || Number(template.dataset.adEnd) > now);
             const template = item.mounted ?? templates.find(eligible);
-            if (item.expired || !template || !eligible(template) || (sidebar && !rails.matches)) {
+            const googleTemplate = template?.content.querySelector('ins[data-google-script]');
+            if (googleTemplate && !consentGranted && slot.querySelector('ins[data-google-script]')) {
+                slot.replaceChildren(...templates);
+                item.consentRevoked = true;
+            }
+            if (item.expired || !template || !eligible(template) || (sidebar && !rails.matches)
+                || (googleTemplate && (!consentGranted || (item.consentRevoked && initializedUnits.has(unitKey(googleTemplate)))))) {
                 slot.hidden = true;
                 continue;
             }
             slot.hidden = false;
-            if (item.mounted || slot.clientWidth === 0) {
+            if ((item.mounted && !item.consentRevoked) || slot.clientWidth === 0) {
                 const existing = slot.querySelector('ins[data-google-script]:not([data-google-initialized])');
                 if (existing && slot.clientWidth > 0) initialize(existing, slot);
                 continue;
             }
 
             item.mounted = template;
+            item.consentRevoked = false;
             const content = document.importNode(template.content, true);
             content.querySelector('img')?.addEventListener('error', () => {
                 // Preserve the reserved space when a creative fails to load.
@@ -128,12 +141,6 @@
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) stopExpired();
     });
-    window.addEventListener('news:adsense-consent-changed', () => {
-        for (const item of inventory) {
-            const unit = item.slot.querySelector('ins[data-google-script]');
-            if (unit && !hasConsent(unit)) unit.remove();
-        }
-        update();
-    });
+    window.addEventListener('news:adsense-consent-changed', update);
     update();
 })();

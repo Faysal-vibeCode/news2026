@@ -16,11 +16,13 @@ use App\Models\User;
 use App\Services\Advertising\AdDelivery;
 use App\Services\Advertising\AdEditorialReview;
 use App\Services\Advertising\AdRegistry;
+use App\Services\Advertising\AdSenseServing;
 use App\Services\Advertising\AdSettings;
 use App\Services\MediaUsageService;
 use Database\Seeders\FoundationReferenceSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -335,17 +337,25 @@ final class AdvertisingTest extends TestCase
             'master' => 1, 'adsense' => 1, 'publisher' => self::PUBLISHER,
         ]))->assertRedirect();
         $this->post('/admin/ads', $this->google())->assertRedirect();
-        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false);
+        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false)
+            ->assertDontSee('__adsense_consent_fixture.js', false);
         $this->withCookie(AdDelivery::COOKIE, 'allow.'.now()->addDay()->timestamp);
         $response = $this->get('/news/'.$slug)->assertOk()->assertSee('data-google-script="/__adsense_fixture.js"', false)
             ->assertDontSee('googlesyndication.com/pagead/js', false);
         $policy = $response->headers->get('Content-Security-Policy');
         $this->assertMatchesRegularExpression("/script-src 'nonce-[^']+' 'strict-dynamic'/", $policy);
         preg_match("/'nonce-([^']+)'/", $policy, $match);
-        $response->assertSee('nonce="'.$match[1].'"', false);
+        $response->assertSee('nonce="'.$match[1].'" src="/__adsense_consent_fixture.js"', false);
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         config(['advertising.adsense_resource_origins.frame' => ['https://*.example.com']]);
-        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false);
+        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false)
+            ->assertDontSee('__adsense_consent_fixture.js', false);
+        config([
+            'advertising.adsense_resource_origins.frame' => ['https://fixture.example.com'],
+            'advertising.isolated' => false,
+        ]);
+        $this->get('/news/'.$slug)->assertOk()->assertDontSee('__adsense_fixture.js', false)
+            ->assertDontSee('__adsense_consent_fixture.js', false);
         Http::assertNothingSent();
     }
 
@@ -364,12 +374,12 @@ final class AdvertisingTest extends TestCase
             ],
         ]);
         try {
-            $serving = app(\App\Services\Advertising\AdSenseServing::class);
-            $request = \Illuminate\Http\Request::create('https://news.example.com/');
+            $serving = app(AdSenseServing::class);
+            $request = Request::create('https://news.example.com/');
             $this->assertTrue($serving->configured($request));
             $this->assertFalse($serving->allowed($request, self::PUBLISHER));
-            $this->assertFalse($serving->configured(\Illuminate\Http\Request::create('https://other.example.com/')));
-            $this->assertFalse($serving->configured(\Illuminate\Http\Request::create('http://news.example.com/')));
+            $this->assertFalse($serving->configured(Request::create('https://other.example.com/')));
+            $this->assertFalse($serving->configured(Request::create('http://news.example.com/')));
         } finally {
             $this->app->instance('env', 'testing');
         }

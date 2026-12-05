@@ -4,17 +4,26 @@
 
 The public renderer uses the existing campaign registry and editorial eligibility checks. The Google template accepts only validated publisher and unit IDs and the canonical HTTPS loader. One script promise is shared per document. An eligible unit mounts at most once, and viewport checks occur before the unit initializes. The isolated browser substitutes a loopback script that records initialization without contacting Google. Loader errors remove the unusable unit. [Responsive display behavior](https://support.google.com/adsense/answer/9183362)
 
-Live eligibility requires the master, provider and campaign switches, the exact authorized HTTPS origin and publisher, approved placements, a verified CMP decision and reviewed CSP configuration. The included CMP contract denies serving until a selected adapter supplies the decision. Public pages with eligible Google slots get a per-response script nonce, strict-dynamic and explicit reviewed frame, image and connection origins. The site keeps eligible consent-dependent HTML private and no-store. Administrative CSP stays same-origin. Verify actual resource hosts and policy on the authorized host before enabling the live gate. [AdSense CSP guide](https://support.google.com/adsense/answer/16283098) · [Google consent requirements](https://support.google.com/adsense/answer/13554116)
+Live eligibility requires the master, provider and campaign switches, the exact authorized HTTPS origin and publisher, approved placements, a verified CMP decision and reviewed CSP configuration. Live Google consent continues to deny serving. Public pages with eligible Google slots get a per-response script nonce, strict-dynamic and explicit reviewed frame, image and connection origins. The site keeps eligible consent-dependent HTML private and no-store. Administrative CSP stays same-origin. Verify actual resource hosts and policy on the authorized host before enabling the live gate. [AdSense CSP guide](https://support.google.com/adsense/answer/16283098) · [Google consent requirements](https://support.google.com/adsense/answer/13554116)
 
 AdSense accounts and reports uses a dedicated read-only Google OAuth client. The flow binds a single-use state to the initiating administrator and session. PKCE S256 is enabled by default and the approved live client still needs verification. Account selection is limited to returned accounts. Tokens are encrypted and kept outside the reporting UI and audit payloads. A reporting grant may be disconnected locally or revoked through the separately enabled provider connection. Use a dedicated Google Cloud project for live reporting because Google revocation can invalidate other grants for that project. [Google web OAuth and revocation](https://developers.google.com/identity/protocols/oauth2/web-server) · [Account discovery](https://developers.google.com/adsense/management/reference/rest/v2/accounts/list)
 
 Manual synchronization covers at most 31 calendar days and 1,000 rows. Reports group by date and ad unit in the selected account's reporting timezone. Impressions, clicks and estimated earnings retain explicit zero and missing values. Currency comes from the provider header. Valid rows are upserted under an administrator-specific lock and failed runs preserve history. Rate limits defer the next attempt. Scheduled reporting and finalized earnings remain outside the implemented contract. [Report generation](https://developers.google.com/adsense/management/reference/rest/v2/accounts.reports/generate) · [Dimensions](https://developers.google.com/adsense/management/reference/rest/v2/Dimension) · [Metrics](https://developers.google.com/adsense/management/reference/rest/v2/Metric) · [Limits](https://developers.google.com/adsense/management/appendix/limits)
 
-Google-managed vignettes remain off and require separate approval. The proposal's actual CMP, regional rules, sponsor policy, disclosures, consent retention, sensitive-content policy and reporting scope require owner decisions. [Google vignette guidance](https://support.google.com/adsense/answer/16531962)
+Google-managed vignettes are disabled in this proposal. Regional rules, consent retention, disclosures, sponsor policy and sensitive-content eligibility still require owner decisions. [Google vignette guidance](https://support.google.com/adsense/answer/16531962)
 
 ## Owner configuration proposal
 
-Recorded 2026-12-05. The requested master switch is **OFF**. Google AdSense is the selected provider for this proposal. Consent approval remains pending.
+Recorded 2026-12-05. The advertising master stays **OFF**. The owner authorizes isolated implementation with the following configuration proposal. Advertising Controls shows the proposed network, CMP and vignette setting as read-only status.
+
+| Setting | Owner proposal |
+|---|---|
+| Primary advertising network | Google AdSense |
+| Consent management platform | Google Privacy & Messaging, proposed |
+| Vignette format | Disabled |
+| Reporting | Read-only integration with isolated fixtures |
+| Additional ad networks | No additional networks approved |
+| Live ads, actual account connection, tracking and production activation | Disabled pending separate authorization |
 
 | Requested placement | Eligible device scope |
 |---|---|
@@ -34,7 +43,7 @@ Live activation requires separate owner authorization and verification of the ne
 |---|---|---|
 | Direct sponsorship | First-party image banners using approved Media Library records, labeled sponsor links and no application impression or click collection | Owner-approved sponsors, creative, destinations, policy and delivery origin. Live activation is separately gated. |
 | Google AdSense responsive display | Structured publisher and unit, strict import of one canonical responsive snippet, escaped code preview, static isolated public fixture, and separate site verification and seller controls | Verified ownership, Google account and site approval, certified CMP, approved regional behavior, production CSP and separately authorized live verification |
-| Google Auto ads and vignettes | Provider capability documented and held. The application has no overlay or navigation interception. | Separate owner format approval. Google controls placement, display between page loads, frequency and dismissal. Verify exclusion rules in the approved account before use. |
+| Google Auto ads and vignettes | Vignettes are disabled. The application has no overlay or navigation interception. | Any later use requires separate approval and verification of the provider-side settings. |
 | Other ad networks | Reserved for a reviewed provider adapter after explicit approval | Identify provider, permitted formats and obligations. |
 
 Google documents the responsive snippet, allowed changes, site review, placement and overlay behavior. Standard display inventory is ineligible for a custom popup. Keep editorial material and sponsored creative visually separate. [Responsive code](https://support.google.com/adsense/answer/9183362) · [Code policies](https://support.google.com/adsense/answer/1354736) · [Connect a site](https://support.google.com/adsense/answer/7584263) · [Placement policies](https://support.google.com/adsense/answer/1346295) · [Auto ads](https://support.google.com/adsense/answer/9261805) · [Vignettes](https://support.google.com/adsense/answer/16531962)
@@ -63,9 +72,11 @@ Direct images must be ready, public, rights-cleared JPEG, PNG or WebP with alt t
 
 ## Consent and cache
 
-English and Bengali preference controls use a CSRF-protected POST. An encrypted, HttpOnly, SameSite=Lax first-party cookie holds an allow or decline value with expiry for up to 180 days. The ad preference starts unset. Consent-dependent pages use `private, no-store`, and ad-bearing pages refresh if restored from browser back-forward cache. CSS reserves space for eligible slots. Deferred local JavaScript mounts eligible templates and removes the unusable link on image failure. Production CMP choice, regional behavior, privacy disclosure, retention period and Cloudflare cache bypass remain approval items.
+English and Bengali preference controls use a CSRF-protected POST. An encrypted, HttpOnly, SameSite=Lax first-party cookie holds an allow or decline value with expiry for up to 180 days. The ad preference starts unset. Consent-dependent pages use `private, no-store`, and ad-bearing pages refresh if restored from browser back-forward cache. CSS reserves space for eligible slots. Deferred local JavaScript mounts eligible templates and removes the unusable link on image failure. Regional behavior, privacy disclosure, consent retention and Cloudflare cache bypass remain approval items.
 
-The local preference controls direct banners. Phase 14.1 leaves the Google consent contract in its default denial state. Google requires a certified CMP integrated with the IAB transparency framework for the regions and uses it defines. Confirm the rules for the approved account and deployment before any Google serving. [Google CMP requirements](https://support.google.com/adsense/answer/13554116)
+The local preference controls direct banners and is a prerequisite for displaying an isolated AdSense unit. The isolated CMP fixture independently requires a synthetic IAB TCF decision through the Google Privacy & Messaging callback queue. The test path uses a loopback ad loader and keeps Google tags, consent collection and analytics disabled. Live consent remains denied by the application's server-side gate. [Google CMP requirements](https://support.google.com/adsense/answer/13554116) · [Google callback queue](https://developers.google.com/funding-choices/fc-api-docs) · [IAB CMP API](https://github.com/InteractiveAdvertisingBureau/GDPR-Transparency-and-Consent-Framework/blob/master/TCFv2/IAB%20Tech%20Lab%20-%20CMP%20API%20v2.md)
+
+Google documents that its AdSense European regulations message depends on the site having an up-to-date AdSense tag for the configured publisher. Its separate Privacy & Messaging tag guidance applies to publishers using ad blocking recovery messages. Live setup requires verification of the supported message and ad initialization sequence on the approved publisher account and host, including decline and withdrawal. [Google message deployment troubleshooting](https://support.google.com/adsense/answer/14660912) · [Google message behavior and revocation](https://support.google.com/adsense/answer/10961068)
 
 ## Seller record and site verification
 
@@ -73,6 +84,6 @@ Save the actual `ca-pub-` publisher under Controls before adding AdSense units. 
 
 ## Reporting and production acceptance
 
-Configuration history uses the existing audit log. Phase 14.1 adds isolated verification of the read-only reporting integration. Actual account connection, authorized live synchronization and production acceptance remain separate. [Phase 14.1 execution report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
+Configuration history uses the existing audit log. Phase 14.1 exercises the read-only reporting workflow with an isolated authorization link on the fixture origin. Actual account connection, live synchronization and production activation stay disabled pending separate approval. [Phase 14.1 execution report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
 
-Keep `ADS_DIRECT_SERVING_ENABLED`, `ADS_SELLER_PUBLICATION_ENABLED`, `ADS_SITE_VERIFICATION_ENABLED` and `ADS_ISOLATED_FIXTURES` false in ordinary environments. Isolated fixture mode also requires the precise `news_app_test` database and a local or testing environment. Cloudflare and cPanel acceptance, live serving, provider reporting and production Core Web Vitals are tracked in [the Phase 14 report](TESTING.md#phase-14-advertising-execution-report).
+Keep `ADSENSE_SERVING_ENABLED`, `ADSENSE_CSP_REVIEWED`, `ADSENSE_REPORTING_ENABLED`, `ADS_DIRECT_SERVING_ENABLED`, `ADS_SELLER_PUBLICATION_ENABLED`, `ADS_SITE_VERIFICATION_ENABLED` and `ADS_ISOLATED_FIXTURES` false in ordinary environments. Isolated fixture mode also requires the `news_app_test` MySQL database and a local or testing environment. Cloudflare and cPanel acceptance, live serving, provider reporting and production Core Web Vitals are tracked in [the Phase 14 report](TESTING.md#phase-14-advertising-execution-report).

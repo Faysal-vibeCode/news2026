@@ -2,6 +2,8 @@
 
 ## Phase 14.1 AdSense and reporting (2026-12-05)
 
+Recorded the owner's isolated configuration proposal in Advertising Controls. Added synthetic Google Privacy & Messaging consent handling in isolated fixtures and kept fixture reporting authorization on the loopback origin. Vignettes are disabled and no additional networks are approved. Live ads, actual account connection, tracking and production activation remain disabled pending separate approval. [Owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
+
 Added the gated AdSense display loader, consent boundary and public nonce policy, plus read-only OAuth, encrypted tokens, validated report rows, manual synchronization and admin reporting. Isolated migration lifecycle checks preserved an existing ad configuration. Live operations and development migrations remain gated. [Verification report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
 
 ## Phase 14 advertising (2026-12-05)
