@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 22.2 AI News Editor and site controls
+
+The unified editor, API-key connection workflow, reviewed evidence integration, private image fixtures, revision actions, independent Follow Us and navigation grouping are implemented. The acceptance register records local proof and open delegated authorization, licensed search connector, live provider/storage and wider browser or deployment acceptance. [Phase evidence](TESTING.md#phase-222-ai-news-editor-and-site-controls)
+
 ## Phase 22.2 completeness and footer follow-up
 
 Approved footer links, custom legal targets, private draft presets, read-only access inventory and staging cookie settings were completed locally. Full project and independent missing-feature acceptance remain **PARTIAL** for unclosed requirements documented in the traceability matrix. Restricted staging is **NOT READY** and public launch is **NO-GO**. [Execution report](TESTING.md#phase-222-completeness-audit-and-footer-corrections) · [Current dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)

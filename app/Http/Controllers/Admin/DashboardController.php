@@ -7,6 +7,7 @@ use App\Enums\ArticleStatus;
 use App\Enums\PageStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
+use App\Models\AiProvider;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Page;
@@ -47,7 +48,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'user' => $user->loadMissing('roles'),
-            'permissions' => $user->permissionKeys(),
+            'providers' => $user->can('ai.manage') ? AiProvider::orderBy('display_name')->get(['id', 'display_name', 'settings_json', 'is_active']) : collect(),
             'counts' => [
                 'articles' => Article::query()->count(),
                 'published' => Article::query()->where('status', ArticleStatus::Published)->count(),

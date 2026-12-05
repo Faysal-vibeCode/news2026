@@ -65,20 +65,19 @@
     @endif
 </div>
 
+@can('ai.manage')
 <div class="admin-card p-4 mb-4">
-    <h2 class="h5 fw-bold mb-3">Quick actions</h2>
-    <div class="d-flex flex-wrap gap-2">
-        @can('settings.manage')
-        <a class="btn btn-admin-nav w-auto" href="{{ route('admin.settings.branding') }}">Branding</a>
-        <a class="btn btn-admin-nav w-auto" href="{{ route('admin.settings.navigation') }}">Navigation</a>
-        <a class="btn btn-admin-nav w-auto" href="{{ route('admin.settings.homepage') }}">Homepage</a>
-        <a class="btn btn-admin-nav w-auto" href="{{ route('admin.settings.footer') }}">Footer</a>
-        <a class="btn btn-admin-nav w-auto" href="{{ route('admin.settings.seo') }}">SEO</a>
-        @endcan
-        <a class="btn btn-admin-nav w-auto" href="{{ route('admin.password.edit') }}">Password Security</a>
-        <a class="btn btn-admin-nav w-auto" href="{{ route('home') }}">Public Homepage</a>
+    <h2 class="h5 mb-3">AI connections</h2>
+    @forelse ($providers as $provider)
+    <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
+        <a href="{{ route('admin.ai.providers.edit', $provider) }}">{{ $provider->display_name }}</a>
+        <span class="text-break">{{ $provider->settings_json['connection']['status'] ?? 'NOT TESTED' }}{{ $provider->is_active ? '' : ' / disabled' }}</span>
     </div>
+    @empty
+    <p class="mb-0">No configured AI providers.</p>
+    @endforelse
 </div>
+@endcan
 
 <div class="admin-card p-4">
     <h2 class="h5 fw-bold mb-3">Account</h2>

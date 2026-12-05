@@ -10,7 +10,7 @@
         <a href="{{ route('admin.settings.branding') }}">Edit site branding</a>
         <a href="{{ route('admin.settings.navigation', ['group' => 'footer']) }}">Manage footer links</a>
         <a href="{{ route('admin.settings.navigation', ['group' => 'legal']) }}">Manage legal and information links</a>
-        <a href="{{ route('admin.settings.navigation', ['group' => 'social']) }}">Manage social profile links</a>
+        <a href="{{ route('admin.settings.footer.follow-us') }}">Follow Us</a>
     </div>
     <form method="POST" action="{{ route('admin.settings.footer.reference-links') }}" data-single-submit class="mb-4">
         @csrf

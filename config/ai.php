@@ -3,6 +3,7 @@
 return [
     'live_requests_enabled' => env('AI_LIVE_REQUESTS_ENABLED', false),
     'allow_test_transport' => false,
+    'image_model' => 'gpt-image-1',
     'queue_connection' => env('AI_QUEUE_CONNECTION', 'sync'),
     'max_response_bytes' => 262144,
     'prompt_version' => 'news-evidence-v1',

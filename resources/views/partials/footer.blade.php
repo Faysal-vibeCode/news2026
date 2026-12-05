@@ -36,9 +36,15 @@ $preferences = app(\App\Services\Advertising\AdDelivery::class)->preferencesAvai
             </nav>
             @endif
             @if ($group === 'policies' && $socialLinks !== [])
-            <nav aria-label="{{ __('footer.social') }}">
+            <nav class="footer-social-profiles" aria-label="{{ __('footer.social') }}">
                 @foreach ($socialLinks as $link)
-                <a href="{{ $link['href'] }}" rel="noopener noreferrer" target="_blank">{{ $link['label'] }}</a>
+                @php($platform = \App\Support\PublicSocialProfile::platform($link['href']))
+                @if ($platform)
+                <a href="{{ $link['href'] }}" aria-label="{{ $link['label'] }}" title="{{ $link['label'] }}" rel="noopener noreferrer" @if($link['new_tab']) target="_blank" @endif>
+                    <span class="social-platform-icon" aria-hidden="true">{{ \App\Support\PublicSocialProfile::PLATFORMS[$platform][1] }}</span>
+                    <span class="visually-hidden">{{ $link['label'] }}</span>
+                </a>
+                @endif
                 @endforeach
             </nav>
             @endif

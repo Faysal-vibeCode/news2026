@@ -29,7 +29,8 @@ final class PublicSitePresenter
         $seen = [];
         $footer = $this->uniqueLinks($this->links($navigation['footer'] ?? []), $seen);
         $legal = $this->uniqueLinks($this->links($navigation['legal'] ?? []), $seen);
-        $social = $this->uniqueLinks(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href'])), $seen);
+        $socialSeen = [];
+        $social = $this->uniqueLinks(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href'])), $socialSeen);
 
         return [
             'brand' => $brand,
@@ -168,6 +169,7 @@ final class PublicSitePresenter
                 'label' => $label,
                 'href' => $href,
                 'external' => (bool) ($item['open_in_new_tab'] ?? false) || $offsite,
+                'new_tab' => (bool) ($item['open_in_new_tab'] ?? false),
                 'current' => ! $offsite && PublicNavigation::isCurrent($href),
             ];
         }

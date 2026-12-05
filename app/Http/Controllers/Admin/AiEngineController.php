@@ -24,7 +24,19 @@ class AiEngineController extends Controller
 {
     public function index()
     {
-        return view('admin.ai.providers', ['providers' => AiProvider::orderBy('provider_key')->get(), 'definitions' => config('ai.providers'), 'defaultId' => app(SiteConfigurationService::class)->getOperationalSetting('ai.default_provider_id'), 'testOnly' => app(AiTransport::class)->testOnly()]);
+        return view('admin.ai.providers', ['providers' => AiProvider::orderBy('provider_key')->get(), 'definitions' => config('ai.providers'), 'defaultId' => app(SiteConfigurationService::class)->getOperationalSetting('ai.default_provider_id'), 'testOnly' => app(AiTransport::class)->testOnly(), 'defaults' => app(ProviderConfiguration::class)->defaults()]);
+    }
+
+    public function defaults(Request $request, ProviderConfiguration $service)
+    {
+        $tasks = array_keys(ProviderConfiguration::DEFAULT_TASKS);
+        $data = $request->validate([
+            'defaults' => ['required', 'array:'.implode(',', $tasks)],
+            'defaults.*' => ['nullable', 'integer', 'exists:ai_providers,id'],
+        ]);
+        $service->saveDefaults($data['defaults'], $request->user());
+
+        return to_route('admin.ai.providers.index')->with('status', 'Editor defaults saved.');
     }
 
     public function create()
@@ -39,7 +51,10 @@ class AiEngineController extends Controller
 
     private function form(AiProvider $provider)
     {
-        return view('admin.ai.provider-edit', ['provider' => $provider, 'definitions' => config('ai.providers')]);
+        $usage = $provider->exists ? $provider->runs()->where('created_at', '>=', now()->utc()->startOfDay())
+            ->selectRaw('COUNT(*) as attempts, COALESCE(SUM(reserved_tokens), 0) as reserved')->first() : null;
+
+        return view('admin.ai.provider-edit', ['provider' => $provider, 'definitions' => config('ai.providers'), 'usage' => $usage]);
     }
 
     public function store(SaveProviderRequest $request, ProviderConfiguration $service)
@@ -60,6 +75,11 @@ class AiEngineController extends Controller
     {
         $data = $request->validate(['confirm' => ['required', Rule::in(['yes'])], 'request_token' => ['required', 'uuid'], 'version' => ['required', 'integer', 'min:1']]);
         abort_if($provider->lock_version !== (int) $data['version'], 409, 'Provider changed. Reload.');
+        if ($action === 'disconnect') {
+            app(ProviderConfiguration::class)->disconnect($provider, (int) $data['version'], $request->user());
+
+            return to_route('admin.ai.providers.edit', $provider)->with('status', 'Provider disconnected. The locally stored key was removed.');
+        }
         if ($action === 'default') {
             if (! app(ProviderConfiguration::class)->ready($provider)) {
                 throw new AiOperationException('MODEL CAPABILITY NOT VERIFIED');
@@ -104,8 +124,10 @@ class AiEngineController extends Controller
         return view('admin.ai.history', ['runs' => AiRun::with('provider:id,display_name')->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))->orderByDesc('id')->paginate(20)->withQueryString(), 'filters' => $filters]);
     }
 
-    public function show(AiRun $run)
+    public function show(Request $request, AiRun $run, AiEngine $engine)
     {
+        $engine->authorizeEditorRun($run, $request->user());
+
         return view('admin.ai.run', ['run' => $run->load('provider:id,display_name')]);
     }
 
@@ -117,8 +139,9 @@ class AiEngineController extends Controller
         return to_route('admin.articles.edit', $article)->with('status', 'AI-assisted unpublished draft saved. Sources and claims remain unverified.');
     }
 
-    public function cancel(Request $request, AiRun $run)
+    public function cancel(Request $request, AiRun $run, AiEngine $engine)
     {
+        $engine->authorizeEditorRun($run, $request->user());
         $request->validate(['confirm' => ['required', Rule::in(['yes'])]]);
         DB::transaction(function () use ($run): void {
             $locked = AiRun::whereKey($run->id)->lockForUpdate()->firstOrFail();

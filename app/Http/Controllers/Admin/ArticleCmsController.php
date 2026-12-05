@@ -7,13 +7,19 @@ use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Cms\ArticleActionRequest;
 use App\Http\Requests\Admin\Cms\SaveArticleRequest;
+use App\Models\AiProvider;
 use App\Models\Article;
 use App\Models\ArticleSource;
 use App\Models\ArticleTranslation;
 use App\Models\Category;
 use App\Models\Media;
+use App\Models\ResearchSource;
 use App\Models\User;
+use App\Services\Ai\EditorImage;
+use App\Services\Ai\ProviderConfiguration;
 use App\Services\ArticleCmsService;
+use App\Services\Research\EditorEvidence;
+use App\Services\Research\SourceTransport;
 use App\Services\SiteConfigurationService;
 use App\Support\CmsContent;
 use App\Support\PublicArticlePresenter;
@@ -86,7 +92,12 @@ class ArticleCmsController extends Controller
         $locale = $request->query('locale', 'en');
         $copy = $article->exists ? $cms->workingCopy($article) : ['article' => ['author_id' => auth()->id(), 'content_type' => 'news'], 'translations' => [], 'sources' => [], 'status' => 'draft'];
 
+        $workspace = $request->routeIs('admin.news-editor.*');
+        $editor = $workspace && Gate::allows('ai.manage') ? $this->editorOptions() : [];
+        $featured = $copy['article']['featured_media_id'] ?? null;
+
         return view('admin.cms.articles.edit', compact('article', 'copy', 'locale') + [
+            'workspace' => $workspace, 'editor' => $editor, 'featuredImage' => $workspace && $featured && Gate::allows('media.manage') ? Media::find($featured) : null,
             'locales' => CmsContent::locales(), 'categories' => Category::orderBy('sort_order')->get(),
             'authors' => User::where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'media' => Media::where('processing_status', 'ready')->where(fn ($q) => $q->where(fn ($q) => $q->where('visibility', 'public')->where('rights_status', 'cleared'))->when(Gate::allows('media.manage'), fn ($q) => $q->orWhere('visibility', 'private')))->where('mime_type', 'like', 'image/%')->orderByDesc('id')->limit(200)->get(),
@@ -94,25 +105,46 @@ class ArticleCmsController extends Controller
         ]);
     }
 
+    private function editorOptions(): array
+    {
+        $providers = AiProvider::where('is_active', true)->orderBy('display_name')->get()
+            ->filter(app(ProviderConfiguration::class)->ready(...))->values();
+        $imageModel = config('ai.image_model');
+        $imageProviders = Gate::allows('media.manage')
+            ? $providers->filter(fn (AiProvider $provider) => app(EditorImage::class)->available($provider, $imageModel))->values()
+            : collect();
+
+        return [
+            'providers' => $providers, 'imageProviders' => $imageProviders, 'imageModel' => $imageModel,
+            'research' => app(EditorEvidence::class)->reviewed(),
+            'feeds' => ResearchSource::where('is_active', true)->orderBy('name')->get(['id', 'name', 'host']),
+            'retrievalEnabled' => config('research.retrieval_enabled') || app(SourceTransport::class)->testOnly(),
+            'defaults' => app(ProviderConfiguration::class)->defaults(),
+        ];
+    }
+
     public function store(SaveArticleRequest $request, ArticleCmsService $cms)
     {
         $article = $cms->save(null, $request->validated(), $request->user());
 
-        return to_route('admin.articles.edit', ['article' => $article, 'locale' => $request->validated('locale')])->with('status', 'Article draft saved.');
+        return to_route($request->boolean('workspace') ? 'admin.news-editor.edit' : 'admin.articles.edit', ['article' => $article, 'locale' => $request->validated('locale')])->with('status', 'Article draft saved.');
     }
 
     public function update(SaveArticleRequest $request, Article $article, ArticleCmsService $cms)
     {
         $cms->save($article, $request->validated(), $request->user());
 
-        return to_route('admin.articles.edit', ['article' => $article, 'locale' => $request->validated('locale')])->with('status', 'Article revision saved. Verification and approval are required before publication.');
+        return to_route($request->boolean('workspace') ? 'admin.news-editor.edit' : 'admin.articles.edit', ['article' => $article, 'locale' => $request->validated('locale')])->with('status', 'Article revision saved. Verification and approval are required before publication.');
     }
 
     public function action(ArticleActionRequest $request, Article $article, string $action, ArticleCmsService $cms)
     {
-        $result = $cms->action($article, $action, $request->validated(), $request->user());
+        $result = $cms->action($article, $action, $request->actionData(), $request->user());
 
-        return $result ? to_route('admin.articles.edit', $article)->with('status', 'Editorial action completed: '.$action.'.') : to_route('admin.articles.index')->with('status', 'Unpublished article deleted.');
+        $destination = $request->boolean('workspace') ? 'admin.news-editor.edit' : 'admin.articles.edit';
+        $parameters = ['article' => $article, 'locale' => $request->validated('editor_locale')];
+
+        return $result ? to_route($destination, $parameters)->with('status', 'Editorial action completed: '.$action.'.') : to_route('admin.articles.index')->with('status', 'Unpublished article deleted.');
     }
 
     public function preview(Request $request, Article $article, ArticleCmsService $cms)

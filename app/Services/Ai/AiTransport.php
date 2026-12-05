@@ -77,13 +77,14 @@ class AiTransport
         if (! is_string($key) || $key === '') {
             throw new AiOperationException('NOT CONFIGURED');
         }
-        $options = ['allow_redirects' => false, 'verify' => true, 'connect_timeout' => 5, 'timeout' => $provider->timeout_seconds, 'on_headers' => function ($response): void {
+        $limit = $path === '/images/generations' && $this->testOnly() ? 8388608 : config('ai.max_response_bytes');
+        $options = ['allow_redirects' => false, 'verify' => true, 'connect_timeout' => 5, 'timeout' => $provider->timeout_seconds, 'on_headers' => function ($response) use ($limit): void {
             $length = $response->getHeaderLine('Content-Length');
-            if ($length !== '' && (int) $length > config('ai.max_response_bytes')) {
+            if ($length !== '' && (int) $length > $limit) {
                 throw new AiOperationException('RESPONSE TOO LARGE');
             }
-        }, 'progress' => function ($total, $downloaded): void {
-            if ($downloaded > config('ai.max_response_bytes')) {
+        }, 'progress' => function ($total, $downloaded) use ($limit): void {
+            if ($downloaded > $limit) {
                 throw new AiOperationException('RESPONSE TOO LARGE');
             }
         }];
@@ -115,7 +116,7 @@ class AiTransport
                 };
                 throw new AiOperationException($category, $status);
             }
-            if (! preg_match('#^application/(?:[a-z0-9.+-]+\+)?json(?:;|$)#i', $response->header('Content-Type')) || strlen($response->body()) > config('ai.max_response_bytes')) {
+            if (! preg_match('#^application/(?:[a-z0-9.+-]+\+)?json(?:;|$)#i', $response->header('Content-Type')) || strlen($response->body()) > $limit) {
                 throw new AiOperationException('INVALID RESPONSE', $status);
             }
             $body = json_decode($response->body(), true, 48, JSON_THROW_ON_ERROR);

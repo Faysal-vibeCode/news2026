@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\CategoryCmsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EditorialValidationController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\NewsEditorController;
 use App\Http\Controllers\Admin\PageCmsController;
 use App\Http\Controllers\Admin\ResearchController;
 use App\Http\Controllers\Admin\Security\AccessOverviewController;
@@ -138,10 +139,11 @@ Route::prefix('admin')
             Route::prefix('ai')->name('ai.')->middleware('can:ai.manage')->group(function (): void {
                 Route::get('/providers', [AiEngineController::class, 'index'])->name('providers.index');
                 Route::get('/providers/create', [AiEngineController::class, 'create'])->name('providers.create');
+                Route::post('/providers/defaults', [AiEngineController::class, 'defaults'])->middleware('throttle:admin-sensitive')->name('providers.defaults');
                 Route::post('/providers', [AiEngineController::class, 'store'])->middleware('throttle:admin-sensitive')->name('providers.store');
                 Route::get('/providers/{provider}/edit', [AiEngineController::class, 'edit'])->name('providers.edit');
                 Route::put('/providers/{provider}', [AiEngineController::class, 'update'])->middleware('throttle:admin-sensitive')->name('providers.update');
-                Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'models', 'default'])->middleware('throttle:admin-sensitive')->name('providers.action');
+                Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'models', 'default', 'disconnect'])->middleware('throttle:admin-sensitive')->name('providers.action');
                 Route::get('/generate', [AiEngineController::class, 'generateForm'])->name('generate');
                 Route::post('/generate', [AiEngineController::class, 'generate'])->middleware('throttle:admin-sensitive')->name('generate.store');
                 Route::get('/runs', [AiEngineController::class, 'history'])->name('runs.index');
@@ -157,6 +159,18 @@ Route::prefix('admin')
                 Route::post('/media/{media}/replace', [MediaController::class, 'replace'])->middleware('throttle:cms-writes')->name('media.replace');
                 Route::post('/media/{media}/actions/{action}', [MediaController::class, 'action'])->whereIn('action', ['release', 'delete'])->middleware('throttle:admin-sensitive')->name('media.action');
                 Route::get('/media/{media}/preview', [MediaController::class, 'preview'])->name('media.preview');
+            });
+            Route::prefix('news-editor')->name('news-editor.')->group(function (): void {
+                Route::get('/', [ArticleCmsController::class, 'create'])->name('create');
+                Route::get('/articles/{article}', [ArticleCmsController::class, 'edit'])->name('edit');
+                Route::post('/operations/{operation}', [NewsEditorController::class, 'operate'])
+                    ->whereIn('operation', NewsEditorController::OPERATIONS)->middleware('throttle:cms-writes')->name('operate');
+                Route::middleware('can:ai.manage')->group(function (): void {
+                    Route::get('/resources', [NewsEditorController::class, 'resources'])->name('resources');
+                    Route::get('/runs/{run}', [NewsEditorController::class, 'status'])->name('runs.show');
+                    Route::post('/runs/{run}/save', [NewsEditorController::class, 'save'])->middleware('throttle:cms-writes')->name('runs.save');
+                    Route::post('/runs/{run}/cancel', [NewsEditorController::class, 'cancel'])->middleware('throttle:cms-writes')->name('runs.cancel');
+                });
             });
             Route::resource('articles', ArticleCmsController::class)->except(['show', 'destroy'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
             Route::get('/articles/{article}/preview', [ArticleCmsController::class, 'preview'])->name('articles.preview');
@@ -206,6 +220,13 @@ Route::prefix('admin')
                     ->middleware('throttle:admin-sensitive')
                     ->name('settings.homepage.update');
 
+                Route::prefix('/settings/footer/follow-us')->name('settings.footer.follow-us')->group(function (): void {
+                    Route::get('/', [WebsiteSettingsController::class, 'followUs']);
+                    Route::get('/{navigationItem}/edit', [WebsiteSettingsController::class, 'followUs'])->name('.edit');
+                    Route::post('/', [WebsiteSettingsController::class, 'storeNavigation'])->middleware('throttle:cms-writes')->name('.store');
+                    Route::put('/{navigationItem}', [WebsiteSettingsController::class, 'updateNavigation'])->middleware('throttle:cms-writes')->name('.update');
+                    Route::delete('/{navigationItem}', [WebsiteSettingsController::class, 'destroyNavigation'])->middleware('throttle:cms-writes')->name('.destroy');
+                });
                 Route::get('/settings/footer', [WebsiteSettingsController::class, 'footer'])->name('settings.footer');
                 Route::put('/settings/footer', [WebsiteSettingsController::class, 'updateFooter'])
                     ->middleware('throttle:admin-sensitive')

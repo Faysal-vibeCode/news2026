@@ -1,5 +1,23 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 22.2 AI News Editor and Follow Us
+
+```mermaid
+erDiagram
+    AI_PROVIDERS ||--o{ AI_RUNS : executes
+    USERS o|--o{ AI_RUNS : requests
+    ARTICLES o|--o{ AI_RUNS : saves_draft
+    ARTICLES ||--o{ ARTICLE_REVISIONS : retains
+    ARTICLES ||--o{ ARTICLE_TRANSLATIONS : localizes
+    MEDIA o|--o{ ARTICLES : features
+    LOCALES ||--o{ NAVIGATION_ITEMS : localizes
+    USERS o|--o{ SETTINGS : updates
+    AI_RUNS }o..o{ ARTICLE_REVISIONS : "proposal provenance in JSON"
+    AI_RUNS }o..o{ MEDIA : "fixture result in JSON"
+```
+
+Solid relationships are existing database foreign keys. Dotted relationships are logical references. The revision snapshot carries accepted AI proposal metadata and private focus keywords. The media manifest carries fixture origin and prompt hash. The localized social navigation group uses no relationship to publishing-account credentials or delivery records. This update adds no migration.
+
 ## Phase 14.2 physical verification
 
 The advertising and reporting diagrams below match the development and isolated MySQL definitions. Verification covered the optional creative FK to `media` with RESTRICT, the placement eligibility index, unique reporting owner and row identities, OAuth owner CASCADE and expiry index, and restrictive report-row and run connections. Both schemas contain 52 tables and 76 foreign keys with zero orphans. [Phase 14.2 checks](TESTING.md#phase-142-development-synchronization-and-handover)

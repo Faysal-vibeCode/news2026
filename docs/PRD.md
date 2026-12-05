@@ -1,5 +1,9 @@
 # Product Requirements Document
 
+## Phase 22.2 AI News Editor and site controls
+
+The unified workspace supports manual writing, bounded evidence-grounded generation, comparative rewrite and translation, claim and duplicate checks, private illustration fixtures, and editable metadata. All editorial and publication actions use the existing newsroom lifecycle. Administrators manage verified provider models and task defaults from AI Providers & Connections. Website settings manage localized Follow Us destinations independently of outbound social distribution. [Implementation and acceptance](TESTING.md#phase-222-ai-news-editor-and-site-controls)
+
 ## Objective
 Build a globally accessible, fast, responsive news web application with credible daily AI-assisted publishing, an editable public site, a simple admin dashboard, search visibility and advertising/distribution support.
 

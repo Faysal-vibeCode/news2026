@@ -1,5 +1,12 @@
 # Project Changelog & Decision Record
 
+## Phase 22.2 AI News Editor and site controls (2026-12-06)
+
+- Added the unified newsroom workspace with bounded evidence-grounded drafts, editable comparisons, localized revision proposals, fact and duplicate checks, SEO suggestions, private fixture illustrations and timezone-aware scheduling.
+- Extended centralized provider settings with credential disconnection, per-task verified model defaults and local usage readback.
+- Added independent Follow Us profiles with a local platform registry and grouped the administration menu. Existing records and publication gates are preserved.
+- Reused the existing schema and documented the logical record mappings and isolated acceptance evidence. [Verification](TESTING.md#phase-222-ai-news-editor-and-site-controls)
+
 ## Phase 22.2 project completeness and footer corrections (2026-12-06)
 
 Implemented localized reference footer provisioning, independent description editing, RSS and published custom CMS destinations, policy draft presets and owner-only account readback. Applied the host-only cookie name to the packaged staging environment. Preserved database structures and the existing design palette. The fresh transaction-only suite passed 266 tests and 4,396 assertions. [Traceability and evidence](TESTING.md#phase-222-completeness-audit-and-footer-corrections)

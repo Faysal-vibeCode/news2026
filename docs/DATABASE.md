@@ -1,5 +1,7 @@
 # Database Design & Data Dictionary
 
+Phase 22.2 stores private task defaults in `settings`, editor requests in encrypted `ai_runs.request_payload`, accepted proposal identifiers and focus keywords in `article_revisions.snapshot_json`, and illustrative provenance in `media.variants_json`. Follow Us uses the existing localized `navigation_items` social group. The platform icon derives from the validated URL. The original schema and application key stay in use. [Phase 22.2 ERD](ERD.md#phase-222-ai-news-editor-and-follow-us)
+
 Phase 22 reverified the 24-migration, 52-table, 76-foreign-key schema on MySQL 8.4.9. The release uses the existing schema and ERD. Target changes require a verified database identity, separate migration and runtime principals and a restore check using the original environment key. [Execution evidence](TESTING.md#phase-22-deployment-preparation-and-rehearsal) · [Migration and recovery procedure](DEPLOYMENT.md#mysql-migration-workers-and-recovery)
 
 Phase 21.1 reconfirmed MySQL 8.4.9 definition parity, 24 migrations, 52 physical tables, 561 columns, 76 foreign keys and zero orphans. The read-only development comparison matched records and application key. The locale and disclosure corrections use existing article and revision data, so the ERD requires no revision. [Current acceptance evidence](TESTING.md#phase-211-final-system-acceptance)

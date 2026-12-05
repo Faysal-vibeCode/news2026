@@ -101,7 +101,7 @@ class AdminDashboardTest extends TestCase
         $response->assertDontSee('No articles are stored.', false);
         $response->assertDontSee('>Edit<', false);
         $response->assertDontSee('Analytics', false);
-        $response->assertDontSee('News Editor', false);
+        $response->assertSee('AI News Editor', false);
         $response->assertDontSee('Schedule Post', false);
         $response->assertDontSee('Revenue', false);
         $response->assertDontSee('Visitors', false);
@@ -441,8 +441,8 @@ class AdminDashboardTest extends TestCase
 
         $form = $this->actingAs($owner)->get('/admin/settings/footer');
         $form->assertOk();
-        $form->assertSee(route('admin.settings.navigation', ['group' => 'social']), false);
-        $form->assertSee('Manage social profile links', false);
+        $form->assertSee(route('admin.settings.footer.follow-us'), false);
+        $form->assertSee('Follow Us', false);
 
         $public = $this->get('/');
         $public->assertOk();

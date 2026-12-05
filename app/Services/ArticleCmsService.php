@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ArticleStatus;
 use App\Enums\VerificationStatus;
 use App\Jobs\FanOutSocialPublication;
+use App\Models\AiRun;
 use App\Models\Article;
 use App\Models\ArticleRevision;
 use App\Models\ArticleTranslation;
@@ -15,6 +16,7 @@ use App\Models\Locale;
 use App\Models\PublicationEvent;
 use App\Models\RetentionCase;
 use App\Models\User;
+use App\Services\Ai\EditorProposal;
 use App\Services\Research\DuplicateCandidateIndex;
 use App\Services\Research\ResearchService;
 use App\Services\Social\SocialConfiguration;
@@ -65,6 +67,21 @@ class ArticleCmsService
             $copy = $article->exists ? $this->workingCopy($article) : ['translations' => [], 'sources' => []];
             $locale = $data['locale'];
             $translation = Arr::only($data, self::TRANSLATION_FIELDS);
+            $translation['focus_keyword'] = array_key_exists('focus_keyword', $data)
+                ? $data['focus_keyword']
+                : ($copy['translations'][$locale]['focus_keyword'] ?? null);
+            if (! empty($data['editor_ai_run_id'])) {
+                $run = AiRun::findOrFail($data['editor_ai_run_id']);
+                $binding = $run->request_payload['editor_binding'] ?? [];
+                $target = $run->request_payload['editor_context']['target_locale'] ?? $run->locale;
+                $this->require($actor->can('ai.manage') && $run->actor_id === $actor->id && $run->status === 'completed'
+                    && in_array($run->task, EditorProposal::TASKS, true) && array_key_exists('article_id', $binding)
+                    && $binding['article_id'] === $article->id && (int) $binding['revision_id'] === (int) $article->current_revision_id
+                    && $locale === $target, 'editor_ai_run_id', 'The proposal does not belong to this working revision and language.');
+                $translation['ai_editor_proposal'] = ['run_id' => $run->id, 'task' => $run->task, 'model' => $run->model_identifier];
+            } elseif (isset($copy['translations'][$locale]['ai_editor_proposal'])) {
+                $translation['ai_editor_proposal'] = $copy['translations'][$locale]['ai_editor_proposal'];
+            }
             $translation['body'] = InputSanitizer::sanitizeBasicRichText($data['body'] ?? '');
             $this->checkSlug($article, $locale, $translation['slug']);
             if ($article->published_at) {
@@ -295,11 +312,15 @@ class ArticleCmsService
                 $article->correction_reason = $copy['correction_reason'];
             }
         }
+        if (collect($copy['translations'])->contains(fn ($translation) => isset($translation['ai_editor_proposal']))) {
+            $article->is_ai_assisted = true;
+            $article->ai_disclosure_label ??= Article::AI_DRAFT_DISCLOSURE;
+        }
         $article->save();
         foreach ($copy['translations'] as $locale => $translation) {
             $translation['verification_status'] = $publish ? 'verified' : 'pending';
             $translation['published_snapshot_at'] = $publish ? now() : null;
-            $article->translations()->updateOrCreate(['locale' => $locale], $translation);
+            $article->translations()->updateOrCreate(['locale' => $locale], Arr::except($translation, ['focus_keyword', 'ai_editor_proposal']));
         }
         // Old evidence stays inside immutable revisions; only the current attribution is public.
         $article->sources()->delete();

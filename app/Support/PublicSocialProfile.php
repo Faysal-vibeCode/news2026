@@ -4,6 +4,37 @@ namespace App\Support;
 
 final class PublicSocialProfile
 {
+    public const PLATFORMS = [
+        'facebook' => ['Facebook', 'f', ['facebook.com']],
+        'instagram' => ['Instagram', '◎', ['instagram.com']],
+        'x' => ['X', 'X', ['x.com', 'twitter.com']],
+        'pinterest' => ['Pinterest', 'P', ['pinterest.com']],
+        'telegram' => ['Telegram', '➤', ['t.me']],
+        'threads' => ['Threads', '@', ['threads.net', 'threads.com']],
+        'tiktok' => ['TikTok', '♪', ['tiktok.com']],
+        'youtube' => ['YouTube', '▶', ['youtube.com']],
+        'linkedin' => ['LinkedIn', 'in', ['linkedin.com']],
+        'bluesky' => ['Bluesky', 'B', ['bsky.app']],
+        'reddit' => ['Reddit', 'R', ['reddit.com']],
+        'discord' => ['Discord', 'D', ['discord.com']],
+        'whatsapp' => ['WhatsApp', 'W', ['whatsapp.com']],
+    ];
+
+    public static function platform(string $url): ?string
+    {
+        if (! self::valid($url)) {
+            return null;
+        }
+        $host = preg_replace('/^www\./', '', strtolower(parse_url($url, PHP_URL_HOST)));
+        foreach (self::PLATFORMS as $key => $definition) {
+            if (in_array($host, $definition[2], true)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
     public static function valid(string $url): bool
     {
         $parts = parse_url($url);

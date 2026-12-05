@@ -6,12 +6,74 @@ use App\Exceptions\DomainConflictException;
 use App\Models\AiProvider;
 use App\Models\User;
 use App\Services\AuditLogService;
+use App\Services\SiteConfigurationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class ProviderConfiguration
 {
+    public const DEFAULT_TASKS = [
+        'draft' => 'News generation', 'rewrite' => 'Rewrite', 'translate' => 'Translation',
+        'article_check' => 'Fact-check assistance', 'image' => 'Image generation', 'seo_optimize' => 'SEO optimization',
+    ];
+
+    public function defaults(): array
+    {
+        $site = app(SiteConfigurationService::class);
+        $defaults = $site->getOperationalSetting('ai.editor_defaults');
+        $defaults = is_array($defaults) ? $defaults : [];
+        $legacy = $site->getOperationalSetting('ai.default_provider_id');
+        if (! array_key_exists('draft', $defaults) && $legacy) {
+            $provider = AiProvider::find($legacy);
+            if ($provider) {
+                $defaults['draft'] = ['id' => $provider->id, 'model' => $provider->model_identifier];
+            }
+        }
+
+        return $defaults;
+    }
+
+    public function saveDefaults(array $choices, User $actor): void
+    {
+        Gate::forUser($actor)->authorize('ai.manage');
+        DB::transaction(function () use ($choices, $actor): void {
+            $providers = AiProvider::whereIn('id', array_filter($choices))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $defaults = [];
+            foreach (self::DEFAULT_TASKS as $task => $label) {
+                $id = $choices[$task] ?? null;
+                $defaults[$task] = null;
+                if ($id === null) {
+                    continue;
+                }
+                $provider = $providers->get((int) $id);
+                $model = $task === 'image' ? config('ai.image_model') : $provider?->model_identifier;
+                if (! $provider || ! $this->ready($provider) || ($task === 'image' && ! app(EditorImage::class)->available($provider, $model))) {
+                    throw ValidationException::withMessages(['defaults.'.$task => 'Select a verified provider and supported model for '.$label.'.']);
+                }
+                $defaults[$task] = ['id' => $provider->id, 'model' => $model];
+            }
+            app(SiteConfigurationService::class)->upsertSetting('ai.editor_defaults', $defaults, ['group' => 'ai', 'value_type' => 'json', 'is_public' => false], $actor->id);
+            app(AuditLogService::class)->record('ai.editor_defaults_saved', 'setting', null, ['tasks' => array_keys(array_filter($defaults))], $actor->id);
+        }, 3);
+    }
+
+    public function disconnect(AiProvider $record, int $version, User $actor): void
+    {
+        Gate::forUser($actor)->authorize('ai.manage');
+        DB::transaction(function () use ($record, $version, $actor): void {
+            $provider = AiProvider::whereKey($record->id)->lockForUpdate()->firstOrFail();
+            if ($provider->lock_version !== $version) {
+                throw new DomainConflictException('Provider configuration changed. Reload before disconnecting.');
+            }
+            $settings = $provider->settings_json;
+            unset($settings['discovered_models']);
+            $settings['connection'] = ['status' => 'DISCONNECTED'];
+            $provider->update(['settings_json' => $settings, 'encrypted_credentials' => null, 'is_active' => false, 'lock_version' => $version + 1]);
+            app(AuditLogService::class)->record('ai.provider_disconnected', 'ai_provider', $provider->id, [], $actor->id);
+        }, 3);
+    }
+
     public function save(?AiProvider $record, array $data, User $actor): AiProvider
     {
         Gate::forUser($actor)->authorize('ai.manage');

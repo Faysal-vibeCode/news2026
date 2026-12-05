@@ -1,0 +1,435 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+const base = 'http://127.0.0.1:8022';
+const out = 'storage/app/phase22-2/workspace-browser';
+const fixture = JSON.parse(fs.readFileSync(out + '/login.json', 'utf8'));
+const evidence = { checks: [], screenshots: [], geometry: [], accessibility: [], errors: [] };
+const reset = () => execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'rate-reset']);
+const record = (name) => { evidence.checks.push(name); process.stdout.write(name + '\n'); };
+
+(async () => {
+    const browser = await chromium.launch();
+    evidence.browser = browser.version();
+    try {
+        const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+        await context.route('https://x.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Intercepted fixture destination</h1>' }));
+        const page = await context.newPage();
+        page.setDefaultTimeout(8500);
+        page.on('pageerror', (error) => evidence.errors.push(error.message));
+        const main = page.locator('main');
+        const button = (name) => main.getByRole('button', { name, exact: true });
+        const label = (name) => main.getByLabel(name, { exact: true });
+        const status = page.locator('[data-editor-status]');
+        const result = page.locator('[data-editor-result]');
+        const goto = async (path) => assert.equal((await page.goto(base + path)).status(), 200, path);
+        const visible = async (locator) => locator.waitFor({ state: 'visible' });
+        const shot = async (name) => {
+            await page.screenshot({ path: out + '/' + name + '.png', fullPage: true });
+            evidence.screenshots.push(name + '.png');
+        };
+        const csrf = () => page.locator('meta[name="csrf-token"]').getAttribute('content');
+
+        await goto('/admin/login');
+        await main.locator('[name=email]').fill(fixture.email);
+        await main.locator('[name=password]').fill(fixture.password);
+        await main.locator('button[type=submit]').click();
+        await page.waitForURL(base + '/admin');
+        await goto('/admin/ai/providers/create');
+        await label('Display name').fill('Workspace fixture AI');
+        await label('API key').fill('synthetic-workspace-ai-key');
+        await label('Text model identifier').fill('workspace-fixture-model');
+        await main.locator('input[name=is_active][type=checkbox]').check();
+        await label('Daily request limit').fill('40');
+        await button('Save Configuration').click();
+        await page.waitForURL(/\/providers\/\d+\/edit$/);
+        const providerUrl = new URL(page.url()).pathname;
+        const provider = Number(providerUrl.split('/').at(-2));
+        const connect = button('Connect');
+        await connect.locator('..').locator('[name=confirm]').check();
+        await connect.click();
+        await page.waitForURL(/\/runs\/\d+$/);
+        assert.match(await main.innerText(), /completed/);
+        assert.match(await main.innerText(), /ISOLATED TEST RESULT/);
+        await goto(providerUrl);
+        assert.equal(await main.locator('input[type=password]').inputValue(), '');
+        assert.doesNotMatch(await page.content(), /synthetic-workspace-ai-key/);
+        await goto('/admin/ai/providers');
+        for (const task of ['draft', 'rewrite', 'translate', 'article_check', 'image', 'seo_optimize']) {
+            await main.locator('#default-' + task).selectOption(String(provider));
+        }
+        await button('Save Editor Defaults').click();
+        await visible(main.getByText('Editor defaults saved.'));
+        record('A: Configured encrypted fixture key, Connect, verified model, and saved task defaults');
+
+        await goto('/admin/news-editor');
+        const research = main.locator('details').filter({ hasText: 'Research and Resource Settings' });
+        await research.locator('summary').click();
+        await label('Research topic').fill('Harbor board evidence');
+        await research.locator('[name="source_ids[]"][value="' + fixture.source_id + '"]').check();
+        await research.locator('[name=confirm]').check();
+        const researchPagePromise = context.waitForEvent('page');
+        await button('Retrieve Evidence in a New Tab').click();
+        const researchPage = await researchPagePromise;
+        await researchPage.waitForLoadState();
+        assert.match(await researchPage.locator('main').innerText(), /Harbor board meets/);
+        await researchPage.close();
+        await research.locator('summary').click();
+        record('Resource settings: approved RSS retrieval through existing research records');
+
+        const source = async (url, excerpt) => {
+            await button('Add source').click();
+            const row = main.locator('[data-repeat-row]').last();
+            await row.getByLabel('Original HTTPS URL').fill(url);
+            await row.getByLabel('Publisher', { exact: true }).fill('Fixture official publisher');
+            await row.getByLabel('Source type').selectOption('official');
+            await row.getByLabel('Reviewed or retrieved time (UTC)').fill(new Date(Date.now() - 60000).toISOString().slice(0, 16));
+            await row.getByLabel('Supporting evidence excerpt').fill(excerpt);
+            await row.getByLabel('Verification and corroboration notes').fill('Checked fixture publisher record.');
+        };
+        const heading = 'Harbor board meeting';
+        const body = 'The harbor board met in public.';
+        const apply = async () => button('Apply to Editor').click();
+        const consent = () => page.locator('#editor-ai-consent').check();
+        const aiPanel = () => main.locator('details').filter({ hasText: 'AI text tools' });
+        const openAi = async () => {
+            if (!await aiPanel().evaluate((element) => element.open)) await aiPanel().locator('summary').click();
+        };
+        const start = async (name) => button(name).click();
+        await source('https://publisher.workspace.example.test/harbor', body);
+        await label('Category').selectOption(String(fixture.category_id));
+        await label('News topic').fill('Fixture quota');
+        await label('Headline').fill('Existing manual content');
+        await consent();
+        await start('Generate News');
+        await visible(status.getByText('QUOTA EXCEEDED'));
+        assert.equal(await label('Headline').inputValue(), 'Existing manual content');
+        await label('News topic').fill('Harbor board meeting');
+        await label('Custom AI prompt').fill('Use a short, neutral opening.');
+        await label('Content length preference').selectOption('brief');
+        await start('Generate News');
+        await visible(result.getByRole('heading', { name: heading }));
+        await shot('01-generated-draft');
+        await button('Save Generated Draft').click();
+        await page.waitForURL(/\/news-editor\/articles\/\d+\?locale=en$/);
+        const editorPath = new URL(page.url()).pathname;
+        assert.equal(await label('Headline').inputValue(), heading);
+        assert.match(await main.innerText(), /Public state: draft/);
+        const guest = await browser.newContext();
+        assert.equal((await guest.request.get(base + '/news/' + await label('URL slug').inputValue())).status(), 404);
+        record('A: Generate with evidence, preserve manual text on quota failure, save a private draft');
+
+        await openAi();
+        await consent();
+        await label('AI provider').fill('Workspace fixture AI (#' + provider + ')');
+        await label('AI model').fill('invalid-fixture-model');
+        await start('AI Rewrite');
+        await visible(status.getByText(/Choose the configured model/));
+        await label('AI model').fill('workspace-fixture-model');
+        await label('Rewrite or SEO instructions').fill('Use active voice.');
+        await label('Headline').fill('Harbor board met in public');
+        await start('AI Rewrite');
+        await visible(result.getByText('Harbor board holds public meeting', { exact: true }));
+        await shot('02-rewrite-comparison');
+        await button('Dismiss Proposal').click();
+        assert.equal(await label('Headline').inputValue(), 'Harbor board met in public');
+        await start('AI Rewrite');
+        await visible(result.getByText('Harbor board holds public meeting', { exact: true }));
+        await apply();
+        await label('Article body').fill('<p>' + body + '</p>');
+        await button('Save Draft').click();
+        await visible(main.getByText(/Article revision saved/));
+        assert.equal(await label('Headline').inputValue(), 'Harbor board holds public meeting');
+        await openAi();
+        await consent();
+        await label('Rewrite scope').selectOption('selection');
+        await label('Article body').evaluate((textarea) => {
+            const start = textarea.value.indexOf('The harbor');
+            textarea.focus();
+            textarea.setSelectionRange(start, start + 'The harbor board met in public.'.length);
+        });
+        await start('AI Rewrite');
+        await visible(result.getByText('The harbor board held a public meeting.', { exact: true }));
+        await apply();
+        assert.match(await label('Article body').inputValue(), /held a public meeting/);
+        await label('Article body').fill('<p>' + body + '</p>');
+        await label('Rewrite scope').selectOption('article');
+        await start('AI Rewrite');
+        await visible(result.getByRole('heading', { name: 'Compare original and proposed content' }));
+        await button('Dismiss Proposal').click();
+        record('B: Invalid model, headline/selection/full rewrite comparison, dismissal, apply, and saved revision');
+
+        await openAi();
+        await consent();
+        await label('Target language').fill('bn');
+        await start('Translate');
+        await visible(result.getByText('বন্দর বোর্ডের সভা', { exact: true }));
+        await apply();
+        await button('Save Draft').click();
+        await page.waitForURL(/locale=bn$/);
+        assert.equal(await label('Headline').inputValue(), 'বন্দর বোর্ডের সভা');
+        await goto(editorPath + '?locale=en');
+        assert.equal(await label('Headline').inputValue(), 'Harbor board holds public meeting');
+        record('C: Reviewed and saved Bengali translation on the same article');
+
+        await label('Article body').fill('<p>' + body + ' The board spent 900 dollars.</p>');
+        await start('Fact Check');
+        await visible(result.getByText(/Unsupported literal.*900 dollars/));
+        await result.getByText(/Unsupported literal.*900 dollars/).click();
+        await visible(result.getByText(/unsupported number or date:900/));
+        await label('Article body').fill('<p>' + body + '</p>');
+        await start('Fact Check');
+        await visible(result.getByText(/Evidence match/).first());
+        record('D: Fact Check exposed unsupported numbers, then checked the corrected edit against evidence');
+
+        const images = main.locator('details').filter({ hasText: 'AI Image' });
+        await images.locator('summary').click();
+        await consent();
+        await label('Illustration prompt').fill('Abstract harbor at sunset');
+        await label('Image alternative text').fill('Illustrated harbor and sun');
+        await label('Image caption').fill('AI-generated illustration');
+        await label('Aspect ratio').selectOption('3:2');
+        await start('Generate Image');
+        await visible(result.getByRole('img'));
+        await result.getByRole('img').evaluate((image) => image.decode());
+        await shot('03-private-illustration');
+        await button('Regenerate Image').click();
+        await visible(result.getByRole('img'));
+        await button('Apply as Featured Image').click();
+        const imageId = await label('Featured image').inputValue();
+        await button('Save Draft').click();
+        await visible(main.getByText(/Article revision saved/));
+        assert.equal(await label('Featured image').inputValue(), imageId);
+        await visible(main.getByText('AI-generated illustration', { exact: true }));
+        record('E: Private fixture image preview, regeneration, featured selection, and saved revision');
+
+        await goto('/admin/news-editor');
+        await label('Headline').fill(heading);
+        await label('Article body').fill(body);
+        await source('https://publisher.workspace.example.test/harbor', body);
+        await start('Duplicate Check');
+        await visible(result.getByRole('link', { name: 'Harbor board holds public meeting' }));
+        record('G: Duplicate Check displayed the existing CMS record');
+
+        await goto('/admin/news-editor');
+        await label('Headline').fill('Council opens a community library');
+        await label('Summary').fill('The council opened the community library on Saturday.');
+        await label('Article body').fill('<p>The council opened the community library on Saturday.</p>');
+        await source('https://publisher.workspace.example.test/library', 'The council opened the community library on Saturday.');
+        await label('Category').selectOption(String(fixture.category_id));
+        await page.locator('[data-open-media-picker="featured_media_id"]').click();
+        await visible(page.locator('#media-picker-modal.show'));
+        assert.equal(await page.locator('#media-picker-modal').evaluate((modal) => Number(getComputedStyle(modal).zIndex) > Number(getComputedStyle(document.querySelector('.modal-backdrop')).zIndex)), true);
+        await page.waitForFunction(() => document.activeElement === document.querySelector('#media-picker-modal .btn-close'));
+        await page.keyboard.press('Escape');
+        await page.locator('#media-picker-modal').waitFor({ state: 'hidden' });
+        await page.waitForFunction(() => document.activeElement === document.querySelector('[data-open-media-picker="featured_media_id"]'));
+        await label('Featured image').selectOption(String(fixture.media_id));
+        await start('Auto Generate SEO & Meta');
+        await visible(result.getByRole('heading', { name: /Compare original/ }));
+        await apply();
+        await main.getByText('SEO and sharing metadata', { exact: true }).click();
+        await label('SEO title').fill('Community library opens');
+        await label('Social title').fill('Community library opens');
+        await label('Meta description').fill('The council opened the new community library.');
+        const slug = await label('URL slug').inputValue();
+        await button('Save Draft').click();
+        await page.waitForURL(/\/news-editor\/articles\/\d+\?locale=en$/);
+        const manualArticle = Number(new URL(page.url()).pathname.split('/').at(-1));
+        await openAi();
+        await consent();
+        await start('SEO Optimize');
+        await visible(result.getByRole('heading', { name: 'Compare original and proposed content' }));
+        await visible(result.getByText('community library', { exact: true }).first());
+        await button('Dismiss Proposal').click();
+        await page.locator('form').filter({ has: page.getByRole('button', { name: 'Submit for Review', exact: true }) }).locator('[name=confirm]').check();
+        await button('Submit for Review').click();
+        await visible(main.getByText(/Editorial action completed: submit/));
+        const editorial = main.locator('section').filter({ hasText: 'Editorial workflow' });
+        const editorialAction = async (action, text) => {
+            await editorial.locator('[name=confirm]').check();
+            if (text) await label('Review, approval or withdrawal notes').fill(text);
+            await button(action).click();
+        };
+        await editorialAction('Verify', 'Checked source and human editorial claims.');
+        await visible(main.getByText(/Editorial action completed: verify/));
+        await editorialAction('Approve', 'Reviewed article, original source and image.');
+        await visible(main.getByText(/Editorial action completed: approve/));
+        await label('Schedule date and time').fill('2020-01-01T08:00');
+        await label('Schedule timezone').fill('Asia/Dhaka');
+        await editorialAction('Schedule');
+        await visible(main.locator('#field-scheduled-at-error'));
+        const due = new Date(Date.now() + 10 * 60 * 1000);
+        due.setUTCSeconds(0, 0);
+        const dhaka = new Date(due.valueOf() + 6 * 3600000).toISOString().slice(0, 16);
+        await label('Schedule date and time').fill(dhaka);
+        await label('Schedule timezone').fill('Asia/Dhaka');
+        await editorialAction('Schedule');
+        await visible(main.getByText(/Editorial action completed: schedule/));
+        assert.equal((await guest.request.get(base + '/news/' + slug)).status(), 404);
+        reset();
+        await editorialAction('Cancel schedule');
+        await visible(main.getByText(/Editorial action completed: cancel-schedule/));
+        await label('Schedule date and time').fill(dhaka);
+        await label('Schedule timezone').fill('Asia/Dhaka');
+        await editorialAction('Schedule');
+        await visible(main.getByText(/Editorial action completed: schedule/));
+        const published = JSON.parse(execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'schedule', String(manualArticle)], { encoding: 'utf8' }));
+        assert.equal(new Date(published.scheduled_at).valueOf(), due.valueOf());
+        assert.equal(published.status, 'published');
+        assert.equal(published.events, 1);
+        evidence.scheduler = published;
+        const publishedPage = await guest.newPage();
+        assert.equal((await publishedPage.goto(base + '/news/' + slug)).status(), 200);
+        assert.match(await publishedPage.locator('meta[property="og:title"]').getAttribute('content'), /^Community library opens/);
+        assert.equal(await publishedPage.locator('meta[name="description"]').getAttribute('content'), 'The council opened the new community library.');
+        await publishedPage.close();
+        record('F/H: SEO suggestion, human review, past-time rejection, UTC scheduling, cancellation, and one publication event');
+
+        await goto('/admin/settings/footer/follow-us');
+        const addProfile = async (destination, profileLabel, order) => {
+            await label('Platform and icon').selectOption('x');
+            await label('Public profile URL').fill(destination);
+            await label('Accessible label').fill(profileLabel);
+            await label('Display order').fill(String(order));
+            await button('Add Profile').click();
+            await visible(main.getByText('Navigation item saved.'));
+        };
+        const profileUrl = 'https://x.com/WorkspaceFixture';
+        await addProfile(profileUrl, 'Follow Workspace Fixture', 3);
+        const reader = await guest.newPage();
+        await reader.goto(base + '/');
+        const publicProfile = () => reader.getByRole('link', { name: 'Follow Workspace Fixture' });
+        assert.equal(await publicProfile().getAttribute('href'), profileUrl);
+        await reader.context().route('https://x.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Intercepted fixture destination</h1>' }));
+        const popupPromise = reader.waitForEvent('popup');
+        await publicProfile().click();
+        const popup = await popupPromise;
+        await popup.waitForLoadState();
+        assert.equal(popup.url(), profileUrl);
+        await popup.close();
+        await reader.screenshot({ path: out + '/04-public-footer.png', fullPage: true });
+        evidence.screenshots.push('04-public-footer.png');
+        record('I: Follow Us icon used the configured URL on actual click');
+
+        await goto('/admin/social/settings');
+        await label('Enable automatic social distribution').uncheck();
+        await label('Apply these settings and limits').check();
+        await button('Save distribution settings').click();
+        await visible(main.getByText(/Social distribution settings saved/));
+        await reader.reload();
+        await visible(publicProfile());
+        await goto('/admin/social');
+        await main.locator('details').filter({ hasText: 'Fixture social account' }).locator('summary').click();
+        await label('Confirm disconnect locally').check();
+        await button('Disconnect locally').click();
+        await visible(main.getByText(/Destination updated/));
+        await reader.reload();
+        await visible(publicProfile());
+        record('J/K: Master switch off and local publishing-account disconnect left the footer icon live');
+
+        await goto('/admin/settings/footer/follow-us');
+        await addProfile('https://x.com/WorkspaceFixtureTwo', 'Follow Second Fixture', 10);
+        const fixtureRow = main.locator('.admin-list-row').filter({ hasText: 'Follow Workspace Fixture' });
+        await fixtureRow.getByRole('link', { name: 'Edit' }).click();
+        await label('Display order').fill('15');
+        await button('Save Profile').click();
+        await visible(main.getByText('Navigation item saved.'));
+        await reader.reload();
+        const order = await reader.locator('.footer-social-profiles a').evaluateAll((links) => links.map((a) => a.getAttribute('aria-label')));
+        assert.ok(order.indexOf('Follow Second Fixture') < order.indexOf('Follow Workspace Fixture'));
+        await fixtureRow.getByRole('link', { name: 'Edit' }).click();
+        await label('Enabled').uncheck();
+        await button('Save Profile').click();
+        await visible(main.getByText('Navigation item saved.'));
+        await reader.reload();
+        assert.equal(await publicProfile().count(), 0);
+        for (const row of await main.locator('.admin-list-row').all()) {
+            await row.getByLabel('Confirm deletion').check();
+            await row.getByRole('button', { name: 'Delete' }).click();
+            await visible(main.getByText('Navigation item deleted.'));
+            break;
+        }
+        const remaining = main.locator('.admin-list-row').first();
+        await remaining.getByLabel('Confirm deletion').check();
+        await remaining.getByRole('button', { name: 'Delete' }).click();
+        await visible(main.getByText('No public profiles configured.'));
+        await reader.reload();
+        assert.equal(await reader.locator('.footer-social-profiles a').count(), 0);
+        record('L: Profile edit, reorder, disable and deletion reached the public footer');
+
+        const modules = ['AI News Editor', 'News & Blog', 'Categories', 'Pages & Legal', 'Media Library', 'Research', 'Publishing Automation',
+            'Social Distribution', 'Branding', 'Navigation', 'Homepage', 'Footer', 'SEO', 'Advertising', 'AI Providers & Connections', 'Password Security', 'Access & Permissions'];
+        await goto('/admin');
+        const nav = page.getByRole('navigation', { name: 'Administrative sections' });
+        for (const summary of await nav.locator('details > summary').all()) {
+            if (!await summary.evaluate((item) => item.parentElement.open)) {
+                await summary.focus();
+                await page.keyboard.press('Enter');
+            }
+        }
+        for (const module of modules) {
+            const href = await nav.getByRole('link', { name: module, exact: true }).getAttribute('href');
+            assert.equal((await page.request.get(href)).status(), 200, module);
+        }
+        await shot('05-dashboard');
+        for (const width of [320, 360, 390, 480, 576, 768, 1024, 1440, 1920, 2560]) {
+            await page.setViewportSize({ width, height: 900 });
+            for (const path of ['/admin/news-editor', '/admin/settings/footer/follow-us', '/admin']) {
+                await goto(path);
+                const geometry = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth,
+                    timing: Math.round(performance.getEntriesByType('navigation')[0]?.responseStart || 0) }));
+                evidence.geometry.push({ path, ...geometry });
+                assert.ok(geometry.document <= width + 1, path + ' width ' + width);
+            }
+        }
+        await page.setViewportSize({ width: 320, height: 900 });
+        await goto('/admin/news-editor');
+        await shot('06-editor-320');
+        if (process.env.AXE_MODULE) {
+            for (const path of ['/admin/news-editor', '/admin/settings/footer/follow-us', '/admin']) {
+                await goto(path);
+                await page.evaluate(fs.readFileSync(process.env.AXE_MODULE, 'utf8'));
+                const findings = await page.evaluate(() => axe.run().then((outcome) => ({
+                    violations: outcome.violations.map(({ id, impact }) => ({ id, impact })),
+                    incomplete: outcome.incomplete.map(({ id }) => id),
+                })));
+                evidence.accessibility.push({ path, ...findings });
+            }
+        }
+        await reader.goto(base + '/admin/login');
+        const guestToken = await reader.locator('input[name="_token"]').inputValue();
+        const guestResponse = await guest.request.post(base + '/admin/news-editor/operations/rewrite', {
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': guestToken }, data: {},
+        });
+        assert.equal(guestResponse.status(), 401);
+        const noCsrf = await page.request.post(base + '/admin/news-editor/operations/rewrite', { headers: { Accept: 'application/json' }, data: {} });
+        assert.equal(noCsrf.status(), 419);
+        assert.ok(await csrf());
+        execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'queue-on']);
+        await goto(editorPath + '?locale=en');
+        await openAi();
+        await consent();
+        await start('AI Rewrite');
+        await visible(button('Cancel Queued Operation'));
+        await button('Cancel Queued Operation').click();
+        await visible(status.getByText('Queued operation cancelled.'));
+        record('AI queue: browser cancellation changed the persisted state before worker execution');
+        assert.deepEqual(evidence.errors, []);
+        record('M: Retained admin routes, keyboard group controls, responsive geometry, modal stacking, guest and CSRF checks');
+        evidence.integrity = JSON.parse(execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'integrity'], { encoding: 'utf8' }));
+    } catch (error) {
+        for (const ctx of browser.contexts()) {
+            for (const page of ctx.pages().filter((tab) => tab.url().startsWith(base + '/admin'))) {
+                evidence.failure = { url: page.url(), status: await page.locator('[data-editor-status]').textContent({ timeout: 300 }).catch(() => ''), alerts: await page.getByRole('alert').allTextContents() };
+                await page.screenshot({ path: out + '/failure.png', fullPage: true }).catch(() => {});
+            }
+        }
+        throw error;
+    } finally {
+        await browser.close();
+        fs.writeFileSync(out + '/workflows.json', JSON.stringify(evidence, null, 2));
+    }
+})().catch((error) => { console.error(error); process.exitCode = 1; });

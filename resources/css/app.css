@@ -699,3 +699,7 @@ img {
 .media-placeholder[hidden] { display: none; }
 .site-brand .media-placeholder { width: 40px; height: 40px; flex: 0 0 40px; }
 .article-hero-image > .media-placeholder { width: 100%; height: auto; aspect-ratio: 635 / 395 !important; border-radius: 12px; }
+
+.site-footer .footer-social-profiles { display: flex; flex-wrap: wrap; gap: .45rem; }
+.site-footer .footer-social-profiles a { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding: .35rem; border: 1px solid currentColor; border-radius: .35rem; }
+.site-footer .social-platform-icon { font-weight: 700; font-size: 1rem; }

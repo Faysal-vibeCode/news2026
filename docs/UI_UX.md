@@ -1,5 +1,7 @@
 # UI/UX Design Authority
 
+Phase 22.2 keeps the red, white and black list layout. Overview, Content Management, Automation, Website Management and Settings organize existing routes. Navigation groups collapse with native keyboard interaction. The editor reuses the existing rich-text textarea and media dialog and adds a word count, reviewable proposals and live operation feedback. Full-body AI proposals are presented as plain paragraphs for editors to review and format. [Browser acceptance](TESTING.md#phase-222-ai-news-editor-and-site-controls)
+
 Phase 21 allows numbered admin pagination to wrap inside the existing list layout on narrow content columns. Public and admin design references remain authoritative. [Responsive evidence](TESTING.md#phase-21-system-verification-and-release-gate)
 
 Phase 19 uses the checked-in public PNG and the thumbnail embedded in `News Publishing Dashboard.make` as visual references. The public header, search hero, section order and cards retain their established layout. Administration keeps the owner-approved red, white and black sidebar buttons and list views. The changes affect keyboard focus, accessible names and input boundaries within those layouts. [Responsive and accessibility evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)

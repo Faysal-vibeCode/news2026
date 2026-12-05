@@ -286,7 +286,7 @@ class Phase20SecurityTest extends TestCase
         ];
 
         $guestPublicNames = ['admin.login', 'admin.login.store', 'admin.password.request', 'admin.password.email', 'admin.password.reset', 'admin.password.store', 'admin.logout'];
-        $articleAllowedForEditor = ['admin.dashboard', 'admin.password.edit', 'admin.password.update', 'admin.articles.index', 'admin.articles.create', 'admin.articles.store', 'admin.articles.edit', 'admin.articles.update', 'admin.articles.preview', 'admin.articles.validation', 'admin.articles.validation.action', 'admin.categories.index', 'admin.categories.create', 'admin.categories.store', 'admin.categories.edit', 'admin.categories.update', 'admin.categories.destroy'];
+        $articleAllowedForEditor = ['admin.dashboard', 'admin.password.edit', 'admin.password.update', 'admin.articles.index', 'admin.articles.create', 'admin.articles.store', 'admin.articles.edit', 'admin.articles.update', 'admin.articles.preview', 'admin.news-editor.create', 'admin.news-editor.edit', 'admin.articles.validation', 'admin.articles.validation.action', 'admin.categories.index', 'admin.categories.create', 'admin.categories.store', 'admin.categories.edit', 'admin.categories.update', 'admin.categories.destroy'];
 
         $routes = app('router')->getRoutes()->getRoutes();
         $protectedCount = 0;
@@ -310,6 +310,9 @@ class Phase20SecurityTest extends TestCase
                         str_starts_with($name, 'admin.articles.validation.') => 'analyze',
                         default => 'publish',
                     };
+                }
+                if ($m[1] === 'operation' && $name === 'admin.news-editor.operate') {
+                    return 'rewrite';
                 }
                 if ($m[1] === 'provider' && str_starts_with($name, 'admin.social.')) {
                     return 'facebook';

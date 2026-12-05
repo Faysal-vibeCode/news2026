@@ -40,6 +40,8 @@ class SaveArticleRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'editor_ai_run_id' => ['nullable', 'integer', 'min:1'],
+            'focus_keyword' => CmsContent::plainRules(120),
             'revision_id' => ['required', 'integer', 'min:0'],
             'locale' => ['required', 'string', CmsContent::localeRule()],
             'headline' => CmsContent::plainRules(255, true),

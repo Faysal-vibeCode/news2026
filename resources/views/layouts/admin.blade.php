@@ -42,73 +42,7 @@
                         @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                         Overview
                     </a>
-                    @can('viewAny', \App\Models\Article::class)
-                    <a href="{{ route('admin.articles.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.articles.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.articles.*')) aria-current="true" @endif>News &amp; Blog</a>
-                    @endcan
-                    @can('categories.manage')
-                    <a href="{{ route('admin.categories.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.categories.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.categories.*')) aria-current="true" @endif>Categories</a>
-                    @endcan
-                    @can('pages.manage')
-                    <a href="{{ route('admin.pages.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.pages.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.pages.*')) aria-current="true" @endif>Pages &amp; Legal</a>
-                    @endcan
-                    @can('media.manage')
-                    <a href="{{ route('admin.media.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.media.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.media.*')) aria-current="true" @endif>Media Library</a>
-                    @endcan
-                    @can('ai.manage')
-                    <a href="{{ route('admin.ai.providers.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ai.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.ai.*')) aria-current="true" @endif>AI Engine</a>
-                    <a href="{{ route('admin.research.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.research.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.research.*')) aria-current="true" @endif>Research</a>
-                    <a href="{{ route('admin.automation.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.automation.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.automation.*')) aria-current="true" @endif>Automation</a>
-                    @endcan
-                    @can('social.manage')
-                    <a href="{{ route('admin.social.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.social.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.social.*')) aria-current="true" @endif>Social Distribution</a>
-                    @endcan
-                    @can('ads.manage')
-                    <a href="{{ route('admin.ads.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ads.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.ads.*')) aria-current="true" @endif>Advertising</a>
-                    @endcan
-                    @can('settings.manage')
-                    <p class="admin-nav-label mb-0">Website</p>
-                    <a href="{{ route('admin.settings.branding') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.settings.branding') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.settings.branding')) aria-current="page" @endif>
-                        Branding
-                    </a>
-                    <a href="{{ route('admin.settings.navigation') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.settings.navigation*') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.settings.navigation*')) aria-current="page" @endif>
-                        Navigation
-                    </a>
-                    <a href="{{ route('admin.settings.homepage') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.settings.homepage*') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.settings.homepage*')) aria-current="page" @endif>
-                        Homepage
-                    </a>
-                    <a href="{{ route('admin.settings.footer') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.settings.footer*') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.settings.footer*')) aria-current="page" @endif>
-                        Footer
-                    </a>
-                    <a href="{{ route('admin.settings.seo') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.settings.seo*') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.settings.seo*')) aria-current="page" @endif>
-                        SEO
-                    </a>
-                    @endcan
-                    <p class="admin-nav-label mb-0">Account</p>
-                    <a href="{{ route('admin.password.edit') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.password.*') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.password.*')) aria-current="page" @endif>
-                        Password Security
-                    </a>
-                    @can('settings.manage')
-                    <a href="{{ route('admin.security.permissions') }}"
-                        class="btn-admin-nav {{ request()->routeIs('admin.security.permissions') ? 'is-active' : '' }}"
-                        @if (request()->routeIs('admin.security.permissions')) aria-current="page" @endif>
-                        Access &amp; Permissions
-                    </a>
-                    @endcan
-                    <a href="{{ route('home') }}" class="btn-admin-nav" target="_blank" rel="noopener noreferrer">
-                        Public Homepage
-                    </a>
+                    @include('admin.navigation')
                 </nav>
             </aside>
 

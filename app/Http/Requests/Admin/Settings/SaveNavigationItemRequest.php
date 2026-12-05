@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Settings;
 
 use App\Services\AdminWebsiteSettingsService;
+use App\Support\PublicSocialProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,6 +16,9 @@ class SaveNavigationItemRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->routeIs('admin.settings.footer.follow-us.*')) {
+            $this->merge(['menu_group' => 'social', 'destination_type' => 'external']);
+        }
         $sort = $this->input('sort_order');
         $this->merge([
             'label' => is_string($this->input('label')) ? trim($this->input('label')) : $this->input('label'),
@@ -33,6 +37,12 @@ class SaveNavigationItemRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'platform' => [$this->routeIs('admin.settings.footer.follow-us.*') ? 'required' : 'nullable', Rule::in(array_keys(PublicSocialProfile::PLATFORMS)), function ($attribute, $value, $fail): void {
+                $url = $this->input('external_url');
+                if (! is_string($url) || PublicSocialProfile::platform($url) !== $value) {
+                    $fail('Choose the icon matching the public profile URL.');
+                }
+            }],
             'label' => ['required', 'string', 'max:80', 'not_regex:/[<>]/'],
             'menu_group' => ['required', Rule::in(AdminWebsiteSettingsService::MENU_GROUPS)],
             'locale' => ['required', 'string', Rule::exists('locales', 'code')->where(fn ($query) => $query->where('is_active', true))],

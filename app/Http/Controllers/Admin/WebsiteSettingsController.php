@@ -75,7 +75,7 @@ class WebsiteSettingsController extends Controller
         $this->settings->storeNavigation($request->validated(), $request->user()?->id);
 
         return redirect()
-            ->route('admin.settings.navigation')
+            ->route($request->routeIs('admin.settings.footer.follow-us.*') ? 'admin.settings.footer.follow-us' : 'admin.settings.navigation')
             ->with('status', 'Navigation item saved.');
     }
 
@@ -86,19 +86,23 @@ class WebsiteSettingsController extends Controller
 
     public function updateNavigation(SaveNavigationItemRequest $request, NavigationItem $navigationItem): RedirectResponse
     {
+        $followUs = $request->routeIs('admin.settings.footer.follow-us.*');
+        abort_if($followUs && $navigationItem->menu_group !== 'social', 404);
         $this->settings->updateNavigation($navigationItem, $request->validated(), $request->user()?->id);
 
         return redirect()
-            ->route('admin.settings.navigation')
+            ->route($followUs ? 'admin.settings.footer.follow-us' : 'admin.settings.navigation')
             ->with('status', 'Navigation item saved.');
     }
 
     public function destroyNavigation(DeleteNavigationItemRequest $request, NavigationItem $navigationItem): RedirectResponse
     {
+        $followUs = $request->routeIs('admin.settings.footer.follow-us.*');
+        abort_if($followUs && $navigationItem->menu_group !== 'social', 404);
         $this->settings->deleteNavigation($navigationItem, $request->user()?->id);
 
         return redirect()
-            ->route('admin.settings.navigation')
+            ->route($followUs ? 'admin.settings.footer.follow-us' : 'admin.settings.navigation')
             ->with('status', 'Navigation item deleted.');
     }
 
@@ -155,6 +159,17 @@ class WebsiteSettingsController extends Controller
         return redirect()
             ->route('admin.settings.homepage')
             ->with('status', 'Homepage settings saved.');
+    }
+
+    public function followUs(?NavigationItem $navigationItem = null): View
+    {
+        abort_if($navigationItem?->exists && $navigationItem->menu_group !== 'social', 404);
+
+        return view('admin.settings.follow-us', [
+            'editing' => $navigationItem?->exists ? $navigationItem : null,
+            'items' => NavigationItem::where('menu_group', 'social')->orderBy('sort_order')->orderBy('id')->paginate(20),
+            'locales' => Locale::where('is_active', true)->orderBy('sort_order')->get(),
+        ]);
     }
 
     public function footer(): View

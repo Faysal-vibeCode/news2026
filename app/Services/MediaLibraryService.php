@@ -23,7 +23,7 @@ class MediaLibraryService
 
     public function __construct(private readonly MediaImageProcessor $images, private readonly MediaObjectStorage $objects, private readonly MediaUsageService $usage, private readonly AuditLogService $audit, private readonly SiteConfigurationService $site) {}
 
-    public function upload(UploadedFile $file, array $data, User $actor): Media
+    public function upload(UploadedFile $file, array $data, User $actor, ?array $illustration = null): Media
     {
         Gate::forUser($actor)->authorize('media.manage');
         $uploadKey = hash('sha256', $actor->id.'|'.$data['upload_token']);
@@ -32,6 +32,10 @@ class MediaLibraryService
         }
         $disk = $this->objects->assertConfigured();
         $processed = $this->images->process($file);
+        if ($illustration !== null) {
+            $processed['origin'] = 'ai_illustration';
+            $processed['ai_illustration'] = $illustration;
+        }
         $written = [];
         try {
             $manifest = $this->store($processed, $disk, false, $written);
@@ -78,6 +82,9 @@ class MediaLibraryService
     public function release(Media $record, int $version, User $actor): Media
     {
         Gate::forUser($actor)->authorize('media.manage');
+        if ($record->variants_json['ai_illustration']['simulated'] ?? false) {
+            throw ValidationException::withMessages(['media' => 'Isolated AI image fixtures cannot be released.']);
+        }
         if ($record->visibility === MediaVisibility::Public) {
             throw ValidationException::withMessages(['media' => 'This media is already public.']);
         }
@@ -134,6 +141,9 @@ class MediaLibraryService
     public function replace(Media $record, UploadedFile $file, int $version, User $actor): Media
     {
         Gate::forUser($actor)->authorize('media.manage');
+        if (($record->variants_json['origin'] ?? null) === 'ai_illustration') {
+            throw ValidationException::withMessages(['media' => 'Upload a separate asset to preserve the original illustration provenance.']);
+        }
         $disk = $this->objects->assertConfigured();
         $public = $record->visibility === MediaVisibility::Public;
         if ($public) {

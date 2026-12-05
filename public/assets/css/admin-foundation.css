@@ -182,3 +182,9 @@ body.admin-surface {
 .admin-picker-frame { width: 100%; height: 65vh; border: 0; display: block; }
 .admin-surface .form-check-input:checked { background-color: var(--admin-red); border-color: var(--admin-red); }
 .admin-surface .form-check-input:focus { border-color: var(--admin-red); box-shadow: 0 0 0 .2rem rgba(185, 28, 28, .25); }
+
+.admin-nav-group > summary { cursor: pointer; padding: .45rem .6rem; }
+.admin-nav-group .btn-admin-nav { margin-inline-start: .35rem; }
+.editor-comparison { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
+.editor-image-preview { max-height: 24rem; object-fit: contain; }
+.social-platform-icon { font-weight: 700; display: inline-grid; place-items: center; min-inline-size: 1.2em; }
