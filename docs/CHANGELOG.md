@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 20 security audit and hardening (2026-12-05)
+
+Protected reset tokens from validation flash and referrer exposure, tightened API CORS, preserved the private cache policy on early admin responses, enforced production cookie/debug defaults and removed unused signed local storage routes. Feature tests now reject a non-isolated MySQL target before fixture setup. Verified isolated access controls, queue reservation, schema recovery with synthetic records and application regression. [Phase 20 security evidence](TESTING.md#phase-20-security-audit-and-verification)
+
 ## Phase 19 responsive and accessibility verification (2026-12-05)
 
 Corrected skip-link focus, mobile menu and media picker keyboard dismissal, card link names, form errors, table scrolling and locale labels in the existing design. Exercised available browsers and recorded the open WCAG and manual verification requirements. [Evidence and limitations](TESTING.md#phase-19-responsive-and-accessibility-verification)

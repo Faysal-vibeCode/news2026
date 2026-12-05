@@ -23,6 +23,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -43,8 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestCorrelationId::class);
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
-        $middleware->append(EnsureCanonicalHost::class);
         $middleware->append(AttachSecurityHeaders::class);
+        $middleware->append(EnsureCanonicalHost::class);
+        $middleware->prependToPriorityList(StartSession::class, PreventPrivateResponseCaching::class);
 
         $middleware->redirectGuestsTo(static fn (Request $request): string => route('admin.login'));
         $middleware->redirectUsersTo(static fn (Request $request): string => route('admin.dashboard'));
@@ -63,7 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['api_key', 'encrypted_credentials', 'bot_token', 'code', 'state', 'snippet']);
+        $exceptions->dontFlash(['_token', 'token', 'api_key', 'encrypted_credentials', 'bot_token', 'code', 'state', 'snippet']);
         $exceptions->dontReport([SocialFailure::class]);
         $exceptions->render(function (SocialFailure $error, Request $request) {
             return $request->expectsJson() ? ApiResponse::error($error->getMessage(), 422) : back()->withErrors(['social' => $error->getMessage()]);

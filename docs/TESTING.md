@@ -1,5 +1,113 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 20 security audit and verification
+
+### A–C. Execution scope, fresh baseline and threat model
+
+The authorized workspace was `E:\news new`, with a clean checkout at `d944185` before the change. PHP 8.5.13, Laravel 13.45.0, MySQL 8.4.9, Composer 2.8.12, npm 11.19.0 and Git 2.56.1.windows.2 were used. The fresh isolated baseline passed **252 tests and 4,016 assertions** in 69.52 seconds, with zero failures, errors or skips. It registered 157 routes and 24 applied migrations. Development and isolated definitions matched at 52 physical tables and 76 foreign keys. Preflight matched the APP_KEY fingerprint and 91 original development record fingerprints.
+
+Active verification was limited to ordinary application workflows and defensive regression on `127.0.0.1:8014` and MySQL `news_app_test`. Development MySQL access was read-only for identity, grants, schema and preservation checks. Browser verification used guest, synthetic editor and synthetic owner identities, with browser egress blocked by the harness. The comparison made 40 sequential top-level requests per revision, with request timeouts of 3.5–5 seconds. The role run made 17 explicit checks plus synthetic sign-in and picker interactions. Each fixture run checked its database and cleaned up its records. No active penetration scan, exploit development or reproduction, or third-party target testing was performed. This covers code review, ordinary browser use, negative authorization checks, deterministic provider fixtures and defensive test assertions. [Assets, STRIDE and trust boundaries](SECURITY.md#assets-and-trust-boundaries)
+
+### D–E. OWASP v2025 and ASVS 5.0.0
+
+The independent assessment used the official OWASP Top 10:2025, ASVS 5.0.0, OWASP API Security Top 10:2023, Web Security Testing Guide and GenAI guidance. ASVS Level 2 is the target. The recorded checks cover selected controls and routes. [OWASP Top 10](https://top10.owasp.org/) · [ASVS 5.0.0](https://asvs.owasp.org/) · [API Security](https://owasp.org/API-Security/) · [WSTG](https://wstg.owasp.org/) · [GenAI Security](https://genai.owasp.org/)
+
+| Top 10 category | Scope and actual evidence | Acceptance |
+|---|---|---|
+| A01 Broken Access Control | Route inventory, session/role tests, owner/editor/guest access checks, scoped media and reporting paths | Partial. Complete object and role coverage remains open. |
+| A02 Security Misconfiguration | Corrected public API CORS, production debug and cookies, unused signed local file routes and early cache directives | Partial. Host headers, CSP, TLS and configuration parity need evidence. |
+| A03 Software Supply Chain Failures | Lockfile audits, platform verification, asset fingerprints, build syntax and limited Git secret scan | Partial. Release signing, dependency provenance and automated secret-scanning coverage remain open. |
+| A04 Cryptographic Failures | APP_KEY fingerprint, tests for hidden ciphertext and password hashing, production Secure and HttpOnly flags | Partial. Cookie naming, key lifecycle, encrypted backup control and live TLS need verification. |
+| A05 Injection | Reviewed raw query bindings and unescaped render sites, existing CMS sanitizer, fixed transport, XML and media tests | Partial. Coverage does not include all reachable data flows. |
+| A06 Insecure Design | STRIDE, editorial and retention gates, reservation and review pause, provider defaults disabled | Partial. Privileged MFA, workflow abuse cases and owner approvals remain open. |
+| A07 Authentication Failures | Login, logout, rate limits, disabled accounts, recovery and session hash checks. Token flash and referrer corrections verified. | Partial. Privileged MFA and actual mail/session infrastructure remain open. |
+| A08 Software or Data Integrity Failures | Exact revision and provider payload checks, queue uniqueness, image rewriting and backup digest | Partial. Dependency signature/provenance and complete system recovery need evidence. |
+| A09 Security Logging and Alerting Failures | Structured audit and redaction, actor/event tests, private evidence handling | Partial. Exhaustive authorization logging, external retention and alert routing are unverified. |
+| A10 Mishandling of Exceptional Conditions | Existing exception, timeout/unknown outcome, stale-write and cache-outage tests. Updated early admin response policy. | Partial. Target-worker resource limits and complete fault coverage remain open. |
+
+The official ASVS CSV supplied 253 Level 1 and Level 2 identifiers. The private traceability worksheet records two verified, 17 partial, one external blocker, one owner-decision blocker, seven WebRTC exclusions based on the route and feature inventory, and 225 requirements without completed applicability and evidence review. The worksheet indexes gaps and does not establish Level 2 conformance.
+
+| ASVS control | Evidence and status | Remaining action |
+|---|---|---|
+| V1.2.4, V1.3.1 | Query binding review and existing rich-text sanitizer tests. Partial. | Evaluate the full data-flow inventory and sanitizer assurance. |
+| V3.3.1, V3.3.4 | Application session flags forced in production config. Partial. | Verify production browser cookies and the required naming and scoping. |
+| V3.4.2 | Status GET and preflight send no CORS allow-origin or credential permission. Verified. | Review any future approved cross-origin clients. |
+| V3.4.1, V3.4.3, V3.4.6 | Host HSTS pending. Scoped ad CSP and baseline frame headers reviewed. Partial. | Verify host policy and complete application CSP and frame-ancestors coverage. |
+| V3.4.5, V6.4.3 | Recovery token excluded from old input. Recovery and OAuth callback use no-referrer. Existing reset completion and one-use tests passed. Partial. | Verify HTTPS mail, token-bearing log redaction and the approved MFA recovery policy. |
+| V5.2.2 | Existing managed image validation and rewriting regression passed. Verified within supported upload scope. | Reassess when supported media types change. |
+| V6.3.3 | Privileged MFA requires owner decision. Blocked. | Approve an MFA plan or formally review mitigations against the release target. |
+| V7.2.4, V7.4.1 | Existing sign-in and logout session tests. Partial. | Verify all reauthentication and live session-expiry paths. |
+| V8.2.1, V8.2.2 | Route permissions and representative object checks, with direct guest/editor/owner verification. Partial. | Complete action-by-role and object matrix. |
+| V13.4.2, V16.5.1 | Laravel production debug guard and generic HTML/JSON errors. Partial. | Verify other components and production errors. |
+| V14.2.1, V16.3.2 | Recovery/OAuth URL and application audit review. Partial. | Verify URL logging and failed-authorization logging end to end. |
+
+### F–H. API, AI and finding register
+
+The route inventory classifies the single v1 JSON API as public-config, read-only and rate-limited. HTML admin mutations use web authentication, action permissions, request validation and CSRF. API1/2/3/5 follow the sampled object, session, field-validation and function checks. API4/6 follow existing rate limits, budgets, confirmation and human publication gating. API7 and API10 rely on approved endpoints or registry-controlled sources, TLS, redirect denial, response limits and validation. API8/9 were reviewed using effective CORS/cache headers and the registered route list. Coverage remains partial by category. AI input and provider output are treated as data. The transport loads protected credentials at execution, uses fixed provider endpoints and bounds responses. Tests exercise schema and evidence checks, prompt-injection safeguards and output that remains advisory or unpublished. Semantic misclassification and actual provider data handling remain residual risks.
+
+| ID | Classification | Source and correction | Retest |
+|---|---|---|---|
+| P20-F01 | Medium, recovery-token handling | Laravel validation could flash the conventional reset `token` input. Excluded reset and CSRF token fields from validation flash. Recovery and social callbacks use no-referrer. | Synthetic recovery form validation retained email, excluded the reset token, and preserved valid one-use reset and session behavior. |
+| P20-F02 | Low, unnecessary cross-origin read permission | Laravel's default CORS configuration sent a wildcard on the public status endpoint. Added the explicit same-origin API policy. Public status payload and rate limiting were preserved. | Chromium observed wildcard → absent. PHPUnit verified normal GET and preflight without allow-origin or credentials. |
+| P20-F03 | Low, private redirect cache policy | Early auth response could return ahead of the route cache middleware. Ordered private cache handling ahead of session and authentication. Global headers wrap canonical-host rejection. | Browser guest redirect changed from private/no-cache to private/no-store. Guest, editor and owner checks retained intended permissions and cache policy. |
+| P20-F04 | Medium, production misconfiguration exposure | Production previously accepted contradictory debug and cookie flags. Production now forces debug off and application session cookies to Secure and HttpOnly. | Isolated application configuration test verified conflicting values cannot override the production defaults. |
+| P20-F05 | Low, unused signed storage surface | Removed unused local-disk reader and writer registrations. Managed storage and authorized previews use existing routes. | Route assertions verified both names absent and the protected media preview present. |
+| P20-F06 | Medium, test database isolation | The feature test base could reach transaction setup with a stale or incorrect effective database configuration. It now requires the dedicated loopback MySQL target and rejects connection URLs before fixture setup. | A private test run with an incorrect database in Laravel's configuration cache was rejected before test transactions. |
+
+No critical or high vulnerability was confirmed in this defensive review. Missing verification, including active offensive checks and production, leaves overall acceptance open.
+
+### I–S. Security boundaries, operations and recovery
+
+| Area | Evidence | Remaining |
+|---|---|---|
+| Authentication, RBAC and object authorization | The final inventory has 155 routes, including 126 admin routes and one API route. Six admin routes are guest sign-in or gated recovery. Protected actions retain auth, session pinning and active admin checks where applicable. Browser tests verify five matching editor denials and owner grants, an allowed editor article list and guest redirects. | Complete authorization trace from every management button to object checks and audit effects. Privileged MFA and production recovery. |
+| Secrets and encryption | Real environment files are ignored. Tracked environment examples were reviewed. The conditional provider transport and encrypted hidden models retain existing boundaries. An exact-format Git signature search in the tree and history reported no matches across 23 reachable commits. No real value was printed or sent to a scanner. | Broader historical secret detection, key management and host backup ACLs. |
+| Request, template, SQL, XML and transport | Reviewed constant raw expressions and bound user inputs, Blade escape and sanitizer sites, schema-based validation, byte caps, fixed egress options and XML parser safeguards. Existing suites cover injection defenses, CSRF, URL rules, XML handling and external response failure. | Complete static data flow review and host-specific proxy/transport acceptance. |
+| Media and storage | Existing decoded image validation, managed keys and gated preview are covered by the full suite. Local framework storage routes were removed. | Live private/public R2 isolation, CDN purge and production media handling. |
+| Social and OAuth | Existing tests cover actor/session-bound one-use state, X PKCE, scopes, encrypted staging, account lifecycle and duplicate/unknown outcomes. Social callback referrer policy adds defense in depth. | Actual grants, live revocation and provider capability. |
+| Advertising and privacy | Existing fixtures cover consent, deny by default, scoped policy, normalized configuration, read-only reporting grants and private report data. | Certified CMP and live AdSense, reporting consent, infrastructure and disclosures. |
+| Database | Loopback development and test identities verified. Neither tested principal listed global privileges beyond USAGE or grant option. Before/after definitions, data fingerprint and orphan verification are recorded below. | Dedicated least-privilege production runtime and separate migration grants. |
+| Cache, queue and scheduler | Existing cache-generation, stale-writer, outage and consent regression passed in the full suite. A fresh isolated scheduled run used database workers and synthetic transport. It created one run, saw an ID-only queue job, completed research, paused in `waiting_review` and left zero pending jobs. Two PHP processes competing for a synthetic reservation produced one reservation and one concurrency-limit result. | Production shared cache, worker hard timeout and scheduler monitor. |
+| Git and dependency integrity | Composer strict validation, platform checks and locked audit passed with no reported advisories or abandoned packages. npm audit reported zero advisories. Scoped Pint and Git diff checks passed. | External SAST/secret scanning, build provenance and release signing. |
+| Backup and recovery | Fresh SHA-256 matched the restricted Phase 14.2 development backup manifest. A separate loopback MySQL 8.4.9 instance verified the current test schema, 24 migration rows, two linked synthetic rows, 76 foreign keys and zero orphans. The exported snapshot's checksum matched. | Full application-data and encrypted-data recovery, production retention, off-host copy, approved RTO/RPO and operator rehearsal. |
+| Cloudflare and cPanel | Reviewed the approved stack, application flags and original runbook. Deployment evidence stays open for origin/TLS, logging, cache, jobs and backups. | Execute the host verification only under separate authorization. |
+
+### T–W. Browser, regression, performance and modifications
+
+Headless Chromium 159.0.8154.6 verified 17 targeted access, policy and response checks plus sign-in and an accessible media picker Escape sequence. An unauthenticated form submission without its CSRF token returned 419 and no-store. Disabled recovery returned 404. The first role harness picked the nonexistent `/admin/ai` URI. The retest used the registered `/admin/ai/providers` route. The passing run recorded no browser exceptions or outside requests. Native Chromium Tab/Enter bypass on public home and admin sign-in remained valid. Wider native browser, device and assistive-technology coverage remains in the Phase 19 register.
+
+Each comparison route ran seven loopback browser navigations at 390 × 844. Homepage median TTFB and DOM-content-loaded timings were 64.3 → 57.6 ms and 95.4 → 86.7 ms. Admin sign-in measured 42.5 → 33.7 ms and 71.5 → 69.0 ms. These short samples show no measured slowdown in the two routes. They do not isolate SQL, authentication, cache, rate-limit or JavaScript overhead.
+
+The final isolated MySQL suite exited successfully with **256 tests and 4,044 assertions** in 79.50 seconds. There were zero failures, errors or skips. Composer validation and platform checks, locked dependency audits, scoped Pint and syntax checks passed. The isolated build cached configuration and routes and passed syntax checks for all 154 compiled Blade templates. Development and test definitions matched after QA, with 24 migrations, 52 physical tables, 76 foreign keys and zero orphans. The APP_KEY fingerprint and all 91 original development record fingerprints matched. The pre-existing additional development session was still the only runtime addition outside that original set. Browser and automation fixtures were cleaned up.
+
+The restore target was a disposable MySQL instance bound to `127.0.0.1:33320` with a separate data directory and instance UUID. The snapshot contained the isolated schema, migration metadata and two synthetic linked records. The initial harness used a listener check that missed the ready instance. A second attempt exposed differing charset presentation between the default server settings. The passing run matched the schema collation, normalized equivalent charset declarations and verified the restored table definitions, row values and all foreign-key relationships with checks enabled. The instance was shut down and temporary login material was removed.
+
+Managed changes affect security headers and middleware order, application/session/filesystem/CORS configuration, test database isolation, recovery and security contract tests, and existing project docs. Git lists the exact files. No migrations were added. Private artifacts and the full identifier traceability worksheet remain under `storage/app/phase20/`.
+
+### X–Z. Coverage, acceptance and next phase
+
+| Owner test inventory | Phase 20 disposition |
+|---|---|
+| P20-T001–T020 Environment, secrets and authentication | Baseline, browser sessions, production config, recovery tests and limited secret scan recorded. Live recovery, exhaustive secret checks and MFA remain open. |
+| P20-T021–T050 Authorization, APIs and injection | Route inventory, representative guards, defensive request tests, CORS and query/render review recorded. Complete action, object and input matrix remains open. |
+| P20-T051–T070 Transport and browser security | Source review and isolated network, cache and header evidence. Active vulnerability reproduction, host TLS, full CSP and provider network verification were outside this evidence. |
+| P20-T071–T100 Media, AI and editorial | Existing defense regression plus fresh queue/worker and concurrency evidence. Actual storage and provider behavior remain open. |
+| P20-T101–T130 Social, ads and privacy | Existing isolated contract tests, cache boundaries and browser access verified. External grants, consent and host behavior remain open. |
+| P20-T131–T160 Database, cache, operations and recovery | Fresh preservation, isolated schema/synthetic restore, dependency audits, tracked secret checks, browser access and regression evidence. Full application-data recovery, monitoring, host acceptance and full ASVS application remain open. |
+
+| Acceptance gate | Status | Remaining action |
+|---|---|---|
+| A. Scope and baseline | Verified | Apply the same isolation guards to subsequent verification. |
+| B. Vulnerability assessment | Partial | Complete applicable control and endpoint coverage. |
+| C. Secure implementation | Targeted fixes verified | Resolve privileged MFA and remaining applicability and implementation review. |
+| D. Operational security | Partial | Verify end-to-end protected-data restore, logs, monitoring and target-host workers. |
+| E. Quality verification | Verified for the recorded isolated suite | Native device and assistive-technology dependencies remain. |
+| F. Production security | Pending external and owner approval | Verify the authorized host, policy approvals and live dependencies. |
+
+The confirmed local issues were corrected and retested. Complete applicable ASVS Level 2 coverage, privileged MFA, live security controls and production recovery remain open in the [consolidated Phase 09–20 dependency register](#u-consolidated-phase-0920-dependency-register). Isolated Phase 21 integration and debugging can proceed after separate authorization. Production launch is approval-gated.
+
+**PHASE 20 — PARTIALLY COMPLETE**
+
 ## Phase 19 responsive and accessibility verification
 
 ### Environment, baseline and design
@@ -161,7 +269,7 @@ The final isolated MySQL suite exited successfully with **252 tests and 4,016 as
 - Updated public Blade layouts and the header, category pills, article cards, search, article and error templates. Updated admin layouts, sign-in, shared CMS field, media views and the wide lists in CMS, advertising, dashboard, navigation and SEO settings.
 - Updated `tests/Feature/AuthenticationAndRbacTest.php`, `README.md` and the existing project docs. Git records exact paths. Private test logs, browser results and screenshots are in `storage/app/phase19/`.
 
-**PHASE 19 INDEPENDENT IMPLEMENTATION — COMPLETED.** The corrections and available isolated verification are complete. The remaining criteria and browser, device, assistive-technology, owner-policy and production work are in the [consolidated Phase 09–19 dependency register](#u-consolidated-phase-0919-dependency-register). Phase 20 is ready for separate authorization and has not started.
+**PHASE 19 INDEPENDENT IMPLEMENTATION — COMPLETED.** The corrections and available isolated verification are complete. The remaining criteria and browser, device, assistive-technology, owner-policy and production work are in the [consolidated dependency register](#u-consolidated-phase-0920-dependency-register). Phase 20 verification is recorded above.
 
 **PHASE 19 — PARTIALLY COMPLETE**
 
@@ -1130,7 +1238,9 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 <a id="u-consolidated-phase-09181-dependency-register"></a>
 
-### U. Consolidated Phase 09–19 dependency register
+<a id="u-consolidated-phase-0919-dependency-register"></a>
+
+### U. Consolidated Phase 09–20 dependency register
 
 This is the current dependency register for Phases 09–19. Earlier phase registers are historical snapshots.
 
@@ -1167,6 +1277,9 @@ This is the current dependency register for Phases 09–19. Earlier phase regist
 | Phase 18.1 delivery and measurement | Loopback corrections and matched benchmarks are recorded above. Live Apache module/override support, CDN compression and cache variation, shared-cache behavior and peak workload remain unverified. | Verify static encoding on the approved origin and edge. Verify HTTPS transport, cache activity and actual field metrics with production authorization. | 18.1/22–23 |
 | Phase 19 browser and physical-device compatibility | Chromium, branded Windows browsers, Playwright Firefox/WebKit and emulated mobile profiles exercised. Sequential WebKit keyboard link reachability, native Safari and physical Android/iOS verification remain open. | Verify native keyboard and touch behavior on representative supported devices. | 19 |
 | Phase 19 WCAG 2.2 AA acceptance | Criterion-level partial coverage. Complete assistive-technology journeys, native zoom coverage outside Chromium and review of managed content remain open. | Run manual AT checks, verify the remaining matrix and review actual editorial and advertiser content. | 19 |
+| Phase 20 ASVS Level 2 and privileged MFA | Defensive audit and targeted verification completed. Comprehensive per-control, object and action coverage remains open. Privileged MFA is an owner decision. | Complete applicability and evidence review. Approve privileged MFA and recovery policy. | 20–21 |
+| Phase 20 production security | Application defaults verified locally. Actual TLS, proxy/origin protection, CSP, logging, rate limits, shared locks and provider operations are pending. | Verify on the authorized cPanel and Cloudflare configuration before production acceptance. | 20–22 |
+| Phase 20 operational recovery and alerting | Historic development restore evidence, fresh digest match and a current-schema restore with synthetic records. Full application-data recovery and production monitoring acceptance remain open. | Rehearse authorized application and encrypted-data recovery, approve RTO/RPO and verify access and alert routing. | 20–22 |
 
 ### V. Phase 13 acceptance matrix
 

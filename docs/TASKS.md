@@ -1,8 +1,12 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 20 security audit and hardening
+
+Phase 20 is **PARTIALLY COMPLETE**. Targeted recovery, cache, API and production-default corrections passed the isolated regression. Complete ASVS evidence, privileged MFA and production security acceptance remain open. Phase 21 integration and debugging can proceed with separate authorization. [Phase 20 verification and dependencies](TESTING.md#phase-20-security-audit-and-verification)
+
 ## Phase 19 responsive and accessibility verification
 
-Phase 19 is **PARTIALLY COMPLETE**. It includes targeted semantic and keyboard corrections and isolated responsive verification in Chromium, Firefox and WebKit. Native Safari, physical devices, WebKit keyboard link reachability and complete assistive-technology and WCAG acceptance remain open. Phase 20 requires separate authorization. [Verification and criterion matrix](TESTING.md#phase-19-responsive-and-accessibility-verification)
+Phase 19 is **PARTIALLY COMPLETE**. It includes targeted semantic and keyboard corrections and isolated responsive verification in Chromium, Firefox and WebKit. Native Safari, physical devices, WebKit keyboard link reachability and complete assistive-technology and WCAG acceptance remain open. [Verification and criterion matrix](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 ## Phase 18.1 targeted performance validation
 

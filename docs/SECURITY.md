@@ -1,5 +1,28 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 20 defensive security audit
+
+The Phase 20 change set keeps the existing session authentication, authorization, editorial and provider activation model. It tightens recovery-token handling, same-origin API policy, early private-response caching and production defaults. The notes below record source-reviewed controls and sampled evidence. Operational acceptance and the applicable ASVS Level 2 criteria remain open. [Verification, findings and acceptance](TESTING.md#phase-20-security-audit-and-verification)
+
+### Assets and trust boundaries
+
+| STRIDE concern | Boundary and protected assets | Current control and evidence | Residual risk |
+|---|---|---|---|
+| Spoofing | Browser to Laravel. Admin sessions, account identities and recovery grants | Session regeneration, active-account/role checks, CSRF, login throttles, one-time reset broker, hardened cookie flags. Guest/editor/owner retested. | Privileged MFA and live recovery transport are approval-dependent. |
+| Tampering | Laravel to MySQL and workers. Revisions, approvals and publication events | Form Requests, Gates/Policies, version checks, transaction locks and unique event identities. Isolated scheduler and queue run stopped for human review. | Host cache locking, concurrent recovery and privileged database operations need host evidence. |
+| Repudiation | User or worker to audit trails and logs. Account, OAuth, editorial and delivery actions | Actor-scoped logs, UUID correlation and recursive redaction on structured audit changes. | Verify authorization failure coverage, tamper-resistant export and alert delivery. |
+| Information disclosure | Browser to app/cache and app to object storage. Unpublished material, session data, evidence, credentials and backups | Public-only projections, private response cache control, hidden encrypted provider fields, managed private media authorization and token-safe recovery responses. | Verify origin logs, backup ACLs, CDN bypass and segregated bucket policy on target infrastructure. |
+| Denial of service | Web request, feed response or provider response to PHP worker | Rate limits, upload byte/dimension budgets, bounded transport and queue reservations. Two isolated processes reserved one run. | Verify worker limits, proxy rate limits and bounded recovery on the production host. |
+| Elevation of privilege | Admin roles, integration grants, provider responses and external model output | Explicit function permissions, verified resource/state checks, account- and session-bound OAuth, output validation and human publication approval. | Complete resource/role matrix, grant verification, MFA and residual prompt-injection risk. |
+
+### Incident response and recovery
+
+1. Record an incident ID, UTC timestamps, affected operations and the operators handling the incident. Preserve restricted evidence and avoid copying tokens, session cookies or connection strings into reports.
+2. Disable the affected provider or automated workflow through its existing gate. Preserve editorial approval and the D09 destructive-retention hold. Capture the application revision and relevant audit IDs.
+3. Establish which credentials or records were affected. Revoke and reissue affected provider credentials through approved account procedures. For APP_KEY exposure, inventory encrypted fields and session impact before a separately authorized rotation and recovery rehearsal.
+4. Recover on an isolated target first. Verify backup integrity, access permissions, schema, foreign keys, representative encrypted-data access and data fingerprints before promoting recovery. Keep recovery artifacts encrypted and separate from the active server.
+5. Confirm that provider gates, sessions, queue outcomes, publication records and cache behavior match the approved recovery state. Obtain sign-off before resuming live operations.
+
 Phase 19 keeps the existing CSRF, RBAC, private preview and consent checks. The media picker also requires same origin, the current frame and the field associated with the opener before accepting a selection. Session-expiry pages provide recovery text without exposing internal errors. [Security and keyboard checks](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 Phase 18.1 retires the fixed fallback generation. A late fill of an obsolete bundle stays inaccessible after marker eviction. Gzip is scoped to the static CSS and JavaScript directory so that authenticated or personalized HTML is outside the new filter. [Eviction and response verification](TESTING.md#phase-181-targeted-performance-validation)

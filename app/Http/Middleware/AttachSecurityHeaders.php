@@ -30,6 +30,9 @@ class AttachSecurityHeaders
             $response->headers->set('Content-Security-Policy', $request->attributes->get('advertising.csp'));
             $response->headers->set('Cache-Control', 'private, no-store');
         }
+        if ($request->routeIs('admin.password.reset', 'admin.password.store', 'admin.social.callback')) {
+            $response->headers->set('Referrer-Policy', 'no-referrer');
+        }
 
         return $response;
     }

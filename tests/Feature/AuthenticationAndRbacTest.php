@@ -450,6 +450,21 @@ class AuthenticationAndRbacTest extends TestCase
         );
         $this->assertNotEmpty($capturedToken);
 
+        $resetUrl = route('admin.password.reset', ['token' => $capturedToken]);
+        $this->get($resetUrl)
+            ->assertOk()
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+        $this->from($resetUrl)->post('/admin/reset-password', [
+            'token' => $capturedToken,
+            'email' => $owner->email,
+            'password' => '',
+        ])
+            ->assertRedirect($resetUrl)
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertSessionHasErrors(['password'])
+            ->assertSessionHasInput('email', $owner->email)
+            ->assertSessionMissingInput('token');
+
         // P04-T31: Recovery throttling (3/min) rejects 4th rapid request
         $this->post('/admin/forgot-password', ['email' => 'other1@example.test']);
         $this->post('/admin/forgot-password', ['email' => 'other1@example.test']);

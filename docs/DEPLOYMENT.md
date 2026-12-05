@@ -1,5 +1,17 @@
 # cPanel Production Deployment Runbook
 
+## Phase 20 production security preflight
+
+| Acceptance area | Required host evidence |
+|---|---|
+| HTTPS and origin | Cloudflare Full (strict), valid origin certificate, verified access path to the origin and explicit trusted proxy configuration. Exercise canonical-host rejection and sanitized forwarded-header behavior. Enable HSTS after HTTPS and subdomain compatibility are verified. |
+| cPanel and runtime | Document root points to `public/`. Check directory indexing, runtime versions, required extensions, writable paths, provider egress and protected config/cache paths. Rebuild deployment config and route caches for the current release. Production application configuration forces debug off and session cookies to Secure and HttpOnly. |
+| Private delivery and CSP | Bypass edge caching for admin, API, OAuth, preview and consent variants, including redirects and error responses. Verify the private bucket independently. Verify provider-specific CSP and frame behavior with approved scripts and media before live activation. |
+| Logging and recovery | Exclude OAuth query strings and sensitive recovery paths from retained request logs. Restrict log and backup access. Verify encrypted backup storage and a full restore drill on a separate target. Confirm retention, recovery time, recovery point and incident ownership. |
+| Operations | Verify shared scheduler/queue locks, failure alerting, least-privilege runtime database grants and separate migration grants. Resolve the privileged MFA decision before production security acceptance. |
+
+The Phase 20 host evidence is pending. [Cloudflare origin TLS](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/) · [cPanel security controls](https://docs.cpanel.net/whm/security-center/) · [Phase 20 audit](TESTING.md#phase-20-security-audit-and-verification)
+
 The Phase 19 release includes rebuilt public CSS/JS and their matching fingerprint manifest. Recheck navigation, form errors, the media picker and supported browser behavior on the authorized HTTPS origin. Assistive technology and physical-device findings are tracked in the acceptance report. [Phase 19 verification](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 ## Phase 18.1 static asset compression

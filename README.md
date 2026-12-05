@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.19 | **Date:** 2026-12-05 | **Status:** Phase 19 is partially complete. Isolated verification covers responsive layouts, keyboard paths, form semantics and installed desktop browsers. Physical-device, assistive-technology and full WCAG 2.2 AA acceptance remain open. [Phase 19 report](docs/TESTING.md#phase-19-responsive-and-accessibility-verification)
+**Revision:** 1.20 | **Date:** 2026-12-05 | **Status:** Phase 20 is partially complete. The targeted security corrections passed isolated regression. Full ASVS Level 2 verification, privileged MFA and production security acceptance remain open. [Phase 20 report](docs/TESTING.md#phase-20-security-audit-and-verification)
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 

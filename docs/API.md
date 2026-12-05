@@ -1,5 +1,7 @@
 # API & Integration Contracts
 
+The current status endpoint is available to same-origin browsers and retains its public-data-only response, rate limit and private no-store policy. Laravel CORS grants no cross-origin API access. Cross-origin browser clients require a reviewed explicit allowlist. [Phase 20 verification](TESTING.md#phase-20-security-audit-and-verification)
+
 ## Phase 14.1 AdSense reporting routes
 
 `/admin/ads/reporting` exposes the authorized report list. CSRF-protected POSTs start authorization, select the account, synchronize and disconnect. The session-bound GET callback consumes the OAuth attempt once. Google endpoints are fixed and use the `adsense.readonly` scope. Public serving has separate gates. [Authorization and report semantics](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)
