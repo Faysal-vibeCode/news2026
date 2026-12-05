@@ -1,5 +1,12 @@
 # cPanel Production Deployment Runbook
 
+## Phase 20.1 host security verification updates
+
+In addition to the Phase 20 preflight below, deployment verification must explicitly confirm:
+- **Public storage upload hardening (`P20.1-F05`):** Verify `storage/app/public/.htaccess` (`Options -Indexes` + `<FilesMatch>` deny rules for PHP/CGI/HTML/SVG scripts) is active under Apache `AllowOverride` and test direct requests to synthetic script extensions return `403`/`404` without PHP execution.
+- **Edge TLS, proxy smuggling & server trace hardening (`V3.4.1`, `V4.2.1`, `V12.1.1`–`V12.2.2`, `V13.4.4`):** Confirm TLS 1.2/1.3, `Strict-Transport-Security` (`max-age>=31536000; includeSubDomains`), HTTP `TRACE` disabled (`TraceEnable off`), explicit trusted Cloudflare/proxy IP configuration matching `TrustProxies`, and strict `.env` OS file permissions (`0600`).
+- **Off-host log shipping & CSP/cookie cutover (`V3.3.3`, `V16.4.3`):** Configure off-host syslog/SIEM forwarding for `storage/logs/` before go-live and evaluate switching session cookies to `__Host-` once strict HTTPS-only routing is verified.
+
 ## Phase 20 production security preflight
 
 | Acceptance area | Required host evidence |

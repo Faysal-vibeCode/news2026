@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 20.1 security coverage completion (2026-12-05)
+
+Added global baseline CSP and `frame-ancestors 'self'` headers preserving route-specific advertising policies, enforced `no-store`/`noindex` across `>= 400` responses including unmatched admin 404s, added sanitized `Authorization denied.` warning logs and expanded audit/exception secret redaction (`credential`, `verifier`, `client_secret`, `app_secret`, `access_token`, `refresh_token`, `private_key`), tightened `AdSenseTransport` TLS/proxy/1 MiB caps and `RedirectTarget` port/userinfo checks, added non-executable `storage/app/public/.htaccess` upload protection, and reordered middleware priority so `EnsureActiveAdminAccess` and `Authorize` precede `SubstituteBindings` against ID-existence oracles. Completed all 253 OWASP ASVS `5.0.0` L1/L2 mappings, concurrency and multi-table recovery drills, Chromium Playwright verification, and documented the privileged MFA rollout proposal pending owner authorization. [Phase 20.1 evidence](TESTING.md#phase-201-security-coverage-completion-2026-12-05)
+
 ## Phase 20 security audit and hardening (2026-12-05)
 
 Protected reset tokens from validation flash and referrer exposure, tightened API CORS, preserved the private cache policy on early admin responses, enforced production cookie/debug defaults and removed unused signed local storage routes. Feature tests now reject a non-isolated MySQL target before fixture setup. Verified isolated access controls, queue reservation, schema recovery with synthetic records and application regression. [Phase 20 security evidence](TESTING.md#phase-20-security-audit-and-verification)

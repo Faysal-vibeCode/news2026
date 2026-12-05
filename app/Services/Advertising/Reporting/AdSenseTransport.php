@@ -130,9 +130,29 @@ class AdSenseTransport
         return $this->json($this->response(fn () => $this->client()->withToken($token)->get(self::API.$path, $query ?: null)));
     }
 
+    private const MAX_BYTES = 1048576;
+
     private function client()
     {
-        return Http::acceptJson()->connectTimeout(2)->timeout(8)->withoutRedirecting();
+        return Http::acceptJson()
+            ->connectTimeout(2)
+            ->timeout(8)
+            ->withoutRedirecting()
+            ->withOptions([
+                'verify' => true,
+                'proxy' => '',
+                'on_headers' => static function ($response): void {
+                    $length = $response->getHeaderLine('Content-Length');
+                    if ($length !== '' && (int) $length > self::MAX_BYTES) {
+                        throw new ReportingFailure('provider_rejected');
+                    }
+                },
+                'progress' => static function ($total, $received): void {
+                    if ($received > self::MAX_BYTES) {
+                        throw new ReportingFailure('provider_rejected');
+                    }
+                },
+            ]);
     }
 
     private function response(callable $send): Response
@@ -152,6 +172,10 @@ class AdSenseTransport
         if (! $response->successful()) {
             throw new ReportingFailure($response->status() === 401 || $response->json('error') === 'invalid_grant'
                 ? 'grant_invalid' : 'provider_rejected');
+        }
+        $length = $response->header('Content-Length');
+        if (($length !== '' && (int) $length > self::MAX_BYTES) || strlen($response->body()) > self::MAX_BYTES) {
+            throw new ReportingFailure('provider_rejected');
         }
 
         return $response;

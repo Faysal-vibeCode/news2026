@@ -15,17 +15,28 @@ use App\Services\Social\SocialFailure;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Middleware\Authorize;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -46,7 +57,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT);
         $middleware->append(AttachSecurityHeaders::class);
         $middleware->append(EnsureCanonicalHost::class);
-        $middleware->prependToPriorityList(StartSession::class, PreventPrivateResponseCaching::class);
+        $middleware->priority([
+            HandlePrecognitiveRequests::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            PreventPrivateResponseCaching::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            AuthenticatesRequests::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
+            AuthenticatesSessions::class,
+            EnsureActiveAdminAccess::class,
+            Authorize::class,
+            SubstituteBindings::class,
+        ]);
 
         $middleware->redirectGuestsTo(static fn (Request $request): string => route('admin.login'));
         $middleware->redirectUsersTo(static fn (Request $request): string => route('admin.dashboard'));
@@ -65,7 +90,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['_token', 'token', 'api_key', 'encrypted_credentials', 'bot_token', 'code', 'state', 'snippet']);
+        $exceptions->dontFlash(['_token', 'token', 'api_key', 'encrypted_credentials', 'bot_token', 'code', 'state', 'snippet', 'credentials', 'verifier', 'client_secret', 'app_secret', 'access_token', 'refresh_token', 'private_key']);
         $exceptions->dontReport([SocialFailure::class]);
         $exceptions->render(function (SocialFailure $error, Request $request) {
             return $request->expectsJson() ? ApiResponse::error($error->getMessage(), 422) : back()->withErrors(['social' => $error->getMessage()]);
@@ -94,6 +119,16 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (AuthorizationException|AccessDeniedHttpException $e, Request $request) use ($isJsonRequest, $requestId) {
+            $rawPath = preg_replace('/[\x00-\x1F\x7F]/', '', '/'.ltrim($request->path(), '/')) ?? '/';
+            Log::warning('Authorization denied.', [
+                'correlation_id' => $requestId($request),
+                'actor_id' => $request->user()?->getAuthIdentifier(),
+                'method' => $request->getMethod(),
+                'route' => $request->route()?->getName(),
+                'path' => mb_substr($rawPath, 0, 200),
+                'ip' => $request->ip(),
+            ]);
+
             if ($isJsonRequest($request)) {
                 return ApiResponse::error('Forbidden.', 403, [], $requestId($request));
             }

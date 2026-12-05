@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 20.1 security coverage completion
+
+Phase 20.1 independent verification is **COMPLETE** (`253` ASVS `5.0.0` L1/L2 rows fully evaluated with `0` `NOT RUN`, full 119+ protected admin route authorization matrix, concurrency/multi-table recovery rehearsals, Playwright Chromium security verification, `P20.1-F01`–`F06` hardening fixes, privileged MFA proposal, and offline Git/supply-chain scans). Overall **Phase 20** remains **PARTIALLY COMPLETE** until owner-dependent privileged MFA rollout, open ASVS policy decisions/gaps, external penetration testing, and live cPanel/Cloudflare deployment acceptance are completed. [Phase 20.1 verification and dependencies](TESTING.md#phase-201-security-coverage-completion-2026-12-05)
+
 ## Phase 20 security audit and hardening
 
 Phase 20 is **PARTIALLY COMPLETE**. Targeted recovery, cache, API and production-default corrections passed the isolated regression. Complete ASVS evidence, privileged MFA and production security acceptance remain open. Phase 21 integration and debugging can proceed with separate authorization. [Phase 20 verification and dependencies](TESTING.md#phase-20-security-audit-and-verification)
