@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 17 News XML, Discover and international SEO
+
+Phase 17 is **PARTIALLY COMPLETE**. The authorized independent scope covers recent verified News XML, reciprocal article and category language links, eligible large-image previews and gated crawler configuration. Production publisher transparency, Search Console, actual search visibility and D10 approval remain open. Phase 18 has not started. [Verification and remaining dependencies](TESTING.md#phase-17-news-discovery-and-international-seo)
+
 ## Phase 16 advanced search and editorial quality
 
 Phase 16 is **PARTIALLY COMPLETE**. The authorized scope adds locale-aware search ranking, verified public citations and private quality warnings in the current exact-revision workflow. Production search visibility, owner crawler and editorial policies, and live provider verification remain open. Google News sitemap, reciprocal hreflang and Discover remain in the separate Phase 17 scope. [Verification and remaining dependencies](TESTING.md#phase-16-advanced-search-and-editorial-quality)
@@ -101,7 +105,7 @@ Phases 01–08 remain PASS. Phase 09 is **PARTIAL**, with **105 passing tests / 
 | 14 | Banner/interstitial ad management | Config/disable, policy, responsive overlays, blocked/no-fill behavior | PLANNED |
 | 15 | Technical and on-page SEO | Metadata, canonical, schema, robots, XML, RSS, redirects and HTTP status behavior. Live acceptance is tracked separately. | PARTIAL |
 | 16 | AEO/AIO/GEO/SXO | Editorial quality, crawlable content, UX checks, no manipulative claims | PLANNED |
-| 17 | News sitemap, Google News/Discover/global SEO readiness | Eligibility/readiness checked, approved locale consistency; no ranking claim | PLANNED |
+| 17 | News sitemap, Google News/Discover/global SEO readiness | Local acceptance and production dependencies in the Phase 17 report | PARTIAL |
 | 18 | Performance/cache/lazy loading | Recorded lab benchmarks, no private cache leaks, regression with ads | PLANNED |
 | 19 | Responsive/accessibility and visual regression | Browser screenshots, keyboard/zoom, device widths and design matching | PLANNED |
 | 20 | Security hardening | Security matrix, dependency audit, secrets/config review | PLANNED |

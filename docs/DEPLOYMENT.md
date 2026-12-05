@@ -1,5 +1,21 @@
 # cPanel Production Deployment Runbook
 
+## Phase 17 production discovery
+
+After owner authorization, verify the exact HTTPS `APP_URL`, publisher identity, dynamic XML routes, document language links, canonical host, CDN image accessibility and indexing rules. Confirm that the deployed web root routes `/news-sitemap.xml` and its numbered `.xml` parts to Laravel. Refresh config and verify headers and XML on the public origin. Use Search Console to verify ownership, inspect representative English and Bengali URLs and submit the dedicated index when authorized. [Site ownership](https://support.google.com/webmasters/answer/9008080) · [News sitemap requirements](https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap)
+
+| Setting | Deployment behavior |
+|---|---|
+| `SEO_PUBLISHER_NAME` | Set to the owner-confirmed news publication identity. A blank value yields an empty News XML part and omits publisher JSON-LD. |
+| `SEO_NEWS_SITEMAP_ADVERTISE` | Set to true only when the approved HTTPS site is ready to advertise its dedicated index in robots.txt. |
+| `SEO_DISCOVER_LARGE_IMAGES` | Enable for production after confirming the visible image and CDN conditions. The application checks page and image eligibility before enabling the preview. |
+| `SEO_CRAWLER_POLICY_APPROVED` | Keep false until explicit D10 approval. Only production with a configured HTTPS origin reads the crawler selections. |
+| `SEO_BLOCKED_AI_CRAWLERS` | After D10 approval specify only explicitly selected tokens from `Google-Extended`, `GPTBot`, `OAI-SearchBot`, separated by commas. Each selected token receives a site-wide crawl directive. Unknown values are ignored. |
+
+Google-Extended, GPTBot and OAI-SearchBot govern different products. Review their current scope for training, grounding and search discovery before choosing any block. User-triggered requests and search-console preview settings require their own review. Robots directives are crawler preferences. Application authentication and publication rules protect private content. [Google-Extended](https://developers.google.com/crawling/docs/google-extended) · [OpenAI crawlers](https://developers.openai.com/api/docs/bots) · [Robots grouping](https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec)
+
+Record actual live crawl, indexing, Google News and Discover observations only after access is authorized. [Measurement scope](SEARCH_OPTIMIZATION.md#phase-17-google-news-and-discover-readiness)
+
 Phase 16 measurement requires the approved HTTPS property and authorized Google Search Console and Bing Webmaster Tools access. Review the actual reports, D10 crawler and grounding choices, proxy behavior and cache boundaries. Report citations, referrals and search traffic separately. [Measurement readiness](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
 
 ## Phase 15 production SEO verification

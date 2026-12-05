@@ -37,7 +37,7 @@ final class PublicArticlePresenter
         return [
             'headline' => (string) ($translation->headline ?? ''),
             'summary' => self::nullableText($translation->summary ?? null),
-            'url' => PublicUrl::route($article->content_type === ArticleContentType::Blog ? 'blog.show' : 'news.show', ['slug' => $slug], $locale),
+            'url' => PublicUrl::article($article->content_type, $slug, $locale),
             'published_at' => $article->published_at,
             'author' => self::nullableText($article->author?->name),
             'category_name' => $categoryName,
@@ -88,6 +88,12 @@ final class PublicArticlePresenter
         $card['og_description'] = self::nullableText($translation->og_description ?? null);
         $card['og_image'] = PublicMediaPresenter::publicUrl($translation->ogImage);
         $card['robots_index'] = (bool) ($translation->robots_index ?? true);
+        $card['large_image_preview'] = config('seo.discover_large_images') === true
+            && $article->content_type === ArticleContentType::News && $card['robots_index']
+            && $card['canonical'] === $card['url'] && PublicUrl::origin() !== null
+            && str_starts_with((string) PublicUrl::image($card['image_url']), 'https://')
+            && in_array($article->featuredMedia?->mime_type, ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], true)
+            && $card['image_width'] >= 1200 && $card['image_width'] * $card['image_height'] > 300_000;
         $card['corrected_at'] = $article->significantCorrectionAt();
         $card['correction_reason'] = self::nullableText($article->correction_reason);
         $card['ai_disclosure'] = $article->is_ai_assisted

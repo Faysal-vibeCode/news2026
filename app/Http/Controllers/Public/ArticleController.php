@@ -6,6 +6,7 @@ use App\Enums\ArticleContentType;
 use App\Http\Controllers\Controller;
 use App\Services\Advertising\AdDelivery;
 use App\Services\Advertising\AdEditorialReview;
+use App\Services\LocalizedAlternates;
 use App\Services\PublicContentRedirect;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
@@ -52,13 +53,15 @@ class ArticleController extends Controller
 
         return view('frontend.articles.show', [
             'article' => $detail,
+            'alternates' => $detail['robots_index'] && $detail['canonical'] === $detail['url']
+                ? app(LocalizedAlternates::class)->article($article, $locale, $detail['canonical']) : [],
             'related' => $related,
             'showCategoryPills' => false,
             'meta' => PublicSitePresenter::document(
                 $detail['seo_title'] ?? $detail['headline'],
                 $detail['seo_description'] ?? $detail['summary'] ?? $detail['body_html'],
                 $detail['canonical'],
-                PublicSitePresenter::robots(null, $detail['robots_index'], false),
+                PublicSitePresenter::robots(null, $detail['robots_index'], false, $detail['large_image_preview']),
                 'article',
                 $detail['og_image'] ?? $detail['image_url'],
                 $detail['og_title'],

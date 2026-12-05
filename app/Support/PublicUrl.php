@@ -39,6 +39,11 @@ final class PublicUrl
             : '');
     }
 
+    public static function article(ArticleContentType $type, string $slug, ?string $locale = null, ?string $default = null): string
+    {
+        return self::route($type->value.'.show', ['slug' => $slug], $locale, $default);
+    }
+
     public static function canonical(string $fallback, ?string $override, ?string $locale = null): string
     {
         if (! self::validOverride($override)) {

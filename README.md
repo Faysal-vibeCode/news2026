@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.16 | **Date:** 2026-12-05 | **Status:** Phase 16 is partially complete. Local search ranks eligible English and Bengali articles by relevance. Published sources and private editorial warnings support the existing review workflow. Live search visibility, production verification and owner policy remain open. [Phase 16 verification](docs/TESTING.md#phase-16-advanced-search-and-editorial-quality)
+**Revision:** 1.17 | **Date:** 2026-12-05 | **Status:** Phase 17 is partially complete. The dedicated News sitemap, reciprocal English/Bengali discovery and optional large-image previews have isolated verification. Publisher identity, crawler policy and live search measurement remain open. [Phase 17 verification](docs/TESTING.md#phase-17-news-discovery-and-international-seo)
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 

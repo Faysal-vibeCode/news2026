@@ -41,7 +41,7 @@ final class PublicSitePresenter
         ];
     }
 
-    public static function robots(?string $pageDirective, ?bool $articleIndex, bool $isSearch): string
+    public static function robots(?string $pageDirective, ?bool $articleIndex, bool $isSearch, bool $largeImagePreview = false): string
     {
         if (! app()->environment('production')) {
             return 'noindex, nofollow';
@@ -59,7 +59,7 @@ final class PublicSitePresenter
             return $pageDirective;
         }
 
-        return 'index, follow';
+        return $largeImagePreview ? 'index, follow, max-image-preview:large' : 'index, follow';
     }
 
     /**

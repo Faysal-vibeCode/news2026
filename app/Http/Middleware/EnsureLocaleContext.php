@@ -15,6 +15,8 @@ class EnsureLocaleContext
 {
     public const SESSION_KEY = 'public_locale';
 
+    public const URL_LOCALE_ROUTES = ['news.show', 'blog.show', 'category.show'];
+
     public function __construct(
         private readonly LocaleResolverService $localeResolver
     ) {}
@@ -23,7 +25,8 @@ class EnsureLocaleContext
     {
         $candidate = $request->route('locale') ?? ($request->query()['locale'] ?? null);
 
-        if ($candidate === null && ! $request->query->has('locale') && ! $request->routeIs('seo.feed') && $request->hasSession()) {
+        if ($candidate === null && ! $request->query->has('locale')
+            && ! $request->routeIs('seo.feed', ...self::URL_LOCALE_ROUTES) && $request->hasSession()) {
             $sessionLocale = $request->session()->get(self::SESSION_KEY);
             if (is_string($sessionLocale)) {
                 $candidate = $sessionLocale;

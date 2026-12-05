@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Public;
 
 use App\Enums\ArticleContentType;
 use App\Enums\PageStatus;
-use App\Enums\VerificationStatus;
 use App\Models\ArticleTranslation;
 use App\Models\CategoryTranslation;
 use App\Models\PageTranslation;
 use App\Services\LocaleResolverService;
+use App\Services\LocalizedAlternates;
 use App\Services\SiteConfigurationService;
 use App\Support\PublicNavigation;
 use App\Support\PublicUrl;
@@ -24,11 +24,22 @@ final class DiscoveryController
 
     private const SITEMAP_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
+    private const NEWS_NAMESPACE = 'http://www.google.com/schemas/sitemap-news/0.9';
+
     public function robots(): Response
     {
         $lines = ['User-agent: *', 'Disallow: /admin', 'Disallow: /api/'];
         if (app()->isProduction() && str_starts_with((string) PublicUrl::origin(), 'https://')) {
             $lines[] = 'Sitemap: '.PublicUrl::origin().route('seo.sitemap', [], false);
+            if (config('seo.news_sitemap_advertise') === true && $this->newsPublisher() !== '') {
+                $lines[] = 'Sitemap: '.PublicUrl::origin().route('seo.news-sitemap', [], false);
+            }
+            if (config('seo.crawler_policy_approved') === true) {
+                $blocked = array_map('trim', explode(',', (string) config('seo.blocked_ai_crawlers')));
+                foreach (array_intersect(['Google-Extended', 'GPTBot', 'OAI-SearchBot'], $blocked) as $crawler) {
+                    array_push($lines, '', 'User-agent: '.$crawler, 'Disallow: /');
+                }
+            }
         }
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']);
@@ -78,6 +89,72 @@ final class DiscoveryController
         });
     }
 
+    public function newsIndex(): Response
+    {
+        abort_unless(PublicUrl::origin(), 404);
+        $count = $this->newsPublisher() === '' ? 0 : $this->newsEntries()->count();
+
+        return $this->xml('sitemapindex', self::SITEMAP_NAMESPACE, function (XMLWriter $xml) use ($count): void {
+            for ($chunk = 1; $chunk <= max(1, (int) ceil($count / self::CHUNK)); $chunk++) {
+                $xml->startElement('sitemap');
+                $xml->writeElement('loc', PublicUrl::origin().route('seo.news-sitemap.part', ['chunk' => $chunk], false));
+                $xml->endElement();
+            }
+        });
+    }
+
+    public function newsPart(int $chunk, LocaleResolverService $locales): Response
+    {
+        abort_unless(PublicUrl::origin(), 404);
+        $publisher = $this->newsPublisher();
+        $entries = $publisher === '' ? collect() : $this->newsEntries()
+            ->with(['article' => fn ($article) => $article->publiclyVisible()->select(['id', 'content_type', 'published_at'])])
+            ->orderBy('id')->forPage($chunk, self::CHUNK)->get();
+        abort_if($chunk > 1 && $entries->isEmpty(), 404);
+        $default = $locales->resolve()['code'];
+
+        return $this->xml('urlset', self::SITEMAP_NAMESPACE, function (XMLWriter $xml) use ($entries, $publisher, $default): void {
+            $xml->writeAttribute('xmlns:news', self::NEWS_NAMESPACE);
+            foreach ($entries as $entry) {
+                $url = $this->entryUrl($entry, $entry->locale, $default);
+                $headline = trim($this->xmlText($entry->headline));
+                if ($url === null || strlen($url) >= 2048 || $headline === '') {
+                    continue;
+                }
+                $xml->startElement('url');
+                $xml->writeElement('loc', $url);
+                $xml->startElement('news:news');
+                $xml->startElement('news:publication');
+                $xml->writeElement('news:name', $publisher);
+                $xml->writeElement('news:language', $entry->locale);
+                $xml->endElement();
+                $xml->writeElement('news:publication_date', $entry->article->published_at->toAtomString());
+                $xml->writeElement('news:title', $headline);
+                $xml->endElement();
+                $xml->endElement();
+            }
+        });
+    }
+
+    private function newsPublisher(): string
+    {
+        $publisher = $this->xmlText((string) config('seo.publisher_name'));
+        $publisher = trim(preg_replace('/\s*\([^()]*\)/u', '', $publisher) ?? '');
+
+        return mb_strlen($publisher) <= 190 ? $publisher : '';
+    }
+
+    private function newsEntries(): Builder
+    {
+        $now = now()->toImmutable();
+
+        return ArticleTranslation::query()->indexable()->select(['id', 'article_id', 'locale', 'slug', 'headline', 'canonical_url'])
+            ->whereIn('locale', LocalizedAlternates::LANGUAGES)
+            ->whereHas('localeConfig', fn ($locale) => $locale->where('is_active', true))
+            ->whereHas('article', fn (Builder $article) => $article->publiclyVisible()->where('content_type', ArticleContentType::News)
+                ->whereBetween('published_at', [$now->subHours(48), $now]));
+    }
+
     public function feed(Request $request, SiteConfigurationService $site, LocaleResolverService $locales): Response
     {
         abort_unless(PublicUrl::origin(), 404);
@@ -117,7 +194,7 @@ final class DiscoveryController
     {
         return match ($type) {
             'articles' => ArticleTranslation::query()->select(['id', 'article_id', 'slug', 'headline', 'summary', 'canonical_url'])
-                ->where('locale', $locale)->where('verification_status', VerificationStatus::Verified)->where('robots_index', true)
+                ->where('locale', $locale)->indexable()
                 ->whereHas('article', fn (Builder $article) => $article->publiclyVisible())
                 ->with(['article' => fn ($article) => $article->publiclyVisible()->select(['id', 'content_type', 'published_at', 'last_significant_corrected_at'])]),
             'categories' => CategoryTranslation::query()->select(['id', 'slug'])->where('locale', $locale)->where('is_active', true)
@@ -138,7 +215,7 @@ final class DiscoveryController
             return null;
         }
         $url = match (true) {
-            $entry instanceof ArticleTranslation => PublicUrl::route($entry->article->content_type === ArticleContentType::Blog ? 'blog.show' : 'news.show', ['slug' => $entry->slug], $locale, $default),
+            $entry instanceof ArticleTranslation => PublicUrl::article($entry->article->content_type, $entry->slug, $locale, $default),
             $entry instanceof CategoryTranslation => PublicUrl::route('category.show', ['slug' => $entry->slug], $locale, $default),
             str_starts_with($entry->page->route_key, 'page.') => PublicUrl::route('pages.custom', ['slug' => $entry->slug], $locale, $default),
             default => PublicUrl::route(PublicNavigation::routeName($entry->page->route_key), [], $locale, $default),

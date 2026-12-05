@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Services\LocalizedAlternates;
 use App\Services\PublicContentRedirect;
 use App\Services\PublicContentResolverService;
 use App\Support\PublicArticlePresenter;
@@ -38,6 +39,8 @@ class CategoryController extends Controller
 
         return view('frontend.categories.show', [
             'categoryName' => $name,
+            'alternates' => $translation !== null && $articles->currentPage() === 1
+                ? app(LocalizedAlternates::class)->category($category, $locale, $canonical) : [],
             'categoryDescription' => $description !== '' ? $description : null,
             'activeSlug' => $activeSlug,
             'articles' => $articles,

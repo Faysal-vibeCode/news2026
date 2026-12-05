@@ -1,5 +1,13 @@
 # AEO, AIO, GEO & SXO
 
+## Phase 17 Google News and Discover readiness
+
+Google News considers eligible publisher content automatically. The dedicated sitemap describes recent canonical news. Discover depends on indexability and its content policies. The local implementation supplies metadata and the publication controls used to prepare pages for those surfaces. [Google News publication pages](https://support.google.com/news/publisher-center/answer/14859160) · [Google Discover guidance](https://developers.google.com/search/docs/appearance/google-discover)
+
+With `SEO_DISCOVER_LARGE_IMAGES=true`, an indexable, self-canonical news page can emit `max-image-preview:large` for a public rights-cleared, ready HTTPS featured image. The image must be a supported raster format, at least 1,200 pixels wide and greater than 300,000 total pixels. Editors review relevance, cropping and composition, including whether a 16:9 treatment represents the story well. Existing NewsArticle image, OG overrides and media attribution remain authoritative. [Discover image guidance](https://developers.google.com/search/docs/appearance/google-discover) · [Robots preview directives](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag)
+
+Use Search Console's Google News report for `news.google.com` and the app, Search filtered to its News type for the Search News tab, and the Discover report when the property qualifies. Record the surface, verified property, date range, canonical URL, clicks, impressions and CTR. Record unavailable reports explicitly. [Google News performance report](https://support.google.com/webmasters/answer/10083653) · [Discover performance report](https://support.google.com/webmasters/answer/9216516)
+
 ## Phase 16 advanced search and editorial quality
 
 The existing exact-revision validation screen reviews the saved headline and summary, heading order, link text, internal destinations, source attribution and featured-image alt text. These findings guide human review. Exact claims, uncertainty, original contribution and high-impact reporting still require the existing evidence checks and approvals. Editors can prepare headlines and summaries through the evidence-bound draft flow and review claim support through the existing factual advisory.

@@ -1,8 +1,28 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 17 news discovery and international SEO
+
+**PHASE 17 — PARTIALLY COMPLETE.** The owner authorized independent implementation and isolated testing in `E:\news new`. The separate Phase 17 Master Implementation Prompt was unavailable. Work followed the supplied conditional scope and current official guidance. Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9 and the existing Blade/Bootstrap/jQuery templates remain in use. Phase 16 stays partial for live and owner-policy acceptance. Phase 18 has not started. [Phase 17 scope and sources](SEO.md#phase-17-news-and-international-discovery)
+
+| Acceptance item | Isolated verification | Outstanding evidence |
+|---|---|---|
+| Dedicated News XML | Parsed the index and namespaced parts. Verified canonical English and Bengali URLs, XML escaping, language, approved publication name and exact original publication datetime. The 48-hour boundary was included and one second older was excluded even with a recent correction. | Confirm publisher identity and authorized live sitemap processing. |
+| Sitemap eligibility and size | Draft, withdrawn, expired, scheduled, future, unverified, noindex, duplicate canonical, non-news and inactive locale fixtures were excluded. 1,001 eligible rows split into 1,000 and one, and the first part stayed below the uncompressed file limit. Missing or oversized publisher configuration left the first part empty. Nonexistent parts returned 404. | Verify production origin, dynamic XML rewrites and actual inventory. |
+| Reciprocal language links | Compared each pair in both directions with self-references. Verified the localized slug, explicit Bengali locale, same-slug collision with the opposite session, disabled or unverified translations and canonical overrides. Verified first-page category annotations and independent pagination. | Inspect actual published language pairs and canonical selection after deployment. |
+| Search and editorial privacy | Both languages returned the expected fixture search result. Draft was 404 and private evidence was absent from article HTML. Locale switching validated real CSRF and rejected a malformed language request in the feature suite. Earlier exact-revision, source, ranking and pagination tests are included in regression. | Genuine editorial validation remains required for each published story. |
+| Discover and structured data | In the simulated production configuration, a ready, cleared, public 1,200 × 675 image enabled the optional large preview. Width, area, rights, private media, opt-out and staging tests preserved the restrictive behavior. Chromium parsed NewsArticle with the actual fixture byline, publisher, provenance and public citation. | Verify the deployed image URL, actual copyright, representative crop, Google indexing and Discover exposure. |
+| Crawler and environment boundaries | The feature suite verified the configured Host, HTTPS-only sitemap advertisement, unchanged wildcard access rules, gated approved tokens and rejection of invalid tokens. The browser exercised staging noindex and unpublished exclusion. Production settings and policy were outside this run. | Owner D10 decision and authorized verification of served directives. |
+| Schema, interface and acceptance | Development and isolated databases match at 24 migrations, 52 physical tables and 76 foreign keys, with no orphan relationships. All 91 original record fingerprints and the APP_KEY fingerprint matched. The schema, ERD and visual design remain in place. | See the consolidated production register below. |
+
+**Automated regression.** The fresh isolated MySQL baseline passed 236 tests and 3,691 assertions in 58.879 seconds. The final suite passed 242 tests and 3,856 assertions in 58.097 seconds, with zero failures, errors or skips. The six new feature tests cover the Phase 17 cases above. PHP syntax, scoped Pint, Composer validation, platform requirements, dependency advisory audit, Blade compilation, configuration cache and the two route registrations passed. The existing development HTTP smoke checks passed. Private evidence is under `storage/app/phase17/`.
+
+**Browser.** Chromium 159.0.8154.6 used the isolated loopback host at `http://127.0.0.1:8014`. Eight workflows covered NewsArticle and citations, actual language switching, reciprocal article and category URLs, News XML parsing and six sitemap destinations, no-JavaScript SSR with a Googlebot-News user agent, both languages in search, consent privacy, admin sign-in and locale CSRF. Eight public URL variants passed 104 geometry checks at 320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1366, 1440 and 1920 CSS pixels. Dashboard and SEO settings passed four checks at 375 and 1440 pixels. Four article/category URLs rendered correctly with JavaScript disabled. The run logged zero page errors, third-party requests or HTTP 5xx responses. The browser results, screenshot and XML checks used synthetic records. Physical devices and other engines were outside the run. The QA listener, data and temporary login files were removed.
+
+**Execution boundary.** The separate News sitemap can be inspected locally and its public advertisement is opt-in. D10 crawler selections and production activation await the owner. No Search Console property was connected and no sitemap was submitted. News or Discover inclusion, indexing, traffic and ranking remain unverified. [Deployment controls and measurement](DEPLOYMENT.md#phase-17-production-discovery) · [Consolidated Phase 09–17 dependencies](#u-consolidated-phase-0917-dependency-register)
+
 ## Phase 16 advanced search and editorial quality
 
-**PHASE 16 — PARTIALLY COMPLETE.** The owner authorized Phase 16 in `E:\news new`. The local stack is Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9 and the existing Blade, Bootstrap and jQuery frontend. Phase 15.1 was accepted for isolated technical SEO. Its production origin, crawler policy and account-level verification remain open. Phase 17 has not started. [Implementation and official references](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+**PHASE 16 — PARTIALLY COMPLETE.** The owner authorized Phase 16 in `E:\news new`. The local stack is Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9 and the existing Blade, Bootstrap and jQuery frontend. Phase 15.1 was accepted for isolated technical SEO. Its production origin, crawler policy and account-level verification remain open. [Implementation and official references](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
 
 ### Optimization and editorial evidence
 
@@ -695,9 +715,11 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 <a id="u-consolidated-phase-0913-dependency-register"></a>
 
-### U. Consolidated Phase 09–14 dependency register
+<a id="u-consolidated-phase-0914-dependency-register"></a>
 
-This is the current dependency register for Phases 09–16. Earlier phase registers are historical snapshots.
+### U. Consolidated Phase 09–17 dependency register
+
+This is the current dependency register for Phases 09–17. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -724,9 +746,9 @@ This is the current dependency register for Phases 09–16. Earlier phase regist
 | Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
 | Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the canonical Host, actual trusted proxies, HTTPS, rewrite/cache behavior and discovery endpoints. Supply the verified publisher name and verify Search Console ownership before authorized submission. | 15–15.1 |
-| D10 crawler policy | Owner decision pending. The existing robots behavior and non-production indexing protections are in place. | Decide access by crawler purpose, including search and training. Verify authorized directives at the deployed origin. | 15–16 |
+| D10 crawler policy | Owner decision pending. Explicit crawler selection is implemented and disabled by default. | Approve each selected token and verify the authorized directives at the deployed HTTPS origin. | 15–17 |
 | AI search visibility, search-console reporting and publisher trust | Production origin, verified site ownership, approved identities and editorial content, and live observation pending | Verify Google Search Console and Bing Webmaster Tools access and available reports. Approve publisher, author and policy copy. Audit deployed, eligible pages and actual evidence under separate authorization. | 16 |
-| Phase 17 discovery | Separate authorization pending | Implement and verify the Google News sitemap, reciprocal hreflang and Discover preparation under the approved Phase 17 scope. | 17 |
+| Phase 17 production news and international discovery | Dedicated News XML, language annotations and eligible preview behavior verified in isolation. Production publisher and author transparency, media/CDN, ownership and live results remain pending. | Approve publisher identity and transparency pages. Verify live canonical language pairs, XML and images on the approved HTTPS origin. After separate authorization, verify Search Console and inspect indexing and the available News and Discover reports. | 17 |
 
 ### V. Phase 13 acceptance matrix
 

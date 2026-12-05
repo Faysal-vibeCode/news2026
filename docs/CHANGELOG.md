@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 17 Google News, Discover and international SEO (2026-12-05)
+
+Added a dedicated News XML index and bounded parts for recent verified news, reciprocal canonical English/Bengali equivalents, and optional large-image previews for eligible news. Added disabled-by-default configuration for sitemap advertisement and future approved crawler selections. [Acceptance and limitations](TESTING.md#phase-17-news-discovery-and-international-seo)
+
 ## Phase 16 advanced search and editorial quality (2026-12-05)
 
 Ranked eligible articles by exact, prefix and partial headline matches, then by summary and active localized category. Kept normalized search and locale in pagination. Displayed verified public source links and made article structured data agree with visible sources, language and category. Added private advisory warnings to exact-revision editorial validation. [Acceptance and limitations](TESTING.md#phase-16-advanced-search-and-editorial-quality)

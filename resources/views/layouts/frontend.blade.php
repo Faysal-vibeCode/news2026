@@ -18,6 +18,9 @@ $socialDescription = ($meta['og_description'] ?? null) ?: ($meta['description'] 
 @if (! empty($meta['canonical']))
 <link rel="canonical" href="{{ $meta['canonical'] }}">
 @endif
+@foreach (($alternates ?? []) as $language => $url)
+<link rel="alternate" hreflang="{{ $language }}" href="{{ $url }}">
+@endforeach
 @if (! empty($meta['robots']))
 <meta name="robots" content="{{ $meta['robots'] }}">
 @endif

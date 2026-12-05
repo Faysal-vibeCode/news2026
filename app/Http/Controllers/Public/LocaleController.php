@@ -20,7 +20,8 @@ class LocaleController extends Controller
 {
     public function switch(Request $request, LocaleResolverService $locales, PublicContentResolverService $content): RedirectResponse
     {
-        $code = InputSanitizer::normalizeLocaleCode($request->input('locale'));
+        $requested = $request->input('locale');
+        $code = is_string($requested) ? InputSanitizer::normalizeLocaleCode($requested) : null;
 
         if ($code === null || ! $locales->isActiveLocale($code)) {
             abort(404);
@@ -45,9 +46,16 @@ class LocaleController extends Controller
             return $home;
         }
         parse_str((string) parse_url($previous, PHP_URL_QUERY), $query);
-        $source = InputSanitizer::normalizeLocaleCode($query['locale'] ?? $previousLocale) ?? $default;
+        $candidate = $query['locale'] ?? $previousLocale;
+        if (! is_string($candidate)) {
+            return $home;
+        }
+        $source = InputSanitizer::normalizeLocaleCode($candidate) ?? $default;
 
         if (preg_match('~\A/(news|blog|category|pages)/([^/]+)\z~', $path, $parts)) {
+            if (! isset($query['locale']) && $parts[1] !== 'pages') {
+                $source = $default;
+            }
             [$route, $slug] = $this->equivalent($parts[1], rawurldecode($parts[2]), $source, $locale, $content);
 
             return $slug === null ? $home : PublicUrl::route($route, ['slug' => $slug], $locale, $default);

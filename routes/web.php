@@ -20,6 +20,9 @@ Route::get('/robots.txt', [DiscoveryController::class, 'robots'])->name('seo.rob
 Route::get('/sitemap.xml', [DiscoveryController::class, 'index'])->name('seo.sitemap');
 Route::get('/sitemaps/{locale}/{type}/{chunk}.xml', [DiscoveryController::class, 'part'])
     ->where(['locale' => '[a-zA-Z0-9-]{2,16}', 'type' => 'articles|categories|pages', 'chunk' => '[1-9][0-9]{0,6}'])->name('seo.sitemap.part');
+Route::get('/news-sitemap.xml', [DiscoveryController::class, 'newsIndex'])->name('seo.news-sitemap');
+Route::get('/news-sitemap-{chunk}.xml', [DiscoveryController::class, 'newsPart'])
+    ->where('chunk', '[1-9][0-9]{0,6}')->name('seo.news-sitemap.part');
 Route::get('/rss.xml', [DiscoveryController::class, 'feed'])->middleware('locale.context')->name('seo.feed');
 
 Route::middleware(['locale.context', 'public.site'])->group(function (): void {
