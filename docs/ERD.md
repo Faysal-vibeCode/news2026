@@ -1,5 +1,9 @@
 # Entity Relationship Diagram — Phase 02 Verified Design
 
+## Phase 14.2 physical verification
+
+The advertising and reporting diagrams below match the development and isolated MySQL definitions. Verification covered the optional creative FK to `media` with RESTRICT, the placement eligibility index, unique reporting owner and row identities, OAuth owner CASCADE and expiry index, and restrictive report-row and run connections. Both schemas contain 52 tables and 76 foreign keys with zero orphans. [Phase 14.2 checks](TESTING.md#phase-142-development-synchronization-and-handover)
+
 ## Phase 14.1 AdSense reporting
 
 ```mermaid
@@ -10,7 +14,7 @@ erDiagram
     ADSENSE_CONNECTIONS ||--o{ ADSENSE_REPORT_RUNS : "records synchronization"
 ```
 
-The report tables use restrictive connection foreign keys. Disconnection clears credentials while retaining historic rows and runs.
+Connection ownership is unique and restrictive. OAuth attempts cascade with their owner, use a unique state hash and index expiration. Both report tables use restrictive connection foreign keys. Report rows uniquely identify the connection, account, calendar date, ad unit, currency and reporting timezone. Disconnection clears credentials while retaining historic rows and runs.
 
 ## Phase 14 advertising
 
@@ -25,15 +29,16 @@ erDiagram
         string advertising_review_hash "nullable SHA-256 of reviewed editorial copy"
     }
     AD_CONFIGURATIONS {
+        string name "nullable campaign name"
         bigint ad_placement_id FK
-        bigint creative_media_id FK
+        bigint creative_media_id FK "nullable"
         smallint priority
         timestamp archived_at
         int lock_version
     }
 ```
 
-Existing audit entries identify actor, record and action. Locale and category targets are validated structured values in the configuration JSON and do not add foreign keys. [MySQL migration evidence](TESTING.md#phase-14-advertising-execution-report)
+The eligibility index orders placement, activity, archive timestamp and priority. Existing audit entries identify actor, record and action. Locale and category targets are validated structured values in the configuration JSON and do not add foreign keys. [Initial MySQL migration evidence](TESTING.md#phase-14-advertising-execution-report)
 
 ## Phase 13.1 social integration (2026-12-05)
 

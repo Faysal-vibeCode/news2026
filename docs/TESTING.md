@@ -1,21 +1,66 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 14.2 development synchronization and handover
+
+**PHASE 14.2 — DATABASE SYNCHRONIZATION & HANDOVER COMPLETED.** Phase 14 remains **PARTIALLY COMPLETE** for live, policy and production acceptance. Phase 15 remains **NOT STARTED**.
+
+### Current verification
+
+| Check | Phase 14.2 evidence |
+|---|---|
+| Fresh preflight | The local Laravel connection and MySQL server identity both resolved to `news_app_dev` on loopback `127.0.0.1:3307`, MySQL 8.4.9. The development-only grant, InnoDB and `utf8mb4_unicode_ci`, table definitions, constraints, and both exact migration paths were verified. Only reference data and local operational records were present. Users, articles, media, ad configurations and provider data were empty. The baseline was 22 applied migrations, 48 tables, 91 records and 71 foreign keys with zero orphans. The Laravel dry run showed additive inventory and article changes, two inactive sidebar inserts and four reporting tables. |
+| Backup and independent restore | A single-transaction logical backup of all 48 tables completed at 99,160 bytes. The SHA-256 `0352fbaef6eb653b4493cf23cf4f6e45303dfef9ad3c0ac55aa7984929e720d1` matched before restore and again before migration. The backup and manifest are in the owner-restricted local recovery vault outside the repository. The restore used MySQL 8.4.9 on a different loopback port, server UUID and data directory, in `news_app_dev_recovery_p142`. All 48 table definitions and column metadata, 91 record fingerprints, 22 migration records and 71 foreign keys matched. MySQL's DDL printer represented some equivalent character sets explicitly on the recovery instance. Column metadata showed identical actual character sets and collations. |
+| Migration application and preservation | Only `000119_extend_advertising_inventory` and `000120_create_adsense_reporting_tables` ran, both in batch 10. Comparison of the old column projections before and after matched all 91 records, including the original migration history and placement rows. Only `ad_configurations` and `articles` gained columns or indexes. The application key fingerprint matched. [Schema and ERD verification](DATABASE.md#phase-142-verified-development-schema) |
+| Development and isolated test comparison | Both schemas had 24 applied migration names, 52 physical tables and 76 foreign keys with zero orphans. Normalized `SHOW CREATE TABLE` definitions matched across all tables with only auto-increment counters excluded. This compares physical columns, defaults, collations, indexes and foreign-key actions. Scoped isolated lifecycle checks retained populated legacy inventory after `000119` and retained the populated campaign when `000120` was rolled back and reapplied, restoring 24 migrations and 52 tables. |
+| Advertising and reporting | Both new sidebar banners were inactive and all seven stored placements were inactive. The campaign table and all four new reporting tables had zero records. The `AdSenseConnection` model loaded against the schema and retained its hidden encrypted credential cast. Runtime master and provider controls, advertising host and fixture switches, seller publication, site verification, reviewed CSP enablement and reporting were OFF. The existing CMP contract denied consent. The Google AdSense and Google Privacy & Messaging proposal retains vignettes OFF and read-only reporting. Live account connection, tracking and production activation remain disabled. |
+| Development application and security smoke | A read-only Laravel HTTP-kernel check returned 200 on `/`, `/latest-news`, `/admin/login` and `/advertising-preferences`, a guest redirect to login on `/admin`, `/admin/ads` and `/admin/ads/reporting`, and 404 on an unavailable article and `/ads.txt`. It confirmed non-production robots metadata, private no-store preferences, same-origin script policy on the preferences route, login frame protection, and absence of live advertising and CMP scripts on the homepage. Sessions and cache were in memory for this check. |
+
+**Recovery procedure exercised.** Verify the manifest and SHA-256 of the private SQL dump. Restore to a new empty database on a separate loopback MySQL instance of the same version. Load the table definitions and rows with foreign-key checking enabled, deferring creation of foreign keys for cyclic relationships until after inserts. Add every foreign key with MySQL validation, then verify schema, actual column metadata, migration history, record fingerprints and zero orphans. Preserve the existing Laravel application key. If a future migration fails, retain the original and the partially changed schema and inspect both. Use the isolated restore as the recovery source and obtain authorization for any repair or replacement of the active database.
+
+**Automated regression.** PHPUnit 12.5.45 ran against the isolated `news_app_test` schema on MySQL 8.4.9 at `127.0.0.1:3307`. PHP 8.5.13 and Laravel 13.45.0 passed **220 tests and 3,491 assertions** in 56.535 seconds. Composer strict validation and platform checks passed. The full suite covers the previous frontend, CMS, AI, research, media, social, publication and retention safeguards. Advertising coverage includes the local configuration, serving and consent contracts, reporting authorization and credential encryption, synchronization, RBAC and CSRF.
+
+**Browser smoke.** Real Chromium 159.0.8154.6 passed **10 workflows and 42 responsive geometry checks** at 320–1920 CSS pixels with zero unexpected HTTP errors, JavaScript errors or external requests. The isolated run covered public and Bengali layouts, ads OFF, owner/editor access, CSRF, inventory, preview, consent denial/grant/withdrawal, blocked creative or loader, seller behavior, editorial review, and keyboard reporting authorization through fixture sync and disconnect. Cleanup confirmed zero remaining fixture users, articles, campaigns, ad controls, active placements and reporting data. Private browser evidence is under `storage/app/phase14-2/`. Firefox and WebKit were unavailable. Physical devices and assistive technologies were not tested.
+
+### Phase 15 readiness
+
+Separate authorization can start local technical SEO work. The read-only audit found no outstanding Phase 09–14 dependency that blocks that scope.
+
+| Area | Current implementation and remaining work |
+|---|---|
+| Canonical and article metadata | Public templates render canonical, robots and Open Graph tags. Article metadata uses headline, summary and eligible media fallbacks. Request-derived canonicals, paginated URLs, a trusted canonical origin and consistency with JSON-LD remain Phase 15 work. |
+| Robots and discovery | Non-production HTML is noindex/nofollow. Production search and opted-out articles use noindex/follow. Private and error responses have noindex. The tracked static `robots.txt` is permissive. XML sitemap, news sitemap, RSS and hreflang output were absent. The Phase 17 roadmap retains news sitemap and reciprocal hreflang. D10 crawler policy remains an owner decision. |
+| Structured data and media | NewsArticle and BlogPosting output includes publication and significant correction dates, eligible image and author when present. Publisher markup is absent. Public media requires cleared rights and supports alt text, dimensions, variants, caption and attribution. Actual CDN delivery requires live verification. |
+| Routing and visibility | Named category, news, blog, listing and page routes exist. Article visibility requires published, due, verified and unexpired content with a verified translation. Locales currently use query/session context. Locale-qualified URLs and stable canonical links for sessionless crawlers remain unresolved. Missing or ineligible content returns 404. Regression covers 403, 404, 429, 500 and 503 responses. |
+| Ads, cache and retention | Sponsored links mark outbound links with `rel="sponsored noopener noreferrer"`. `/ads.txt` publishes one authorized Google seller row or returns 404. Consent-related responses use private/no-store where applicable. Withdrawal returns 404 and removes articles from listings and search while retaining history. D09 still gates permanent removal and HTTP 410. |
+
+Live crawl/index checks depend on an approved production origin and host configuration and access to the site's verification tools. Existing approvals for regional consent, sponsorship and legal copy, live Google and social accounts, source verification, D09 retention and production cache/hosting remain in the [current dependency register](#u-consolidated-phase-0914-dependency-register).
+
+### Historical evidence
+
+| Recorded run | Full regression | Chromium workflows | Geometry checks |
+|---|---:|---:|---:|
+| Initial Phase 14 | 212 tests / 3,324 assertions | 8 | 35 |
+| Initial Phase 14.1 | 220 tests / 3,472 assertions | 9 | 42 |
+| Phase 14.1 configuration and Chromium follow-up | 220 tests / 3,491 assertions | 10 | 42 |
+
+The [115-item technical matrix](#phase-14-acceptance-matrix), [65-item owner checklist](#phase-14-owner-checklist) and [current Phase 09–14 dependency register](#u-consolidated-phase-0914-dependency-register) define the acceptance record.
+
 ## Phase 14.1 AdSense and reporting execution report
 
-**Phase 14.1 is partially complete.** The owner authorizes isolated work only. The proposal specifies Google AdSense as the primary ad network, Google Privacy & Messaging as the proposed CMP, vignettes disabled and read-only reporting. Additional networks are unapproved. Live ads, actual account connection, tracking and production activation stay disabled pending separate approval. Development migrations, live CMP validation, approved disclosures, publisher and site verification, and hosting remain open. Phase 14 remains partially complete. [Owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
+**Phase 14.1 was partially complete at handover.** The proposal specified Google AdSense as the primary ad network, Google Privacy & Messaging as the proposed CMP, vignettes disabled and read-only reporting. Additional networks were unapproved. Live ads, actual account connection, tracking and production activation stayed disabled. At the end of Phase 14.1 the development migration, live CMP validation, approved disclosures, publisher and site verification, and hosting were outstanding. [Owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
 
 | Area | Evidence and outstanding scope |
 |---|---|
 | Fresh baseline | Before changes, Laravel 13.45.0, PHP 8.5.13 and MySQL 8.4.9 were confirmed. The isolated baseline passed 212 tests and 3,324 assertions in 55.41 seconds. |
-| Development migration difference | A read-only inspection confirmed local `news_app_dev` at 22 migrations and 48 tables. Phase 14 applied `000119_extend_advertising_inventory` only in isolation. Development therefore lacks campaign naming, creative FK, priority, archive/version, eligibility index, article review hash and sidebar rows added by that migration. The dry run emitted only the expected additive SQL and inactive sidebar inserts. `000120_create_adsense_reporting_tables` is also pending in development. |
-| Isolated schema lifecycle | `news_app_test` rolled the new reporting migration back and reapplied it, 24 → 23 → 24 migrations and 52 → 48 → 52 physical tables. The populated ad configuration was preserved. A separate pre-Phase-14 fixture retained all legacy campaign values after applying `000119`, with its new index and restrictive creative FK confirmed. The reporting row identity index and restrictive connection FK were also confirmed. Development application of `000119` and `000120` remains pending target authorization and verified backup/recovery. [Reporting ERD](ERD.md#phase-141-adsense-reporting) |
+| Development migration difference at handover | A read-only inspection confirmed local `news_app_dev` at 22 migrations and 48 tables. The `000119_extend_advertising_inventory` dry run emitted the expected additive SQL and inactive sidebar inserts. Both `000119` and `000120_create_adsense_reporting_tables` were pending in development at the end of Phase 14.1. |
+| Isolated schema lifecycle | `news_app_test` rolled the new reporting migration back and reapplied it, 24 → 23 → 24 migrations and 52 → 48 → 52 physical tables. The populated ad configuration was preserved. A separate pre-Phase-14 fixture retained all legacy campaign values after applying `000119`, with its new index and restrictive creative FK confirmed. The reporting row identity index and restrictive connection FK were also confirmed. [Reporting ERD](ERD.md#phase-141-adsense-reporting) |
 | Serving contract | Existing eligibility and placement controls protect the trusted responsive display template. Google loading is scoped to approved publisher, site, placements, consent and CSP. The local browser uses a deterministic loopback script. A shared script promise, per-unit initialization guard, current viewport and failure fallback protect the article surface. |
 | CSP and consent | Public Google fixture pages use a scoped nonce, strict-dynamic and exact frame, image and connection origins. Administrative script CSP stays same-origin. The proposed Google Privacy & Messaging path uses synthetic browser events in isolated QA. The live consent contract continues to deny. Consent-dependent HTML stays private and no-store. Production resource inventory and Cloudflare behavior remain unverified. |
 | Vignette scope | Disabled by the owner proposal. Any future format or frequency verification requires separate authorization. [Google vignette guidance](https://support.google.com/adsense/answer/16531962) |
 | OAuth and keys | Fixed Google endpoints, readonly scope, S256 by default, single-use hashed state, verified administrator and session, exact callback, explicit account selection, and encrypted credentials. Disconnect supports local removal and separately authorized revocation. Browser authorization is exercised with an isolated token exchange. |
 | Synchronization | Manual bounded reports for date/unit with account timezone, provider currency, zero/missing separation and estimated earnings. Per-owner lock serializes refresh and sync. Rate-limit backoff and atomic upserts retain previously valid metrics on failure. No scheduled external reporting. [Provider contract](ADS_MANAGEMENT.md#phase-141-serving-and-reporting) |
 | Scope and files | Added `AdSenseServing`, `AdSenseConsent` and the `Advertising/Reporting` services, `AdSenseConnection` model and additive 000120 migration. Updated ad delivery, admin/public controllers and views, nonce/header middleware, one local JavaScript loader, environment defaults, isolated QA and linked project documents. |
-| Owner decisions and live dependencies | Confirm the development target and tested recovery arrangements. Approve regional consent, retention, disclosures and sponsor/sensitive-content eligibility. Separate authorization applies to actual Google account connection, live ads and tracking. Confirm publisher and site approval, the real CMP bootstrap, the CSP resource inventory, R2/CDN and production hosting under the applicable authorization. [Consolidated register](#u-consolidated-phase-0914-dependency-register) |
+| Owner decisions and live dependencies at handover | Development authorization and tested recovery arrangements were pending. Approve regional consent, retention, disclosures and sponsor/sensitive-content eligibility. Separate authorization applies to actual Google account connection, live ads and tracking. Confirm publisher and site approval, the real CMP bootstrap, the CSP resource inventory, R2/CDN and production hosting under the applicable authorization. [Current dependency register](#u-consolidated-phase-0914-dependency-register) |
 | Phase 15 | Technical SEO can proceed independently after separate authorization. Retain ads.txt, sponsored links, consent and provider gates as regression cases. |
 
 ### Phase 14.1 QA evidence
@@ -93,7 +138,7 @@ The candidate optimization reduced the consented-direct median from 41 to 21 que
 
 ### Phase 14 acceptance matrix
 
-The prompt's 115 test IDs are grouped by common evidence or dependency. The Phase 14.1 audit records **108 verified, 3 partial and 4 blocked**. Verified covers implemented and isolated-tested requirements. Google live transport and production acceptance require their own evidence.
+The 115 test IDs are grouped by common evidence or dependency. The reconciled matrix records **108 verified, 3 partial and 4 blocked**. Verification covers the implemented scope. Google live transport and production acceptance require their own evidence. See the [Phase 14.2 handover evidence](#phase-142-development-synchronization-and-handover).
 
 | IDs | Status | Evidence or dependency |
 |---|---|---|
@@ -112,15 +157,15 @@ The prompt's 115 test IDs are grouped by common evidence or dependency. The Phas
 | P14-T90–T99 | Verified | Isolated single-use state, encrypted credentials, redaction, typed rows, missing/zero semantics, currency/timezone, bounded upserts and backoff. Estimated earnings are labeled and unavailable finalized earnings are excluded. |
 | P14-T100–T107 | Verified | Scoped CSP, CSRF, RBAC, escaping, destination safety, redaction and real responsive browser runs |
 | P14-T108 | Partial | Implemented inventory, controls, preview, filtering, archive, review and preference actions exercised. Complete accessibility/browser and provider-action coverage remains open. |
-| P14-T109–T113 | Verified | Full automated regression including social, AI, research, publication events and retention preview |
+| P14-T109–T113 | Verified | Full isolated automated regression including frontend, CMS, media, social, AI, research, publication events and retention preview |
 | P14-T114 | Blocked, external configuration and provider approval | Live authorization, Google account/site approval, live CMP and regional policy validation, R2 delivery and production host verification are outstanding. |
 | P14-T115 | Partial | Phase 14 acceptance open |
 
 ### Phase 14 owner checklist
 
-The Phase 14.1 audit records **51 verified, 9 partial and 5 pending**. A checkmark covers the implemented scope with supporting local or isolated evidence. The separate 115-test acceptance matrix above retains its original test IDs.
+The reconciled checklist records **51 verified, 9 partial and 5 pending**. A checkmark covers the implemented scope with supporting local or isolated evidence. The separate 115-test acceptance matrix above retains its original test IDs.
 
-The original checklist audit used recorded Phase 14 artifacts. The current counts incorporate the fresh Phase 14.1 automated, browser and schema evidence above. A read-only development check reconfirmed master, Google serving and reporting OFF.
+The [historical run table](#historical-evidence) identifies earlier automated and browser results by phase. Phase 14.2 evidence is recorded in the [current handover](#phase-142-development-synchronization-and-handover).
 
 - [x] **1. Phase 13.1 baseline verification.** Recorded pre-change baseline passed 201 tests and 3,052 assertions.
 - [x] **2. Previous phase conditional acceptance.** The Phase 13.1 handover established independent readiness. The subsequent Phase 14 authorization allowed isolated work while outstanding live dependencies stayed open.
@@ -131,9 +176,9 @@ The original checklist audit used recorded Phase 14 artifacts. The current count
 - [x] **7. Multi-network architecture.** The registry and eligibility pipeline distinguish direct and AdSense inventory in isolation.
 - [x] **8. Secure ad-code import.** The canonical responsive template import rejects arbitrary markup, script and attributes.
 - [x] **9. Trusted advertisement rendering.** Owned direct templates and the inert AdSense fixture are verified.
-- [x] **10. Advertisement database and ERD.** Isolated rollback and reapply recorded 23 → 22 → 23 migrations and 48 tables. The creative foreign key is restrictive.
+- [x] **10. Advertisement database and ERD.** Phase 14.2 matched 24 applied migrations, 52 tables and 76 foreign keys in development and isolated QA after verified backup and recovery. The creative and report-history foreign keys are restrictive. [Physical schema and ERD](DATABASE.md#phase-142-verified-development-schema)
 - [x] **11. Centralized admin advertisement management.** Inventory, filters, edits, preview, archive and history were exercised.
-- [x] **12. Global advertisement ON/OFF.** Switch precedence was tested. The local master was read back as OFF during this audit.
+- [x] **12. Global advertisement ON/OFF.** Switch precedence was tested. The Phase 14.2 runtime check confirmed local master OFF.
 - [x] **13. Network-level ON/OFF.** Provider switch exclusions were tested in the isolated renderer.
 - [x] **14. Placement-level ON/OFF.** Per-placement eligibility and disabled rendering were tested with fixtures.
 - [x] **15. Individual advertisement ON/OFF.** Campaign activation, disablement and archival were tested.
@@ -175,14 +220,14 @@ The original checklist audit used recorded Phase 14 artifacts. The current count
 - [x] **51. Shared media protection.** Restricted creative foreign key and usage checks protect active and archived references.
 - [x] **52. Previous AI and social integration compatibility.** The automated regression covered AI, research and social distribution alongside publication and retention safeguards.
 - [ ] **53. All buttons and functions audit.** *Partial.* Core inventory, controls, preview, filtering, archive, review and preference actions passed. Full accessibility, browser and provider-action coverage remains open.
-- [ ] **54. Responsive and accessibility checks.** *Partial.* Thirty-five Chromium geometry checks and explicit form labels are verified. Assistive technology, physical devices and other browsers still need coverage.
-- [x] **55. Automated tests.** Recorded full regression passed 212 tests and 3,324 assertions. The proposal rerun passed 11 tests and 255 assertions.
-- [x] **56. Isolated end-to-end testing.** Recorded Chromium workflows used isolated MySQL, synthetic creatives and a local Laravel server.
-- [x] **57. Real browser testing.** Recorded Chromium 159 run passed eight workflows with zero unexpected errors or external requests.
+- [ ] **54. Responsive and accessibility checks.** *Partial.* Phase 14.2 Chromium passed 42 geometry checks across 320–1920 CSS pixels. Explicit labels and keyboard activation were exercised. Firefox, WebKit, physical devices and assistive technology still require coverage.
+- [x] **55. Automated tests.** The Phase 14.2 rerun passed 220 tests and 3,491 assertions. The [historical run table](#historical-evidence) records the initial and follow-up runs separately.
+- [x] **56. Isolated end-to-end testing.** Phase 14.2 Chromium used isolated MySQL, synthetic creatives and consent events, and a local Laravel server for reporting authorization, account selection, sync and disconnect.
+- [x] **57. Real browser testing.** Phase 14.2 Chromium passed 10 workflows and 42 geometry checks with zero unexpected HTTP failures, JavaScript errors or external requests.
 - [x] **58. Performance benchmarking.** Recorded 54 local navigations across six scenarios, including mobile, consent denial, slow creative and inert Google fixtures.
 - [ ] **59. Authorized live verification.** *Pending.* Publisher and site approvals, consent, host verification and explicit live authorization remain open.
 - [x] **60. Systematic debugging and bug fixing.** Corrected record authorization order, seeding assertions, responsive form labels, QA rate-limit isolation and candidate query overhead.
-- [x] **61. Full previous phase regression.** Recorded automated regression passed with zero failures, errors or skips.
+- [x] **61. Full previous phase regression.** The Phase 14.2 isolated rerun passed 220 tests and 3,491 assertions across the implemented phase scope.
 - [x] **62. cPanel compatibility planning.** The [cPanel preflight](DEPLOYMENT.md#phase-14-advertising-preflight) documents runtime, backup, migration, cache and activation requirements.
 - [x] **63. Documentation synchronization.** Advertising guide, execution report, roadmap, change record and affected technical documentation are synchronized.
 - [x] **64. Consolidated dependency register.** The [Phase 09–14 register](#u-consolidated-phase-0914-dependency-register) records outstanding approvals and verification.
@@ -475,11 +520,13 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 ### U. Consolidated Phase 09–14 dependency register
 
+This is the current dependency register for Phases 09–14. It supersedes the earlier phase snapshots.
+
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
 | R2 private/public buckets and CDN lifecycle | External configuration and live verification pending | Approve credentials, access, HTTPS CDN and actual lifecycle tests | 09 |
 | AI credentials, capabilities, live billing and fallback | External configuration and cost/privacy authorization pending | Select approved model pair, verify encrypted credentials, budgets and capabilities, separately approve paid retry/fallback | 10–12 |
-| Approved feeds/search and fact-checking | Live source scope and verified model review pending | Approve sources/access and evaluate against live evidence under bounded authorization | 11–12 |
+| Authentic news feeds, search and live fact-checking | Publisher, live retrieval and independent corroboration pending | Approve verified publisher identities, terms, feeds/search access, and bounded independent live corroboration | 11–12 |
 | Long-tail duplicate detection | Independent scope is partial | Review measured limitations in the Phase 12.2 evaluation and collect more adjudicated cases | 12.2 |
 | AI image generation, rights and ingest | Implementation/live provider and storage dependencies remain | Select approved model, cost, rights and verified media operation | 10–12 |
 | Automated production publication | Host and activation authorization pending | Verify operational gates before separate production start | 12 |
@@ -497,8 +544,7 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 | Google publisher/site/ads.txt | External account and site approval pending. Inert identifier/preview and gated seller/meta supported. | Confirm approved publisher, site ownership, site-review receipt, seller authorization and root host verification. | 14 |
 | Google CMP and display activation | Google AdSense is primary and Google Privacy & Messaging is proposed. The controlled loader, isolated CMP fixture and CSP contract are implemented. Live ads and vignettes remain disabled. | Approve regional policy, then verify the deployed CMP, five placements and production resource requirements under separate live authorization. | 14–14.1 |
 | AdSense reporting | The owner requests read-only reporting. Isolated OAuth, encrypted grants, typed reports and manual synchronization are implemented. Actual account connection is disabled. | Obtain live authorization and verify dedicated OAuth credentials, exact callback, approved account and readonly scope. | 14.1 |
-| Development advertising schema | Owner authorization and backup/recovery evidence pending. Isolated MySQL verified 000119 and 000120. | Confirm the local development target and recovery plan. Apply only the approved pending migrations and verify existing data. | 14–14.1 |
-| Advertising privacy and production acceptance | Policy and host verification pending | Approve preferences and disclosure, verify cPanel, consent-specific cache bypass, production CSP, rollback/recovery and live field performance. | 14 |
+| Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
 
 ### V. Phase 13 acceptance matrix
@@ -980,7 +1026,7 @@ Composer validate --strict/platform requirements/audit and npm audit exit0; no d
 
 QA rows, synthetic pixel and temporary login/state files removed; loopback8012 stopped. Final development counts users/articles/media/settings/providers/AI runs/research/automation/retention/publication events0; pages17/locales2. Automation master, AI/source live gates, publication and destructive retention gates all OFF/false. R2 NOT CONFIGURED. Actual .env/APP_KEY, global queue and design references untouched. Existing local services were not shut down.
 
-See the current [consolidated dependency register](#consolidated-phase-0912-dependency-register).
+See the current [consolidated dependency register](#u-consolidated-phase-0914-dependency-register).
 
 ### File modification report and reproducibility
 
@@ -1137,6 +1183,8 @@ Final source review additionally rejects common credential-bearing query paramet
 No failing check was hidden and no security/editorial requirement was weakened. No unresolved high-severity defect was observed in the implemented isolated scope; external/live/production limitations remain explicit.
 
 ### Consolidated outstanding dependency register — Phases09,10,11
+
+Historical Phase 11 snapshot. See the [current Phase 09–14 dependency register](#u-consolidated-phase-0914-dependency-register) for current status.
 
 | Phase / requirement | Classification | Required configuration/action |
 |---|---|---|

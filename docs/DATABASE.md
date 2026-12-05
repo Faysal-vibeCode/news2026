@@ -1,10 +1,14 @@
 # Database Design & Data Dictionary
 
+## Phase 14.2 verified development schema
+
+Local `news_app_dev` and isolated `news_app_test` each have 24 applied migrations and 52 InnoDB tables. Phase 14.2 applied `000119` and `000120` to development in batch 10 after a verified restore. All 91 pre-existing records matched, and 76 foreign-key relationships passed orphan checks on both schemas. The two new sidebar placements are inactive, and the four reporting tables and campaign inventory are empty. [Recovery and comparison evidence](TESTING.md#phase-142-development-synchronization-and-handover) · [Advertising and reporting ERD](ERD.md#phase-142-physical-verification)
+
 ## Phase 14.1 AdSense reporting
 
 Migration `2026_12_05_000120_create_adsense_reporting_tables` adds `adsense_connections`, `adsense_oauth_attempts`, `adsense_report_rows` and `adsense_report_runs`. An administrator owns one connection. Encrypted credentials and hashed state are separate from provider rows and synchronization history. The unique report identity includes connection, account, date, ad unit, currency and reporting timezone. [Reporting ERD](ERD.md#phase-141-adsense-reporting)
 
-Development remained at 22 migrations and 48 tables. The earlier `000119_extend_advertising_inventory` and new reporting migration are pending there. The isolated environment reapplied `000120` and returned to 24 migrations and 52 tables, retaining the populated ad configuration probe.
+At the end of Phase 14.1, development had 22 migrations and 48 tables, with `000119_extend_advertising_inventory` and `000120_create_adsense_reporting_tables` pending. The isolated environment reapplied `000120` and returned to 24 migrations and 52 tables, retaining the populated ad configuration probe.
 
 ## Phase 14 advertising (2026-12-05)
 

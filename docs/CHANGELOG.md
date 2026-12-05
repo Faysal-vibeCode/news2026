@@ -1,10 +1,14 @@
 # Project Changelog & Decision Record
 
+## Phase 14.2 development synchronization and handover (2026-12-05)
+
+Verified and restored the local development backup in a separate MySQL instance. Applied the two approved migrations, preserved all 91 existing records and matched development and isolated testing at 24 migrations and 52 tables. Fresh QA passed 220 tests with 3,491 assertions and 10 Chromium workflows with 42 geometry checks. Reconciled the existing acceptance records. Phase 14 remains partially complete, and Phase 15 is ready for separate authorization. [Phase 14.2 report](TESTING.md#phase-142-development-synchronization-and-handover)
+
 ## Phase 14.1 AdSense and reporting (2026-12-05)
 
 Recorded the owner's isolated configuration proposal in Advertising Controls. Added synthetic Google Privacy & Messaging consent handling in isolated fixtures and kept fixture reporting authorization on the loopback origin. Vignettes are disabled and no additional networks are approved. Live ads, actual account connection, tracking and production activation remain disabled pending separate approval. [Owner configuration proposal](ADS_MANAGEMENT.md#owner-configuration-proposal)
 
-Added the gated AdSense display loader, consent boundary and public nonce policy, plus read-only OAuth, encrypted tokens, validated report rows, manual synchronization and admin reporting. Isolated migration lifecycle checks preserved an existing ad configuration. Live operations and development migrations remain gated. [Verification report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
+Added the gated AdSense display loader, consent boundary and public nonce policy, plus read-only OAuth, encrypted tokens, validated report rows, manual synchronization and admin reporting. Isolated migration lifecycle checks preserved an existing ad configuration. Live operations were gated and both development migrations were pending at handover. [Historical verification report](TESTING.md#phase-141-adsense-and-reporting-execution-report)
 
 ## Phase 14 advertising (2026-12-05)
 

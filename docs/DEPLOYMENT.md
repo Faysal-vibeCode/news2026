@@ -1,8 +1,10 @@
 # cPanel Production Deployment Runbook
 
-## Phase 14.1 data and activation preflight
+## Phase 14.2 development schema preflight
 
-Confirm the owner-approved local database target and a verified backup and restore plan before applying the pending `000119_extend_advertising_inventory` migration. Before the approved local change, confirm `APP_ENV=local` and the active MySQL connection points to `news_app_dev`. Review `migrate --pretend` for each exact migration path. Apply the approved migrations in order, first `000119` and then `000120_create_adsense_reporting_tables`. Verify columns, indexes, foreign keys, retained records and local regression. Deployment and database changes on production remain separately authorized.
+The two approved migrations were applied locally after verifying `APP_ENV=local`, the effective loopback `news_app_dev` connection, the exact `migrate --pretend` plan and a restore on a separate MySQL instance. The post-check matched the isolated testing schema and retained all existing records. Production changes require separate authorization and host-specific validation of recovery, CSP resources, cache bypass and provider access. [Execution and recovery procedure](TESTING.md#phase-142-development-synchronization-and-handover)
+
+## Phase 14.1 activation preflight
 
 Keep `ADSENSE_SERVING_ENABLED`, `ADSENSE_CSP_REVIEWED` and `ADSENSE_REPORTING_ENABLED` false. The owner proposes Google Privacy & Messaging for isolated implementation, with vignettes disabled. Separately authorized live verification requires an approved publisher and origin, verified placements, approved regional consent and disclosures, verification of the CMP initialization sequence, and explicit resource origins checked on the host. Live read-only reporting requires a dedicated Google project and client with the exact registered HTTPS callback. Verify the hosting access log omits callback query parameters and the production cache store shares reporting locks across web workers. [Provider requirements](ADS_MANAGEMENT.md#phase-141-serving-and-reporting) · [CMP deployment dependency](ADS_MANAGEMENT.md#consent-and-cache)
 

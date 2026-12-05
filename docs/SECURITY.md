@@ -1,5 +1,9 @@
 # Security, Privacy & Trust Boundaries
 
+## Phase 14.2 recovery and activation controls
+
+The restricted development backup was restored into a separate loopback MySQL instance with foreign-key checks enabled. Record fingerprints and relationships matched and the existing application key was preserved. Isolated regression exercised RBAC and CSRF, deny-by-default CMP, scoped script CSP, session-bound OAuth, hidden encrypted reporting credentials and bounded synchronization. Live privacy policy, Google CMP deployment, production CSP resource origins and hosting verification remain open. [Local evidence and outstanding dependencies](TESTING.md#phase-142-development-synchronization-and-handover)
+
 ## Phase 14.1 provider and OAuth controls
 
 Google rendering requires an authorized origin, publisher, placement, CMP decision and explicit CSP configuration. The public nonce policy is scoped to eligible pages. Reporting uses administrator- and session-bound hashed state, single-use attempts, optional S256 PKCE enabled by default, scope validation, encrypted tokens, owner-scoped reports and credential-free audit history. The reporting client uses fixed TLS endpoints with redirects disabled. [Security boundaries](ADS_MANAGEMENT.md#phase-141-serving-and-reporting)

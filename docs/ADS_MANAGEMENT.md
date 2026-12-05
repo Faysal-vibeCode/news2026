@@ -1,5 +1,9 @@
 # Advertising Management
 
+## Phase 14.2 development handover
+
+Approved development migrations are applied. All stored placements are inactive, and campaign and reporting tables are empty. The proposal uses Google AdSense, Google Privacy & Messaging, vignettes OFF and read-only reporting. Live ads, actual reporting authorization, tracking and production activation require separate approval. The live consent contract denies by default pending approved CMP deployment and regional validation. [Handover and runtime verification](TESTING.md#phase-142-development-synchronization-and-handover)
+
 ## Phase 14.1 serving and reporting
 
 The public renderer uses the existing campaign registry and editorial eligibility checks. The Google template accepts only validated publisher and unit IDs and the canonical HTTPS loader. One script promise is shared per document. An eligible unit mounts at most once, and viewport checks occur before the unit initializes. The isolated browser substitutes a loopback script that records initialization without contacting Google. Loader errors remove the unusable unit. [Responsive display behavior](https://support.google.com/adsense/answer/9183362)
