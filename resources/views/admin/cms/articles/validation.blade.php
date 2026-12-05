@@ -4,6 +4,16 @@
 <section class="admin-card p-3 p-lg-4 admin-ai-detail">
 <h1 class="h4">Exact Revision Validation</h1>
 <p>Article #{{ $article->id }} · revision #{{ $article->current_revision_id }}. Literal checks and AI opinions are advisory. Inspect original evidence for every material segment, including names, locations, attribution, metadata and translations.</p>
+@if ($qualityWarnings !== [])
+<p class="mb-1"><strong>Editorial quality warnings</strong> · Review these alongside the exact-revision evidence.</p>
+<ul>
+    @foreach ($qualityWarnings as $locale => $warnings)
+        @foreach ($warnings as $warning)
+        <li>{{ $locale }} · {{ $warning }}</li>
+        @endforeach
+    @endforeach
+</ul>
+@endif
 <a class="btn btn-outline-dark mb-3" href="{{ route('admin.articles.edit',$article) }}">Return to Article</a>
 <form method="POST" action="{{ route('admin.articles.validation.action',[$article,'analyze']) }}">@csrf<input type="hidden" name="revision_id" value="{{ $article->current_revision_id }}"><label class="form-check admin-check"><input type="checkbox" name="confirm" value="yes" required><span>Analyze this exact revision and current duplicate candidates</span></label><button class="btn btn-outline-dark">Analyze Current Revision</button></form>
 @if($check)

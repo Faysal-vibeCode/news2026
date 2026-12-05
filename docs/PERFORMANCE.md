@@ -1,5 +1,7 @@
 # Performance & Global Delivery
 
+Phase 16 uses the existing MySQL, Blade and asset pipeline. The browser report compares matched cold-navigation samples. Production latency and field INP remain pending Phase 18 verification. [Measured evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 14.1 AdSense lab comparison
 
 The existing Direct Banner benchmark remains the comparison baseline. The isolated Google loader verifies one script load per document, duplicate initialization protection and blocked-resource resilience with local fixtures. Ads OFF and denied consent exclude provider initialization. Production CDN behavior, field INP and live provider performance require separate validation. [Phase 14.1 test evidence](TESTING.md#phase-141-adsense-and-reporting-execution-report)

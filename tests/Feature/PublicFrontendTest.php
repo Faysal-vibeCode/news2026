@@ -280,6 +280,7 @@ class PublicFrontendTest extends TestCase
             'article_id' => $article->id,
             'publisher_name' => 'Harbor Wire',
             'url' => 'https://example.test/harbor-wire',
+            'verification_status' => VerificationStatus::Verified,
             'evidence_excerpt' => 'PRIVATE EVIDENCE EXCERPT',
             'verification_notes' => 'PRIVATE VERIFICATION NOTE',
         ]);

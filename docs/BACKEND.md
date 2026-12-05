@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+Phase 16 adds private advisory warnings to existing exact-revision validation. The checks read saved draft fields and public link destinations. The public search query ranks a verified localized headline, summary and category without altering editorial state or publication eligibility. [Phase 16 checks](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15 URL and discovery endpoints
 
 Phase 15.1 revalidates discovery parent records, excludes invalid correction timestamps and separates RSS from the session locale. Published-state and locale lookups drive managed menu and language destinations. Category saves invalidate that public menu cache after commit. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)

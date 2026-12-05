@@ -1,8 +1,86 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 16 advanced search and editorial quality
+
+**PHASE 16 — PARTIALLY COMPLETE.** The owner authorized Phase 16 in `E:\news new`. The local stack is Laravel 13.45.0, PHP 8.5.13, MySQL 8.4.9 and the existing Blade, Bootstrap and jQuery frontend. Phase 15.1 was accepted for isolated technical SEO. Its production origin, crawler policy and account-level verification remain open. Phase 17 has not started. [Implementation and official references](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
+### Optimization and editorial evidence
+
+| Requirement | Existing implementation | Correction | Evidence and status |
+|---|---|---|---|
+| AEO and article clarity | Published summaries, sanitized body and exact-revision claim review | Warn on missing or repeated lead copy and skipped heading levels. Keep the direct explanation in visible copy. | Saved-copy warnings and page rendering passed with fixtures. Factual accuracy, original reporting, uncertainty, language quality and factual context require human assessment. FAQ markup requires suitable approved content. |
+| AIO, GEO and provenance | Server-rendered articles, configured canonicals, source rows and AI-origin disclosure | Publish only verified publisher references that pass URL validation. Base citations on the same links visible to readers. | The browser with JavaScript disabled read article content. HTTP assertions excluded pending sources, protected paths, credential-bearing URLs, evidence excerpts and drafts. Live retrieval and citations remain unmeasured. |
+| Semantic SEO and links | Localized articles, category taxonomy and existing duplicate safeguards | Search verified titles and summaries plus active localized category labels. Advisory checks generic link text and the first 20 distinct internal destinations using local data. | Localized ranking, heading/link fixtures and a browser link crawl passed. Entity names, category description quality and other editor-authored links require editorial assessment. |
+| E-E-A-T and editorial trust | Stored byline, conditional publisher identity, verified dates, corrections and human endorsement | Keep provenance visible. Advise on source attribution and featured-image alt text in the existing editorial screen. | Rendered author, chronology, AI-origin and missing-identity cases plus unchanged revision hash and approval regressions. Publisher identity and production policy copy await approval. |
+| SXO and search | Eligibility, noindex, navigation, language choice and consent | Rank by exact, prefix or partial headline, then summary and active category. Break ties by recency and stable ID. Preserve locale and normalized query on subsequent pages. | MySQL corpus, pagination and browser journeys passed. Relevance across a real newsroom archive and search satisfaction remain unmeasured. |
+| Structured data | `NewsArticle`, `BlogPosting` and `BreadcrumbList` | Add matching absolute `url`, `inLanguage`, eligible `articleSection` and public `citation`. | Parsed article JSON-LD and public breadcrumbs. Private evidence and invented reviewer or publisher identities are excluded. |
+| Crawler and preview controls | Environment-aware robots, noindex, route protections and canonical Host | Preserve the approved behavior and document owner decisions for search, retrieval and training. | Local crawler and host regressions passed. D10, deployed robots, site ownership and live indexing remain open. |
+
+The private warnings use saved copy and local queries. The fixture caught repeated lead copy, a skipped level, generic link text and an unavailable destination. Sources and alt text are inspected as advisory input. Running the check left the saved snapshot, lock and content hash intact. The existing evidence-bound AI draft and factual advisory flows remain the available AI controls. Standalone SEO rewrite, translation-quality scoring and semantic fact-checking are outside this implementation. The full regression exercises unsupported claims, malicious input, independent endorsement and exact-revision invalidation through existing workflows. No provider was called.
+
+### Search relevance and browser evaluation
+
+All 17 synthetic English and Bengali corpus cases matched their expected status and ordered headlines. The fixture recorded zero incorrect results and zero missing expected results, with HTTP kernel measurements of 5.1–22.4 ms. A separate 13-result case verified the localized second page and normalized pagination links. These deterministic cases evaluate literal relevance and eligibility on MySQL, with no production archive or field sample.
+
+| Query cases | Expected | Observed |
+|---|---|---|
+| `Bridge renewal`, repeated spaces, `renewal` | Exact and prefix matches lead. Substrings rank ahead of summary and category. Recency breaks ties. | Expected ordered lists matched. |
+| `renewal timeline`, `committee considered`, `hearing` | Select the relevant partial headline or summary. | Each returned its expected story. |
+| `সেতু` in Bengali and English | Return the verified Bengali item in Bengali. Exclude it from English. | One Bengali match and zero English matches. |
+| `Pending notice`, `Withdrawn update`, `Future update`, `Expired update`, `Unverified headline`, `absent topic` | Return an empty eligible result list. | All six lists were empty. |
+| `100%`, 121 characters, array query | Match the literal percent sign. Reject the oversized and array inputs with 422. | One literal match and both 422 responses. |
+
+Chromium 159.0.8154.6 at `http://127.0.0.1:8014` passed nine workflows. It exercised the home, category, article, blog, About, search, paginated listing and Bengali article. It also exercised the SEO settings/media modal and saved exact-revision validation form, scoped editor access, guest rejection, consent privacy and real CSRF rejection. Public templates passed 104 geometry checks at 320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1366, 1440 and 1920 CSS pixels. Four admin checks at 375 and 1440 pixels passed. The link crawl checked 29 same-origin destinations, and eight public URLs rendered with JavaScript disabled and a crawler user agent. There were zero page exceptions, external requests or HTTP 5xx responses. Desktop article, 375-pixel translation and editorial review screenshots are private under `storage/app/phase16/`. Chromium was the browser used. Physical devices and other engines were outside the run. The QA listener, synthetic records and login-state files were removed.
+
+### Laboratory performance and database preservation
+
+Each baseline and current result is the median of three fresh desktop Chromium navigations per route, with identical isolated data for the paired measurement. Six requests and zero CLS were recorded per route in both runs. HTML size is the response body. The article query count was 18, 19 and 19 after the change. This small run establishes the observed difference, with causality and production load unresolved. INP and field traffic were unavailable.
+
+| Route | Queries before → after | HTML bytes before → after | TTFB ms before → after | Response ms before → after | LCP ms before → after |
+|---|---:|---:|---:|---:|---:|
+| Home | 27 → 27 | 9,538 → 9,538 | 78.0 → 93.3 | 136.5 → 120.7 | 136 → 164 |
+| Category | 17 → 17 | 6,644 → 6,644 | 57.0 → 47.4 | 91.7 → 98.8 | 120 → 104 |
+| News article | 18 → 19 | 7,623 → 7,732 | 58.1 → 53.8 | 107.6 → 104.1 | 108 → 112 |
+| Search | 16 → 16 | 6,886 → 6,886 | 61.4 → 57.9 | 112.2 → 87.9 | 144 → 116 |
+
+Development and isolated testing use separate MySQL databases. Both schemas have 24 applied migrations, 52 tables and 76 foreign keys with zero orphan relationships. The Phase 14.2 comparison matched all 91 original development record fingerprints and the saved application-key fingerprint. The schema and ERD require no change.
+
+### Defects, acceptance and security regression
+
+The clean baseline passed 232 tests with 3,616 assertions in 57.213 seconds. The final isolated MySQL suite passed 236 tests with 3,691 assertions in 57.659 seconds, with zero failures, errors or skips. The focused search, editorial and public regression passed 38 tests with 507 assertions. The full suite covers authentication, CMS, exact publication review, research, automation, media, retention, social, ads, consent and Phase 15 SEO. Changed PHP syntax, scoped Pint, Composer validation, platform requirements, locked advisory audit, route listing, migration status, Blade compilation and route compilation passed. Private evidence includes the baseline and final JUnit files, per-query results, browser results and paired timing samples.
+
+| Defect | Root cause | Correction and retest |
+|---|---|---|
+| A newer weaker match displaced an exact headline | All matching results used publication order | Explicit relevance ranks and deterministic tie-breaks. The ordered fixture matched all tiers. |
+| Pagination carried unrelated query input and could lose the active language | Search reused the raw request query | Keep normalized `q` and the resolved locale only. The subsequent Bengali page and out-of-range 404 passed. |
+| Legacy source rows could expose unverified or unsafe links | Public rendering read source rows without an explicit verification filter | Require verification, a real publisher label and safe HTTPS. Reader/crawler HTML and JSON-LD agreed and private fixture markers were absent. |
+| The private review gave no feedback about copy structure or links | Existing review focused on claim evidence and lifecycle gates | Add read-only warnings inside the authorized screen. Actual form, authorization and exact-revision assertions passed. |
+
+| Acceptance items | Result | Evidence and limitation |
+|---|---|---|
+| P16-T01–T08 | Isolated pass for technical checks. Editorial acceptance is partial. | Headline/summary rendering, exact-review tests and heading warnings. Approve factual summaries, context and any genuine FAQ copy through editorial review. |
+| P16-T09–T18 | Isolated pass | SSR with JavaScript disabled, approved-source rendering, chronology, private evidence and ineligible content coverage. Live retrieval remains unverified. |
+| P16-T19–T26 | Isolated pass for managed routes and relationships. Editorial acceptance is partial. | Locale and category precision, bounded contextual link checks and the previous duplicate safeguards. Entity and description accuracy require review of actual articles. |
+| P16-T27–T36 | Isolated pass for implemented safeguards. Production identity and editorial acceptance remain open. | Actual fixture byline, conditional publisher, no generated reviewer, approved About fixture, correction dates, AI-origin marker, high-risk review and exact revisions. |
+| P16-T37–T48 | Isolated pass | Ordered relevance, both locales, malformed and oversized query handling, excluded articles, pagination, locale switching, advertising and consent regressions. |
+| P16-T49–T58 | Isolated pass. D10 and deployed behavior remain pending. | JSON-LD matches public fields. Test and browser cover private exclusions, robots, noindex and canonical-host safeguards. |
+| P16-T59–T68 | Isolated pass for existing AI and security workflows | Evidence-bound request and response validation, exact revisions and live AI gates. Existing prompt-injection and unsafe-rich-text cases, bound search, real CSRF 419, role checks and private-source tests ran. |
+| P16-T69–T80 | Isolated pass for implemented controls and regression. Editorial and production acceptance remain partial. | Metadata, XML and RSS, redirects, locales, responsive controls, search corpus, private advisory, schema and documentation verification. Actual journalism, field performance and live provider behavior remain unevaluated. |
+
+### Changed files and handover
+
+| Action | Files |
+|---|---|
+| Created | `app/Services/EditorialContentQuality.php`, `app/Support/PublicSource.php`, `tests/Feature/AdvancedSearchOptimizationTest.php` |
+| Modified runtime and views | `app/Http/Controllers/Admin/EditorialValidationController.php`, `app/Http/Controllers/Public/SearchController.php`, `app/Http/Requests/Admin/Cms/SaveArticleRequest.php`, `app/Services/PublicContentResolverService.php`, `app/Support/PublicArticlePresenter.php`, `resources/views/admin/cms/articles/validation.blade.php` |
+| Modified tests | `tests/Feature/EditorialValidationTest.php`, `tests/Feature/PublicFrontendTest.php` |
+| Modified documentation | `README.md`, `docs/AI_ENGINE.md`, `docs/ARCHITECTURE.md`, `docs/BACKEND.md`, `docs/CHANGELOG.md`, `docs/DATABASE.md`, `docs/DEPLOYMENT.md`, `docs/EDITORIAL_POLICY.md`, `docs/FRONTEND.md`, `docs/PERFORMANCE.md`, `docs/SEARCH_OPTIMIZATION.md`, `docs/SECURITY.md`, `docs/SEO.md`, `docs/TASKS.md`, `docs/TESTING.md`, `docs/UI_UX.md` |
+
+Production cPanel, Cloudflare and CDN checks, publisher and policy approval, D09 and D10, authorized search-console access and verification of live crawl, indexing and AI citations remain in the [consolidated Phase 09–16 dependency register](#u-consolidated-phase-0914-dependency-register). Phase 17 is ready for separate authorization for Google News eligibility, News XML sitemap, Discover, international search and reciprocal hreflang work. Production publisher and crawler decisions still govern those deployment checks.
+
 ## Phase 15.1 technical SEO completeness audit
 
-The local audit applies the 55-item owner inventory. Phase 15 overall remains partial pending live origin, Search Console and policy verification. Phase 16 remains ready for separate authorization and has not started. Google News sitemap and reciprocal hreflang remain Phase 17 work.
+The local audit applies the 55-item owner inventory. Phase 15 overall remains partial pending live origin, Search Console and policy verification. Google News sitemap and reciprocal hreflang remain Phase 17 work.
 
 | Baseline | Fresh Phase 15.1 result |
 |---|---|
@@ -85,7 +163,7 @@ The local audit applies the 55-item owner inventory. Phase 15 overall remains pa
 
 ## Phase 15 technical SEO
 
-Phase 15 implements the independently authorized local technical SEO scope. Live crawl, indexing and production acceptance remain open, and Phase 16 has not started. The separately referenced Master Implementation Prompt was unavailable. Implementation follows the supplied technical priorities and project documentation, which assigns RSS to Phase 15.
+Phase 15 implements the independently authorized local technical SEO scope. Live crawl, indexing and production acceptance remain open. The separately referenced Master Implementation Prompt was unavailable. Implementation follows the supplied technical priorities and project documentation, which assigns RSS to Phase 15.
 
 | Pre-change check | Verified basis |
 |---|---|
@@ -619,7 +697,7 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 ### U. Consolidated Phase 09–14 dependency register
 
-This is the current dependency register for Phases 09–15. Earlier phase registers are historical snapshots.
+This is the current dependency register for Phases 09–16. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -646,7 +724,9 @@ This is the current dependency register for Phases 09–15. Earlier phase regist
 | Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
 | cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
 | Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the canonical Host, actual trusted proxies, HTTPS, rewrite/cache behavior and discovery endpoints. Supply the verified publisher name and verify Search Console ownership before authorized submission. | 15–15.1 |
-| D10 crawler policy and Phase 17 discovery | Owner crawler policy and later implementation pending | Approve AI crawler directives. Verify eligible Google News sitemap and reciprocal hreflang under Phase 17 authorization. | 15/17 |
+| D10 crawler policy | Owner decision pending. The existing robots behavior and non-production indexing protections are in place. | Decide access by crawler purpose, including search and training. Verify authorized directives at the deployed origin. | 15–16 |
+| AI search visibility, search-console reporting and publisher trust | Production origin, verified site ownership, approved identities and editorial content, and live observation pending | Verify Google Search Console and Bing Webmaster Tools access and available reports. Approve publisher, author and policy copy. Audit deployed, eligible pages and actual evidence under separate authorization. | 16 |
+| Phase 17 discovery | Separate authorization pending | Implement and verify the Google News sitemap, reciprocal hreflang and Discover preparation under the approved Phase 17 scope. | 17 |
 
 ### V. Phase 13 acceptance matrix
 

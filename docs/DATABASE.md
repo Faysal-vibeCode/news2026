@@ -1,5 +1,9 @@
 # Database Design & Data Dictionary
 
+## Phase 16 schema verification
+
+The search and editorial changes reuse existing article, translation, category, source, media and revision relationships. The phase requires no migration or ERD change. [Development and isolated verification](TESTING.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15.1 SEO database verification
 
 The audit reused the article, translation, page, category, settings, navigation and redirect entities. Development and isolated testing matched at 24 migrations, 52 physical tables and 76 foreign keys with zero detected orphan relationships. The ERD requires no update. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)

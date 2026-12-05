@@ -1,5 +1,7 @@
 # System Architecture
 
+Phase 16 reuses the public eligibility resolver for ranked MySQL search, verified SSR citations and internal link checks. Editorial quality warnings are computed on the authorized working revision separately from stored factual assessment and approval. [Architecture and evidence](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15 SEO architecture
 
 `PublicUrl` centralizes the configured origin, locale query, canonical override validation and pagination URLs. The discovery controller reads public editorial state and emits XML in bounded groups. Renderer and discovery share URL rules and publication eligibility. Stored redirects are checked against the live public destination before response. No schema change or indexing service is required. [Technical SEO](SEO.md#phase-15-technical-seo)

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ArticleContentType;
 use App\Enums\PageStatus;
 use App\Models\Article;
+use App\Models\ArticleTranslation;
 use App\Models\Category;
 use App\Models\Page;
 use App\Support\InputSanitizer;
@@ -61,7 +62,7 @@ class PublicContentResolverService
                     $query->where('locale', $locale)->with('ogImage');
                 },
                 'sources' => function ($query): void {
-                    $query->select(['id', 'article_id', 'url', 'publisher_name', 'source_type', 'source_published_at']);
+                    $query->where('verification_status', 'verified')->orderBy('id')->select(['id', 'article_id', 'url', 'publisher_name']);
                 },
             ])
             ->first();
@@ -265,20 +266,34 @@ class PublicContentResolverService
 
     public function searchPublishedArticles(string $locale, string $term, int $perPage = 12): LengthAwarePaginator
     {
-        $escaped = addcslashes($term, '\\%_');
+        $literal = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $contains = '%'.$literal.'%';
+        $headline = "article_translations.headline LIKE ? ESCAPE '!'";
+        $summary = "article_translations.summary LIKE ? ESCAPE '!'";
+        $category = "search_category.is_active = 1 AND search_label.is_active = 1 AND search_label.name LIKE ? ESCAPE '!'";
+        $matches = ArticleTranslation::query()
+            ->join('articles as search_articles', 'search_articles.id', '=', 'article_translations.article_id')
+            ->leftJoin('categories as search_category', 'search_category.id', '=', 'search_articles.category_id')
+            ->leftJoin('category_translations as search_label', function ($join) use ($locale) {
+                $join->on('search_label.category_id', '=', 'search_category.id')->where('search_label.locale', $locale);
+            })
+            ->where('article_translations.locale', $locale)
+            ->where('article_translations.verification_status', 'verified')
+            ->where(fn ($query) => $query->whereRaw($headline, [$contains])
+                ->orWhereRaw($summary, [$contains])
+                ->orWhereRaw($category, [$contains]))
+            ->select('article_translations.article_id')
+            ->selectRaw(
+                "CASE WHEN article_translations.headline = ? THEN 0 WHEN {$headline} THEN 1 WHEN {$headline} THEN 2 WHEN {$summary} THEN 3 ELSE 4 END AS relevance",
+                [$term, $literal.'%', $contains, $contains]
+            );
 
         return $this->listingQuery($locale)
-            ->whereHas('translations', function (Builder $query) use ($locale, $escaped): void {
-                $query->where('locale', $locale)
-                    ->where(function (Builder $inner) use ($escaped): void {
-                        $inner->where('headline', 'like', '%'.$escaped.'%')
-                            ->orWhere('summary', 'like', '%'.$escaped.'%');
-                    });
-            })
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
-            ->paginate($this->boundPerPage($perPage))
-            ->withQueryString();
+            ->joinSub($matches, 'search_match', 'search_match.article_id', '=', 'articles.id')
+            ->orderBy('search_match.relevance')
+            ->orderByDesc('articles.published_at')
+            ->orderByDesc('articles.id')
+            ->paginate($this->boundPerPage($perPage));
     }
 
     public function findActiveCategoryBySlug(string $locale, string $slug): ?Category

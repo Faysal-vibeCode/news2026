@@ -1,5 +1,7 @@
 # AI News Generation Engine
 
+Phase 16 uses the existing evidence-bound draft generation and exact-revision factual advisory for AI-assisted optimization. Human editors apply changes to the unpublished working revision and obtain renewed approval for material edits. The quality warnings run without provider requests and preserve live-request gates, budgets and exact-revision verification. [Editorial quality scope](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 13 social distribution (2026-12-05)
 
 Phase 13 consumes public CMS events and sends approved article text and links without an AI call. Existing AI, image generation and source retrieval approval gates apply independently. Telegram photo mode uses previously approved public media.

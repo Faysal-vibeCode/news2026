@@ -1,5 +1,7 @@
 # cPanel Production Deployment Runbook
 
+Phase 16 measurement requires the approved HTTPS property and authorized Google Search Console and Bing Webmaster Tools access. Review the actual reports, D10 crawler and grounding choices, proxy behavior and cache boundaries. Report citations, referrals and search traffic separately. [Measurement readiness](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15 production SEO verification
 
 Set the owner-approved HTTPS origin in `APP_URL`. Set `SEO_PUBLISHER_NAME` after verifying the publisher's public identity. Confirm PHP XMLWriter and the public rewrite rules, verify dynamic robots and sitemap/RSS content on the live host, and keep staging authentication and noindex headers active. Validate Search Console ownership and submit the sitemap only after the owner authorizes live verification. [Technical SEO](SEO.md#phase-15-technical-seo)

@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Support\CmsContent;
 use App\Support\InputSanitizer;
+use App\Support\PublicSource;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -65,7 +66,11 @@ class SaveArticleRequest extends FormRequest
             'is_significant_correction' => ['sometimes', 'boolean'],
             'sources' => ['nullable', 'array', 'max:20'],
             'sources.*' => ['array:url,publisher_name,source_type,source_published_at,retrieved_at,evidence_excerpt,verification_notes'],
-            'sources.*.url' => ['required', 'url:https', 'max:1000', 'distinct', 'not_regex:/[\x00-\x20]/'],
+            'sources.*.url' => ['required', 'url:https', 'max:1000', 'distinct', function ($attribute, $value, $fail): void {
+                if (is_string($value) && PublicSource::url($value) === null) {
+                    $fail('Use a public HTTPS source URL without credentials or tokens.');
+                }
+            }],
             'sources.*.publisher_name' => CmsContent::plainRules(190, true),
             'sources.*.source_type' => ['required', Rule::in(['primary', 'official', 'secondary'])],
             'sources.*.source_published_at' => ['nullable', 'date', 'before_or_equal:now'],

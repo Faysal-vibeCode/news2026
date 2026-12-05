@@ -1,5 +1,7 @@
 # Security, Privacy & Trust Boundaries
 
+Phase 16 public source output excludes unverified rows, private application destinations and credential-bearing links. The public projection selects the source URL and label rather than internal evidence. Quality checks use local CMS lookups and execute inside the authorized revision screen. [Phase 16 security evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15 crawler and redirect controls
 
 Phase 15.1 rejects a different production Host with HTTP 400 and excludes forwarded authority from trusted request headers. The language return validates the configured scheme, hostname and port before resolving a safe public path. Private CMS, evidence, media and provider credentials remain outside discovery output. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)

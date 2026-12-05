@@ -66,19 +66,20 @@ final class PublicArticlePresenter
 
         foreach ($article->sources as $source) {
             $publisher = self::nullableText($source->publisher_name ?? null);
-            $url = InputSanitizer::normalizeSafeUrl($source->url ?? null, false, false);
-            if ($publisher === null && $url === null) {
+            $url = PublicSource::url((string) $source->url);
+            if ($url === null || $publisher === null) {
                 continue;
             }
 
             $sources[] = [
-                'publisher' => $publisher ?? $url,
+                'publisher' => $publisher,
                 'url' => $url,
             ];
         }
 
         $card['body_html'] = $body;
         $card['sources'] = $sources;
+        $card['locale'] = $locale;
         $card['variant'] = 'featured';
         $card['seo_title'] = self::nullableText($translation->seo_title ?? null);
         $card['seo_description'] = self::nullableText($translation->seo_description ?? null);
@@ -120,6 +121,8 @@ final class PublicArticlePresenter
             '@type' => ($card['content_type'] ?? 'news') === 'blog' ? 'BlogPosting' : 'NewsArticle',
             'headline' => $card['headline'],
             'mainEntityOfPage' => $card['canonical'],
+            'url' => $card['canonical'],
+            'inLanguage' => $card['locale'],
             'datePublished' => optional($article->published_at)->toAtomString(),
         ];
 
@@ -129,6 +132,16 @@ final class PublicArticlePresenter
 
         if (is_string($card['author'] ?? null)) {
             $data['author'] = ['@type' => 'Person', 'name' => $card['author']];
+        }
+
+        if ($card['category_url'] !== null && is_string($card['category_name'])) {
+            $data['articleSection'] = $card['category_name'];
+        }
+        if ($card['sources'] !== []) {
+            $data['citation'] = array_map(
+                static fn (array $source): array => ['@type' => 'CreativeWork', 'url' => $source['url'], 'name' => $source['publisher']],
+                $card['sources'],
+            );
         }
 
         if (($image = PublicUrl::image($card['image_url'] ?? null)) !== null) {

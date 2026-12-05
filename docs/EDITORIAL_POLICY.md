@@ -1,5 +1,7 @@
 # Editorial Governance & Authenticity
 
+Phase 16 adds read-only quality feedback in exact-revision validation. Review names, attribution, quotations, dates, uncertainty and material claims against the actual supporting evidence before approval. Public citation links use verified source rows and expose the approved publisher label and safe HTTPS reference. Originality and genuine contextual value require editorial judgment. [Phase 16 checks](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Advertising eligibility
 
 Public article ads are held by default. An authorized ads manager reviews published copy and its translations for sponsor suitability and applies an eligibility decision to the exact fingerprint. Copy changes and a hold remove eligibility on subsequent loads. An advertising decision grants no editorial publication authority, and sponsorship cannot alter text or source evidence. Legal pages and private or insufficient editorial pages are excluded. [Publisher rules and review workflow](ADS_MANAGEMENT.md#inventory-and-controls)

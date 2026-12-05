@@ -1,5 +1,33 @@
 # AEO, AIO, GEO & SXO
 
+## Phase 16 advanced search and editorial quality
+
+The existing exact-revision validation screen reviews the saved headline and summary, heading order, link text, internal destinations, source attribution and featured-image alt text. These findings guide human review. Exact claims, uncertainty, original contribution and high-impact reporting still require the existing evidence checks and approvals. Editors can prepare headlines and summaries through the evidence-bound draft flow and review claim support through the existing factual advisory.
+
+Public articles use verified source rows and validate publisher references without fetching external URLs. The same public citation labels and links appear in HTML and JSON-LD. The article schema aligns URL, canonical, language and visible section and only includes publisher identity when configured from verified information.
+
+Internal search orders exact headline, headline prefix, headline substring, summary and active localized category matches. Equal relevance uses publication date and then stable ID. Eligibility and locale constrain every match tier. Bound parameters treat SQL wildcard characters as literal input. Pagination carries normalized text and language. The resulting relevance evidence pertains to the synthetic corpus and does not establish semantic understanding or editorial quality on live articles.
+
+### Crawler and measurement readiness
+
+| Control | Operational scope and decision |
+|---|---|
+| Google Search and generative Search | Maintain index-eligible, visible HTML. Verified owners can review Search Console's generative Search controls and any available performance reports separately from ordinary Search impressions and clicks. [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) · [Search control](https://support.google.com/webmasters/answer/16908024) · [Performance report](https://support.google.com/webmasters/answer/16984139) |
+| Google-Extended | Review documented Gemini training and grounding separately from ordinary Googlebot discovery under D10. [Product-token documentation](https://developers.google.com/crawling/docs/google-extended) |
+| OpenAI | Search discovery via OAI-SearchBot, potential training via GPTBot and user-triggered retrieval via ChatGPT-User are distinct. Access control protects private content regardless of crawler preferences. [Crawler reference](https://developers.openai.com/api/docs/bots) |
+| Bing and Copilot | Review the verified webmaster property, available AI Performance citations and cited URLs, and Bing's separate AI preferences under D10. Citation counts and sampled grounding queries differ from traffic and rankings. [Bing guidelines](https://www.bing.com/webmasters/help/bing-webmaster-guidelines-30fba23a) · [AI preferences](https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d) · [AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) |
+| Production measurement | After owner authorization, record property scope, date range, inspected URLs and supported measures. Review approved referral data separately. Capture unavailable dimensions explicitly. |
+
+D10 remains pending. Local robots retain existing restrictions and the production-only sitemap rule. Actual provider eligibility, ranking, citation, indexing and field performance await applicable live evidence.
+
+### Official implementation decisions reviewed on 2026-12-05
+
+- Use useful summaries, clear factual context and original editorial value. Avoid scaled low-value pages, hidden prompts, formulaic snippet lengths and artificial authority. [Helpful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) · [Generative AI content](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content) · [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) · [Featured snippets](https://developers.google.com/search/docs/appearance/featured-snippets)
+- Keep factual markup aligned with visible HTML. Use the existing article and breadcrumb types and standard citation property. [Article markup](https://developers.google.com/search/docs/appearance/structured-data/article) · [Structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) · [Schema.org citation](https://schema.org/citation)
+- Retain staging noindex and current editorial directives. Policy approval precedes provider-specific preview controls. Keep laboratory performance distinct from actual field evidence. [Robots meta controls](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) · [Core Web Vitals](https://web.dev/articles/vitals)
+
+See the [Phase 16 evaluation and acceptance report](TESTING.md#phase-16-advanced-search-and-editorial-quality).
+
 Phase 15 provides canonical URLs, locale-stable internal links, crawler-readable XML and RSS, and structured data grounded in visible content. Live crawl and search performance require production verification. Phase 16 retains AEO, AIO, GEO and SXO scope. [Technical SEO](SEO.md#phase-15-technical-seo)
 
 The Phase 15.1 isolated audit verified the SEO foundations needed for Phase 16. Site ownership verification, observed crawl behavior, index coverage and citations in search products remain unmeasured. [Audit evidence](TESTING.md#phase-151-technical-seo-completeness-audit)

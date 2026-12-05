@@ -1,5 +1,7 @@
 # Technical, On-Page & News SEO
 
+Phase 16 extends NewsArticle and BlogPosting with public verified citation links, content language and the eligible visible category. Canonical URLs, significant corrections, publisher omission and preview protections retain their existing contracts. D10 and provider-specific preview preferences are pending. [Structured data and crawler decisions](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15.1 audit corrections
 
 Production requests require the hostname configured in `APP_URL`. Trusted proxies may supply client IP, HTTPS and port metadata. Forwarded host and standardized Forwarded authority are excluded. The language switch validates the exact previous origin, resolves a verified equivalent article, localized category or published page, and falls back to the selected-language homepage when no equivalent exists. The default RSS feed is session-independent. Discovery still uses explicit locale query URLs and leaves reciprocal hreflang to Phase 17.

@@ -10,6 +10,7 @@ use App\Models\Article;
 use App\Models\EditorialCheck;
 use App\Services\Ai\AiEngine;
 use App\Services\ArticleCmsService;
+use App\Services\EditorialContentQuality;
 use App\Services\EditorialValidationService;
 use App\Support\CmsContent;
 use Illuminate\Http\Request;
@@ -19,12 +20,21 @@ use Illuminate\Validation\Rule;
 
 class EditorialValidationController extends Controller
 {
-    public function show(Article $article)
+    public function show(Article $article, EditorialContentQuality $quality)
     {
         Gate::authorize('update', $article);
         Gate::authorize('articles.verify');
 
-        return view('admin.cms.articles.validation', ['article' => $article, 'copy' => app(ArticleCmsService::class)->workingCopy($article), 'check' => EditorialCheck::where('article_revision_id', $article->current_revision_id)->first(), 'providers' => AiProvider::where('is_active', true)->get(), 'token' => Str::uuid()]);
+        $copy = app(ArticleCmsService::class)->workingCopy($article);
+
+        return view('admin.cms.articles.validation', [
+            'article' => $article,
+            'copy' => $copy,
+            'qualityWarnings' => $quality->warnings($copy),
+            'check' => EditorialCheck::where('article_revision_id', $article->current_revision_id)->first(),
+            'providers' => AiProvider::where('is_active', true)->get(),
+            'token' => Str::uuid(),
+        ]);
     }
 
     public function action(Request $request, Article $article, string $action)

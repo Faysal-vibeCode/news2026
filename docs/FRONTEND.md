@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+Phase 16 retains the search and article layouts. Public article citations use the existing source list. Browser and crawler views receive the same headline, summary, body, dates, references and visible provenance. [Phase 16 scope](SEARCH_OPTIMIZATION.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15 discovery and metadata
 
 Phase 15.1 keeps the same layout while switching published articles to their localized slugs, hiding unavailable managed menu links, and rendering explicit social card tags. The locale control falls back to the selected-language homepage when a published equivalent is unavailable. [Browser and accessibility scope](TESTING.md#phase-151-technical-seo-completeness-audit)

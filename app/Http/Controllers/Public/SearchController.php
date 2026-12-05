@@ -54,7 +54,7 @@ class SearchController extends Controller
             return response()->view('frontend.search.index', $base, 422);
         }
 
-        $term = trim((string) $request->query('q', ''));
+        $term = trim(preg_replace('/[\p{Z}\s]+/u', ' ', (string) $request->query('q', '')) ?? '');
         $base['query'] = $term;
 
         if ($term === '') {
@@ -64,6 +64,10 @@ class SearchController extends Controller
         }
 
         $articles = $content->searchPublishedArticles($locale, $term, 12);
+        abort_if($articles->currentPage() > $articles->lastPage(), 404);
+        [$path, $query] = array_pad(explode('?', PublicUrl::route('search.index'), 2), 2, '');
+        parse_str($query, $parameters);
+        $articles->withPath($path)->appends($parameters + ['q' => $term]);
         $base['articles'] = $articles;
         $base['cards'] = collect($articles->items())->map(fn ($article) => PublicArticlePresenter::card($article, $locale))->all();
         $base['notice'] = $articles->total() === 0 ? ($page?->sections->firstWhere('section_key', 'content')?->settings_json['empty_message'] ?? 'No published articles match your search.') : null;

@@ -76,6 +76,27 @@ class EditorialValidationTest extends TestCase
         return $article;
     }
 
+    public function test_quality_warnings_are_private_and_do_not_change_exact_revision_review(): void
+    {
+        $article = $this->article([
+            'summary' => 'Dhaka opened 10 schools.',
+            'body' => '<h4>Schools</h4><p>Dhaka opened 10 schools. <a href="/news/unpublished-target">Read more</a></p>',
+        ]);
+        $revision = $article->currentRevision->snapshot_json;
+        $check = $this->validation->record($article, $this->owner);
+        $this->get(route('admin.articles.validation', $article))
+            ->assertOk()
+            ->assertSee('Use a clear headline and a summary')
+            ->assertSee('Check heading order')
+            ->assertSee('Use descriptive link text')
+            ->assertSee('An internal link has an unavailable destination');
+        $this->assertSame($revision, $article->fresh()->currentRevision->snapshot_json);
+        $this->assertSame($check->lock_version, $check->fresh()->lock_version);
+        $this->assertSame($check->content_hash, $check->fresh()->content_hash);
+        $this->actingAs(User::factory()->create())->getJson(route('admin.articles.validation', $article))->assertForbidden();
+        $this->get('/news/'.$article->translations()->value('slug'))->assertNotFound();
+    }
+
     private function assessments(EditorialCheck $check): array
     {
         return collect($check->report_json['claims'])->mapWithKeys(fn ($c) => [$c['key'] => ['decision' => 'supported', 'source_reference' => 'S1', 'quote' => $this->evidence, 'notes' => 'Synthetic human inspected names, numbers, date, location, context and attribution.', 'advisory_disagreement_resolved' => 'yes']])->all();

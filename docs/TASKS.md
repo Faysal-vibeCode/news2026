@@ -1,8 +1,12 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 16 advanced search and editorial quality
+
+Phase 16 is **PARTIALLY COMPLETE**. The authorized scope adds locale-aware search ranking, verified public citations and private quality warnings in the current exact-revision workflow. Production search visibility, owner crawler and editorial policies, and live provider verification remain open. Google News sitemap, reciprocal hreflang and Discover remain in the separate Phase 17 scope. [Verification and remaining dependencies](TESTING.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Phase 15.1 technical SEO audit
 
-The isolated audit covers 55 requirements. Host authority, language switching, public navigation, correction dates and XML text were corrected and verified. Phase 15 overall remains partial for production and owner acceptance. Phase 16 is ready for separate authorization and has not started. [Acceptance inventory](TESTING.md#phase-151-technical-seo-completeness-audit)
+The isolated audit covers 55 requirements. Host authority, language switching, public navigation, correction dates and XML text were corrected and verified. Phase 15 overall remains partial for production and owner acceptance. [Acceptance inventory](TESTING.md#phase-151-technical-seo-completeness-audit)
 
 ## Phase 15 technical SEO
 

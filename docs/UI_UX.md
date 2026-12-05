@@ -1,5 +1,7 @@
 # UI/UX Design Authority
 
+Phase 16 retains the approved templates, controls and palette. Existing exact-revision validation displays plain warning text and a list. Search retains its existing input, results and navigation. [Browser evidence](TESTING.md#phase-16-advanced-search-and-editorial-quality)
+
 ## Advertising UI
 
 Phase 14 uses the approved admin sidebar, button treatments, forms and responsive tables. The public header, article and footer continue to use the existing templates. Labeled sponsorship has separate spacing, no overlay and no autofocus. Compare [Chromium responsive evidence](TESTING.md#phase-14-advertising-execution-report) with the existing design before authorizing production layout changes.

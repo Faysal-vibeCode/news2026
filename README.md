@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.14 | **Date:** 2026-12-05 | **Status:** Phases 01–08 complete. Phases 09–14 partially complete. Phase 14 adds owner-managed ad inventory, direct sponsorship banners and AdSense preparation. Live serving, provider reporting, CDN, production activation and D09 remain gated. [Advertising report and dependencies](docs/TESTING.md#phase-14-advertising-execution-report).
+**Revision:** 1.16 | **Date:** 2026-12-05 | **Status:** Phase 16 is partially complete. Local search ranks eligible English and Bengali articles by relevance. Published sources and private editorial warnings support the existing review workflow. Live search visibility, production verification and owner policy remain open. [Phase 16 verification](docs/TESTING.md#phase-16-advanced-search-and-editorial-quality)
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 
