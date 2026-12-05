@@ -1,8 +1,12 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 22.2 final verification and corrections
+
+The development owner verified the editor and bilingual Follow Us. API-key settings, OpenAI and Claude workload federation, and approved-feed retrieval passed local or isolated verification. Live activation, general search, browser and product decisions remain tracked independently. The release package awaits the owner's business-function removal decision. [Evidence and owner decisions](TESTING.md#phase-222-final-verification-and-corrections)
+
 ## Phase 22.2 AI News Editor and site controls
 
-The unified editor, API-key connection workflow, reviewed evidence integration, private image fixtures, revision actions, independent Follow Us and navigation grouping are implemented. The acceptance register records local proof and open delegated authorization, licensed search connector, live provider/storage and wider browser or deployment acceptance. [Phase evidence](TESTING.md#phase-222-ai-news-editor-and-site-controls)
+The unified editor, API-key connection workflow, reviewed evidence integration, private image fixtures, revision actions, independent Follow Us and navigation grouping are implemented. The acceptance register records the original local proof and remaining external acceptance. [Phase evidence](TESTING.md#phase-222-ai-news-editor-and-site-controls)
 
 ## Phase 22.2 completeness and footer follow-up
 

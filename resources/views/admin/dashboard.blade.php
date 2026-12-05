@@ -71,7 +71,7 @@
     @forelse ($providers as $provider)
     <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
         <a href="{{ route('admin.ai.providers.edit', $provider) }}">{{ $provider->display_name }}</a>
-        <span class="text-break">{{ $provider->settings_json['connection']['status'] ?? 'NOT TESTED' }}{{ $provider->is_active ? '' : ' / disabled' }}</span>
+        <span class="text-break">{{ app(\App\Services\Ai\ProviderConfiguration::class)->status($provider) }}{{ $provider->is_active ? '' : ' / disabled' }}</span>
     </div>
     @empty
     <p class="mb-0">No configured AI providers.</p>

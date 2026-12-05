@@ -10,7 +10,7 @@ if ($article->exists && ! $article->published_at) $available[] = 'delete';
 @endphp
 @section('content')
 @if ($workspace)
-<script defer src="{{ asset('assets/js/news-editor.js') }}"></script>
+<script defer src="{{ asset('assets/js/news-editor.js').'?v='.config('asset_versions')['js/news-editor.js'] }}"></script>
 @endif
 <section class="admin-card p-3 p-lg-4 mb-4">
     <h1 class="h4">{{ $workspace ? 'AI News Editor' : ($article->exists ? 'Edit Article' : 'Create Article') }}</h1>
@@ -36,7 +36,15 @@ if ($article->exists && ! $article->published_at) $available[] = 'delete';
             @else
                 <div class="col-12 col-lg-6"><label for="article-locale" class="form-label">Language</label><select id="article-locale" name="locale" class="form-select">@foreach ($locales as $language)<option value="{{ $language->code }}" @selected(old('locale', $locale) === $language->code)>{{ $language->native_name }}</option>@endforeach</select></div>
             @endif
-            <div class="col-12 col-lg-6"><label for="content-type" class="form-label">Content type</label><select id="content-type" name="content_type" class="form-select">@foreach (['news' => 'News', 'blog' => 'Blog'] as $value => $label)<option value="{{ $value }}" @selected(old('content_type', $fields['content_type'] ?? 'news') === $value)>{{ $label }}</option>@endforeach</select></div>
+            <div class="col-12 col-lg-6">
+                <label for="content-type" class="form-label">Content type</label>
+                @if ($workspace)
+                    <input id="content-type" name="content_type" class="form-control" list="content-types" value="{{ is_string(old('content_type')) ? old('content_type') : ($fields['content_type'] ?? 'news') }}" maxlength="12" autocomplete="off" required>
+                    <datalist id="content-types"><option value="news">News</option><option value="blog">Blog</option></datalist>
+                @else
+                    <select id="content-type" name="content_type" class="form-select">@foreach (['news' => 'News', 'blog' => 'Blog'] as $value => $label)<option value="{{ $value }}" @selected(old('content_type', $fields['content_type'] ?? 'news') === $value)>{{ $label }}</option>@endforeach</select>
+                @endif
+            </div>
         </div>
         <x-cms.field name="headline" label="Headline" :value="$fields['headline'] ?? ''" :required="true" max="255" />
         <x-cms.field name="slug" label="URL slug" :value="$fields['slug'] ?? ''" max="180" help="Leave blank to generate from the headline. Published URLs stay fixed." />
@@ -83,7 +91,10 @@ if ($article->exists && ! $article->published_at) $available[] = 'delete';
         </details>
         @if ($article->published_at)<x-cms.check name="is_significant_correction" label="Substantive correction (updates the public correction notice)" :value="true" />@endif
         <x-cms.field name="correction_reason" label="Correction reason (required for substantive corrections)" type="textarea" rows="3" :value="$copy['correction_reason'] ?? ''" max="3000" />
-        <div class="d-flex flex-wrap gap-2"><button type="submit" class="btn btn-admin-red">Save Draft</button><a class="btn btn-outline-dark" href="{{ route('admin.articles.index') }}">Cancel</a></div>
+        @if ($workspace && $categories->where('is_active', true)->isEmpty())
+            <p class="small" id="editor-category-required">Saving a draft requires an active category. @can('categories.manage')<a href="{{ route('admin.categories.create') }}">Add a category</a>.@endcan</p>
+        @endif
+        <div class="d-flex flex-wrap gap-2"><button type="submit" class="btn btn-admin-red" @if($workspace && $categories->where('is_active', true)->isEmpty()) disabled aria-describedby="editor-category-required" @endif>Save Draft</button><a class="btn btn-outline-dark" href="{{ route('admin.articles.index') }}">Cancel</a></div>
     </form>
     @endcan
     @if ($article->exists)

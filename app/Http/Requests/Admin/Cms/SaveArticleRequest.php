@@ -21,6 +21,9 @@ class SaveArticleRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (is_string($this->input('content_type'))) {
+            $this->merge(['content_type' => strtolower($this->input('content_type'))]);
+        }
         if (! $this->filled('slug') && is_string($this->input('headline'))) {
             $base = mb_substr(InputSanitizer::prepareSlug($this->input('headline')), 0, 160);
             $slug = $base;

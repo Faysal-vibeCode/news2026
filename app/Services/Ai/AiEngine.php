@@ -236,10 +236,16 @@ class AiEngine
         } catch (\Throwable $error) {
             $category = $error instanceof AiOperationException ? $error->category : 'OPERATION FAILED';
             AiRun::whereKey($run->id)->update(['status' => 'failed', 'usage_json' => $reply['usage'] ?? null, 'model_identifier' => $reply['model'] ?? null, 'error_category' => mb_substr($category, 0, 64), 'error_message_redacted' => 'The operation failed. No automatic retry was sent.', 'finished_at' => now()]);
-            if ($run->task === 'connection') {
-                DB::transaction(function () use ($run, $category): void {
+            $authenticationFailed = $error instanceof AiOperationException
+                && (in_array($error->responseStatus, [401, 403], true)
+                    || in_array($category, ['CREDENTIAL DECRYPTION FAILED', 'NOT CONFIGURED', 'WORKLOAD IDENTITY UNAVAILABLE', 'WORKLOAD IDENTITY REJECTED', 'INVALID WORKLOAD SUBJECT TOKEN', 'INVALID WORKLOAD TOKEN RESPONSE'], true));
+            if ($run->task === 'connection' || $authenticationFailed) {
+                DB::transaction(function () use ($run, $category, $authenticationFailed): void {
                     $provider = AiProvider::whereKey($run->ai_provider_id)->lockForUpdate()->first();
                     if ($provider && ($run->request_payload['provider_fingerprint'] ?? '') === app(ProviderConfiguration::class)->fingerprint($provider)) {
+                        if ($authenticationFailed) {
+                            app(ProviderConfiguration::class)->invalidateWorkloadToken($provider);
+                        }
                         $settings = $provider->settings_json;
                         $settings['connection'] = ['status' => $category, 'checked_at' => now()->toAtomString()];
                         $provider->update(['settings_json' => $settings]);

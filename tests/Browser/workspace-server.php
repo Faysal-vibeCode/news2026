@@ -47,6 +47,11 @@ $app->booted(function () use ($root): void {
                 ? Http::response('User-agent: *', 200, ['Content-Type' => 'text/plain'])
                 : Http::response('<?xml version="1.0"?><rss version="2.0"><channel><title>Fixture publisher</title><item><title>Harbor board meets</title><link>https://publisher.workspace.example.test/harbor</link><description>The harbor board met in public.</description><pubDate>'.now()->subHour()->toRfc2822String().'</pubDate></item></channel></rss>', 200, ['Content-Type' => 'application/rss+xml']);
         }
+        if ($host === 'newsroom.workspace.example.test') {
+            return $path === '/robots.txt'
+                ? Http::response('User-agent: *', 200, ['Content-Type' => 'text/plain'])
+                : Http::response('<?xml version="1.0"?><rss version="2.0"><channel><title>Fixture newsroom</title><item><title>Public session at the harbor</title><link>https://newsroom.workspace.example.test/session</link><description>Reporters observed the harbor board convene an open session.</description><pubDate>'.now()->subHour()->toRfc2822String().'</pubDate></item></channel></rss>', 200, ['Content-Type' => 'application/rss+xml']);
+        }
         if ($host !== 'api.openai.com') {
             throw new RuntimeException('Unexpected fixture destination.');
         }

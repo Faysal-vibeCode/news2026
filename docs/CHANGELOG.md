@@ -1,5 +1,12 @@
 # Project Changelog & Decision Record
 
+## Phase 22.2 final verification and corrections (2026-12-06)
+
+- Kept editor controls visible with accurate prerequisite states. Added typeable reviewed-resource and article-type inputs and versioned the editor asset.
+- Added OpenAI and Claude server workload identity, encrypted short-lived token caching, renewal, reconnect and credential rejection handling alongside encrypted API keys.
+- Added centralized resource availability and the last stored evidence retrieval time to Research Sources.
+- Verified local owner access, bilingual footer management, preserved development data and repeated public-path profiling. [Acceptance report](TESTING.md#phase-222-final-verification-and-corrections)
+
 ## Phase 22.2 AI News Editor and site controls (2026-12-06)
 
 - Added the unified newsroom workspace with bounded evidence-grounded drafts, editable comparisons, localized revision proposals, fact and duplicate checks, SEO suggestions, private fixture illustrations and timezone-aware scheduling.

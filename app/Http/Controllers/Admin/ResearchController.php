@@ -15,10 +15,12 @@ use App\Models\AiRun;
 use App\Models\Category;
 use App\Models\Locale;
 use App\Models\ResearchClaim;
+use App\Models\ResearchEvidence;
 use App\Models\ResearchRequest;
 use App\Models\ResearchSource;
 use App\Services\Ai\AiEngine;
 use App\Services\Research\ClaimExtraction;
+use App\Services\Research\DiscoveryRegistry;
 use App\Services\Research\ResearchReview;
 use App\Services\Research\ResearchService;
 use App\Services\Research\SourceTransport;
@@ -31,7 +33,17 @@ class ResearchController extends Controller
 {
     public function sources()
     {
-        return view('admin.research.sources', ['sources' => ResearchSource::orderBy('name')->paginate(20)]);
+        $sources = ResearchSource::orderBy('name')->paginate(20);
+        $retrievals = ResearchEvidence::query()
+            ->whereIn('research_source_id', $sources->getCollection()->modelKeys())
+            ->selectRaw('research_source_id, MAX(retrieved_at) AS latest_item')
+            ->groupBy('research_source_id')->pluck('latest_item', 'research_source_id');
+
+        return view('admin.research.sources', [
+            'sources' => $sources,
+            'retrievals' => $retrievals,
+            'availability' => app(DiscoveryRegistry::class)->availability(),
+        ]);
     }
 
     public function sourceForm(?ResearchSource $source = null)

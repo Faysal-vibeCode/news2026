@@ -201,9 +201,13 @@ class AiEngineTest extends TestCase
             $this->assertSame($category, $run->error_category);
             $this->assertStringNotContainsString('synthetic-not-a-real-key', json_encode($run));
             $this->get('/admin/ai/runs/'.$run->id)->assertOk()->assertDontSee('synthetic-not-a-real-key');
+            if (in_array($status, [401, 403], true)) {
+                $this->assertFalse(app(ProviderConfiguration::class)->ready($p->refresh()));
+                $p = $this->verified($p);
+            }
         }
         $this->assertSame(0, Article::count());
-        $this->assertSame(7, count(Http::recorded()));
+        $this->assertSame(9, count(Http::recorded()));
     }
 
     public function test_invalid_json_fabricated_sources_xss_unknown_fields_and_truncation_are_rejected(): void

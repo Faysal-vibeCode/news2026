@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\Ai\EditorImage;
 use App\Services\Ai\ProviderConfiguration;
 use App\Services\ArticleCmsService;
+use App\Services\Research\DiscoveryRegistry;
 use App\Services\Research\EditorEvidence;
 use App\Services\Research\SourceTransport;
 use App\Services\SiteConfigurationService;
@@ -117,6 +118,7 @@ class ArticleCmsController extends Controller
         return [
             'providers' => $providers, 'imageProviders' => $imageProviders, 'imageModel' => $imageModel,
             'research' => app(EditorEvidence::class)->reviewed(),
+            'resourceAvailability' => app(DiscoveryRegistry::class)->availability(),
             'feeds' => ResearchSource::where('is_active', true)->orderBy('name')->get(['id', 'name', 'host']),
             'retrievalEnabled' => config('research.retrieval_enabled') || app(SourceTransport::class)->testOnly(),
             'defaults' => app(ProviderConfiguration::class)->defaults(),

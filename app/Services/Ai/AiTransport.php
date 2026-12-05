@@ -4,6 +4,7 @@ namespace App\Services\Ai;
 
 use App\Exceptions\AiOperationException;
 use App\Models\AiProvider;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -15,9 +16,14 @@ class AiTransport
         return app()->environment(['testing', 'local']) && config('ai.allow_test_transport') === true && DB::connection()->getDatabaseName() === 'news_app_test';
     }
 
+    public function allowed(): bool
+    {
+        return $this->testOnly() || config('ai.live_requests_enabled') === true;
+    }
+
     public function enabled(): void
     {
-        if (! $this->testOnly() && config('ai.live_requests_enabled') !== true) {
+        if (! $this->allowed()) {
             throw new AiOperationException('LIVE REQUESTS DISABLED');
         }
     }
@@ -69,16 +75,60 @@ class AiTransport
         if (! preg_match('#^/[A-Za-z0-9_./:-]+$#D', $path) || str_contains($path, '..')) {
             throw new AiOperationException('UNSAFE API PATH');
         }
+        $workload = $provider->settings_json['auth_method'] ?? 'api_key';
         try {
-            $key = $provider->encrypted_credentials['api_key'] ?? null;
-        } catch (\Throwable) {
+            $key = $workload === 'workload_identity'
+                ? app(WorkloadIdentity::class)->accessToken($provider, $this)
+                : ($provider->encrypted_credentials['api_key'] ?? null);
+        } catch (AiOperationException $error) {
+            throw $error;
+        } catch (DecryptException) {
             throw new AiOperationException('CREDENTIAL DECRYPTION FAILED');
         }
         if (! is_string($key) || $key === '') {
             throw new AiOperationException('NOT CONFIGURED');
         }
         $limit = $path === '/images/generations' && $this->testOnly() ? 8388608 : config('ai.max_response_bytes');
-        $options = ['allow_redirects' => false, 'verify' => true, 'connect_timeout' => 5, 'timeout' => $provider->timeout_seconds, 'on_headers' => function ($response) use ($limit): void {
+        $headers = ['Accept' => 'application/json'];
+        if ($provider->provider_key === 'gemini') {
+            $headers['x-goog-api-key'] = $key;
+        } else {
+            $headers['Authorization'] = 'Bearer '.$key;
+        }
+        if ($provider->provider_key === 'anthropic') {
+            $headers['anthropic-version'] = '2026-10-21';
+        }
+
+        return $this->requestJson($method, $definition['endpoint'].$path, $headers, $payload, $limit, $provider->timeout_seconds);
+    }
+
+    public function exchangeWorkloadToken(string $provider, array $payload): array
+    {
+        $this->enabled();
+        $url = match ($provider) {
+            'openai' => 'https://auth.openai.com/oauth/token',
+            'anthropic' => 'https://api.anthropic.com/v1/oauth/token',
+            default => throw new AiOperationException('WORKLOAD IDENTITY UNAVAILABLE'),
+        };
+        try {
+            $response = $this->requestJson('POST', $url, ['Accept' => 'application/json'], $payload, 32768, 10);
+        } catch (AiOperationException $error) {
+            if (in_array($error->responseStatus, [400, 422], true)) {
+                throw new AiOperationException('WORKLOAD IDENTITY REJECTED', $error->responseStatus);
+            }
+            if (in_array($error->category, ['RESPONSE TOO LARGE', 'INVALID RESPONSE', 'REDIRECT REJECTED'], true)) {
+                throw new AiOperationException('INVALID WORKLOAD TOKEN RESPONSE', $error->responseStatus);
+            }
+
+            throw $error;
+        }
+
+        return $response['body'];
+    }
+
+    private function requestJson(string $method, string $url, array $headers, array $payload, int $limit, int $timeout): array
+    {
+        $options = ['allow_redirects' => false, 'verify' => true, 'connect_timeout' => 5, 'timeout' => $timeout, 'on_headers' => function ($response) use ($limit): void {
             $length = $response->getHeaderLine('Content-Length');
             if ($length !== '' && (int) $length > $limit) {
                 throw new AiOperationException('RESPONSE TOO LARGE');
@@ -89,23 +139,14 @@ class AiTransport
             }
         }];
         if (! $this->testOnly()) {
-            $host = parse_url($definition['endpoint'], PHP_URL_HOST);
+            $host = parse_url($url, PHP_URL_HOST);
             $ips = $this->publicIps($host);
             // Pin a validated address for this TLS request; do not resolve the host a second time.
             $ip = $ips[0];
             $options['curl'] = [CURLOPT_RESOLVE => [$host.':443:'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)], CURLOPT_PROXY => ''];
         }
-        $headers = ['Accept' => 'application/json'];
-        if ($provider->provider_key === 'gemini') {
-            $headers['x-goog-api-key'] = $key;
-        } else {
-            $headers['Authorization'] = 'Bearer '.$key;
-        }
-        if ($provider->provider_key === 'anthropic') {
-            $headers['anthropic-version'] = '2026-10-21';
-        }
         try {
-            $response = Http::withHeaders($headers)->withOptions($options)->send($method, $definition['endpoint'].$path, $method === 'GET' ? [] : ['json' => $payload]);
+            $response = Http::withHeaders($headers)->withOptions($options)->send($method, $url, $method === 'GET' ? [] : ['json' => $payload]);
             $status = $response->status();
             if (! $response->successful()) {
                 $category = match (true) {

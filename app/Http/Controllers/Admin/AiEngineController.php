@@ -88,6 +88,10 @@ class AiEngineController extends Controller
 
             return to_route('admin.ai.providers.index')->with('status', 'Default text provider saved.');
         }
+        if ($action === 'connect') {
+            app(AiTransport::class)->enabled();
+            app(ProviderConfiguration::class)->invalidateWorkloadToken($provider);
+        }
         $run = $engine->reserve($provider, $data, $request->user(), $action === 'models' ? 'models' : 'connection');
         if ($run->status === 'queued') {
             GenerateAiRun::dispatch($run->id);

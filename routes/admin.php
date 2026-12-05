@@ -143,7 +143,7 @@ Route::prefix('admin')
                 Route::post('/providers', [AiEngineController::class, 'store'])->middleware('throttle:admin-sensitive')->name('providers.store');
                 Route::get('/providers/{provider}/edit', [AiEngineController::class, 'edit'])->name('providers.edit');
                 Route::put('/providers/{provider}', [AiEngineController::class, 'update'])->middleware('throttle:admin-sensitive')->name('providers.update');
-                Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'models', 'default', 'disconnect'])->middleware('throttle:admin-sensitive')->name('providers.action');
+                Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'connect', 'models', 'default', 'disconnect'])->middleware('throttle:admin-sensitive')->name('providers.action');
                 Route::get('/generate', [AiEngineController::class, 'generateForm'])->name('generate');
                 Route::post('/generate', [AiEngineController::class, 'generate'])->middleware('throttle:admin-sensitive')->name('generate.store');
                 Route::get('/runs', [AiEngineController::class, 'history'])->name('runs.index');

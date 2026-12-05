@@ -6,4 +6,5 @@ return [
     'vendor/jquery/jquery.min.js' => '42c9beb67d11f78e',
     'css/app.css' => '0bd512db0376b10a',
     'js/app.js' => 'cff16b21ba2a185d',
+    'js/news-editor.js' => '600a637b8681a432',
 ];

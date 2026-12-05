@@ -222,6 +222,9 @@ class NewsEditorController extends Controller
 
     private function draftInput(Request $request, array $context): array
     {
+        if (is_string($request->input('content_type'))) {
+            $request->merge(['content_type' => strtolower($request->input('content_type'))]);
+        }
         $data = $request->validate([
             'topic' => CmsContent::plainRules(500, true),
             'custom_prompt' => CmsContent::plainRules(2000),

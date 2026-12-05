@@ -1,5 +1,56 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 22.2 final verification and corrections
+
+This follow-up began at `57e2a55`. The authenticated loopback development server used `news_app_dev`. The provider, editorial publication and scheduler fixture tests used `news_app_test`. [Provider and search implementation](AI_ENGINE.md#phase-222-editor-operations)
+
+| Requirement | Actual development and isolated verification |
+|---|---|
+| AI News Editor | The development owner opened it from the grouped production-route menu. Provider, model, content type and Resource From are typeable suggestion controls. The browser fetched the editor script with its matching version digest. Actual development verified topic, optional manual sources, headline and body, input rejection, local Fact Check, Duplicate Check, local SEO/meta suggestions, draft persistence and private preview. Scheduling appears on approved revisions. Isolated Chromium covered provider-backed draft, rewrite comparisons, translation, SEO, timezone scheduling, queued cancellation, and one isolated publication event. Live text operations need an enabled and verified provider. At the time of verification development had zero providers and zero active categories. A temporary QA category and draft were removed. |
+| Search resources | Research Sources centralizes feed registration, approval, enable/disable, environment status and the last stored retrieval. The editor can refresh and select human-reviewed evidence. Isolated Chromium retrieved two fixture feeds, recorded a human claim with two independent publisher records, rejected an unknown typed value, selected eligible evidence and generated a draft. Direct URLs are editor-supplied references and excerpts. Google Custom Search, Yahoo web search and Bing Search show unavailable. No licensed general-search integration is configured or implemented. |
+| AI SSO and connections | Five API-key protocols verify model access through official endpoints in isolated tests. Model access verification, key masking and disconnect passed. OpenAI and Claude workload identity have provider-specific token exchange, encrypted short-lived storage, early renewal, reconnect and failed-authentication invalidation. Tests cover trust configuration rejection, expiry, credential rejection, renewal rejection, clearing verification and credential redaction. Workload trust, host JWT delivery and live grants remain unverified. Gemini, xAI and Perplexity have no delegated generation implementation. Consumer OAuth/SSO and remote revocation are outside this code. |
+| AI images and fact evidence | The image workflow is isolated and private, with verified generation, regeneration, selection and public-release blocking. Live image generation and provider cost, consent and provenance policy remain open. Fact Check flags unsupported literals and returns advisory evidence matches. Human truth, semantic and translation checks remain part of editorial review. |
+| Footer Follow Us | Actual development verified add, edit, order, disable, re-enable, delete and link clicks for three temporary profiles across English and Bengali. English edits invalidated the English bundle while preserving the Bengali marker. Both locales showed the correct state after delete. Isolated Chromium also verified independence after disabling Social Auto Sharing and disconnecting its X publishing account. Click destinations were intercepted locally. Actual development had no permanent social profiles configured. |
+| Dashboard | Four collapsible groups and the red, white and black palette remain. Isolated Chromium exercised the retained menu destinations, keyboard toggles, dialog layering and focus restoration. No business functions were removed. |
+
+### Validation and preservation
+
+The isolated MySQL regression passed **276 tests and 4,653 assertions** in 73.94 seconds. Coverage includes permission enforcement, guest and authenticated CSRF responses, outbound destination restrictions, timeouts, quotas, invalid models, replay, and cancellations. Chromium 159.0.8154.6 completed 15 isolated checkpoints and four development workflow groups. Each browser run measured 30 page/viewport combinations spanning 320?2560 CSS pixels with zero horizontal overflow and zero page errors. Three isolated axe-core scans found zero automated violations. A manual computed-color review of the two flagged pages measured the previously indeterminate select text at 15.43:1. Sampled headings and form labels measured 18.88:1, white on the red action button 6.47:1 and the category setup link 4.50:1. This is sampled Chromium evidence. Native devices, screen readers and all theme/control states remain unverified.
+
+Both MySQL schemas reported 24 applied migrations, 52 physical tables and 76 foreign keys. Isolated article-revision orphan count was zero. The current [ERD](ERD.md#phase-222-ai-news-editor-and-follow-us) remains valid. Development matched all 91 tracked record fingerprints and the `APP_KEY` fingerprint before and after the browser run. The comparison excludes sessions, caches, audit events and expected user login timestamps. Development was never reset. AI, workload, feed, social and test publication gates were off in development. External production operations were outside verification.
+
+Private evidence is in `storage/app/phase22-2/final-verification/` and `storage/app/phase22-2/workspace-browser/`. The development bundle contains the editor, draft, Bengali footer, profile settings and 320 px screenshots. The isolated bundle contains the generated draft, comparison, private image, public footer, dashboard and 320 px screenshots. Both include raw workflow and viewport results. The test browser scripts are `tests/Browser/workspace.cjs` and their guarded server/fixture files.
+
+### Matched public timing
+
+Two loopback PHP listeners compared `054d0ae` with the corrected runtime. Both used the same synthetic CMS data, clock, database-backed cache and asset requests. After warming, 22 samples per route per revision alternated listener order. Instrumentation captured SQL counts, public cache events and outer Blade render time. Every measured request returned HTTP 200.
+
+| Route | Response median ms, baseline ? corrected | SQL count | Blade median ms |
+|---|---:|---:|---:|
+| Home | 56.06 ? 48.55 | 18 ? 18 | 2.09 ? 2.13 |
+| Blog | 46.75 ? 44.18 | 10 ? 10 | 1.71 ? 1.65 |
+| Search | 59.00 ? 59.82 | 22 ? 22 | 1.98 ? 1.98 |
+| RSS | 44.06 ? 45.17 | 8 ? 8 | 0 ? 0 |
+| Article detail | 51.93 ? 51.94 | 15 ? 15 | 1.97 ? 1.98 |
+
+The earlier home increase from 48.8 to 57.7 ms and article increase from 47.9 to 55.6 ms did not reproduce. Every route had one warm public bundle hit per request and zero direct public settings or navigation queries in the measured samples. HTML pages requested the same five versioned local CSS and JS assets. Public CSS was 2,360 ? 2,441 gzip bytes. The measured public path and Phase 18.1 cache and request safeguards required no change. Production load, field latency and populated archive performance remain unmeasured.
+
+### Remaining software and owner decisions
+
+| Decision | Software still open | Required owner choice and external evidence |
+|---|---|---|
+| Account, role and locale administration | Account create/edit/enable/disable forms, role assignment and permission grants, locale mutations and per-user session inventory/revocation UI. Existing CLI protection and read-only inventory remain available. | Approve the actor-to-operation matrix, access to owner grants, last active owner/owner replacement protection, when sessions must be revoked and the locale/default/publication rollout. |
+| Privileged MFA | Enrollment, challenge, step-up checks, encrypted factor storage, single-use recovery codes and emergency-access audit. Absolute lifetime and concurrent-session limits remain distinct gaps. | Choose covered roles and permissions, WebAuthn/passkeys and TOTP policy, rollout order, reauthentication actions and two-person or equivalent break-glass ownership. Approve reset evidence, lockout response and session limits. |
+| Account recovery | Existing broker and local reset flow require production acceptance. MFA-preserving factor recovery and verified emergency recovery procedures remain open. | Approve transactional sender, sender-domain verification, delivery/expiry controls and fallback identity checks. Verify real SMTP delivery, single use, expiration, revocation and an audited operator recovery drill. |
+| D09 seven-day retention | Eligibility preview and protected review exist. The irreversible deletion/410 executor, enforcement scheduling and production policy activation remain open. | Define the exact 168-hour event and timezone, protected content and legal holds, locale/shared media references, audit preservation, approval before deletion, approved RPO/RTO and a verified backup-restore drill. |
+| Extended social operations | X unknown attachment-result reconciliation, further media formats and operations, analytics, templates and expanded channel adapters remain open. | Select platform and exact operations, account types, permissions and app review, approved media/rights and disclosure, spend and rate limits, retry/revocation policy and required receipts. |
+| Search, delegated identity and images | A licensed general search connector, additional provider delegation, upstream revocation and live image generation remain open. | Approve an eligible search contract and how results may be stored or shown. Approve workloads, model access, permitted spend, image rights and actual private/public storage verification. |
+| Release | This verification identifies the runtime source revision through Git. The earlier ZIP is archival. | Supply an exact feature-removal list or explicitly retain the current inventory before building the new ZIP. The phase ends before deployment or Phase 23. |
+
+### Changed files
+
+The runtime changes are in the AI transport, workload identity and provider configuration services, research discovery registry, admin controllers, request validation, admin routes, related Blade views and `public/assets/js/news-editor.js`. Configuration adds opt-in workload settings and a versioned editor asset. The isolated workload, provider and browser suites cover the new behavior. The acceptance register, AI engine guide, changelog and deployment runbook record the scope and outstanding decisions.
+
 ## Phase 22.2 AI News Editor and site controls
 
 The follow-up began at `054d0ae` and retains the CMS, evidence, media, settings, social and scheduler records. Deployment, live API keys, paid requests, production scheduling/publication and real R2 operations were outside this isolated run. The footer was checked against the approved raster and the admin layout against the embedded dashboard image. The design's sample identity, contact and legal content were treated as sample copy.

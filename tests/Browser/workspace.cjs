@@ -69,12 +69,32 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await research.locator('summary').click();
         await label('Research topic').fill('Harbor board evidence');
         await research.locator('[name="source_ids[]"][value="' + fixture.source_id + '"]').check();
+        await research.locator('[name="source_ids[]"][value="' + fixture.independent_source_id + '"]').check();
         await research.locator('[name=confirm]').check();
         const researchPagePromise = context.waitForEvent('page');
         await button('Retrieve Evidence in a New Tab').click();
         const researchPage = await researchPagePromise;
         await researchPage.waitForLoadState();
-        assert.match(await researchPage.locator('main').innerText(), /Harbor board meets/);
+        const reviewed = researchPage.locator('main');
+        assert.match(await reviewed.innerText(), /Harbor board meets/);
+        assert.match(await reviewed.innerText(), /Public session at the harbor/);
+        await reviewed.getByLabel('Individual factual claim').fill('The harbor board met in public.');
+        await reviewed.getByLabel('Event date/time with timezone (separate from publication date)').fill(new Date(Date.now() - 7200000).toISOString());
+        await reviewed.getByLabel('I checked the event date against the cited evidence').check();
+        await reviewed.getByLabel('Human verification findings and remaining uncertainty').fill('Compared both synthetic publisher accounts and confirmed the public meeting.');
+        for (const [title, quote] of [
+            ['Harbor board meets', 'The harbor board met in public.'],
+            ['Public session at the harbor', 'Reporters observed the harbor board convene an open session.'],
+        ]) {
+            await reviewed.getByRole('button', { name: 'Add Evidence Link' }).click();
+            const evidence = reviewed.locator('[data-repeat-row]').last();
+            const choice = evidence.getByLabel('Evidence record').locator('option').filter({ hasText: title });
+            await evidence.getByLabel('Evidence record').selectOption(await choice.getAttribute('value'));
+            await evidence.getByLabel('Exact evidence quotation (maximum 1,000 characters)').fill(quote);
+        }
+        await reviewed.getByLabel('I inspected each cited excerpt and recorded support or contradiction accurately').check();
+        await reviewed.getByRole('button', { name: 'Record Claim Assessment' }).click();
+        await visible(reviewed.getByText(/Decision: ready for editorial/));
         await researchPage.close();
         await research.locator('summary').click();
         record('Resource settings: approved RSS retrieval through existing research records');
@@ -98,6 +118,22 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
             if (!await aiPanel().evaluate((element) => element.open)) await aiPanel().locator('summary').click();
         };
         const start = async (name) => button(name).click();
+        await button('Refresh Reviewed Evidence').click();
+        const choice = main.locator('#editor-research-options option[value^="Harbor board evidence"]');
+        await choice.waitFor({ state: 'attached' });
+        await label('Resource From').fill('Unknown research');
+        await label('News topic').fill('Harbor board meeting');
+        await label('Category').selectOption(String(fixture.category_id));
+        await consent();
+        await start('Generate News');
+        await visible(status.getByText(/Choose reviewed research/));
+        await label('Resource From').fill(await choice.getAttribute('value'));
+        await main.getByLabel('Harbor board meets', { exact: true }).check();
+        await start('Generate News');
+        await visible(result.getByRole('heading', { name: heading }));
+        await label('Resource From').fill('');
+        await label('News topic').focus();
+        record('Resource picker: reviewed two publisher feeds, rejected unknown research, refreshed and generated from selected evidence');
         await source('https://publisher.workspace.example.test/harbor', body);
         await label('Category').selectOption(String(fixture.category_id));
         await label('News topic').fill('Fixture quota');

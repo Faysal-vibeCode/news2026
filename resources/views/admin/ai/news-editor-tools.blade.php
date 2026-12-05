@@ -21,12 +21,12 @@
         <details class="border rounded p-3 mb-3" @if (! $article->exists) open @endif>
             <summary class="fw-semibold">AI text tools</summary>
             @if ($providerChoices->isEmpty())
-                <p class="mt-3 mb-0">Verify a configured text model in <a href="{{ route('admin.ai.providers.index') }}">AI Providers &amp; Connections</a> to enable AI text operations.</p>
-            @else
+                <p class="mt-3 mb-0" id="editor-ai-unavailable">Text generation requires an enabled and verified model. Check <a href="{{ route('admin.ai.providers.index') }}">AI Providers &amp; Connections</a> for the current status.</p>
+            @endif
                 <div class="row g-3 my-1">
-                    <div class="col-12 col-lg-6"><label for="editor-provider" class="form-label">AI provider</label><input id="editor-provider" class="form-control" maxlength="120" list="editor-providers" autocomplete="off">
+                    <div class="col-12 col-lg-6"><label for="editor-provider" class="form-label">AI provider</label><input id="editor-provider" class="form-control" maxlength="120" list="editor-providers" autocomplete="off" @disabled($providerChoices->isEmpty())>
                         <datalist id="editor-providers">@foreach ($providerChoices as $provider)<option value="{{ $provider['name'] }} (#{{ $provider['id'] }})">@endforeach</datalist></div>
-                    <div class="col-12 col-lg-6"><label for="editor-model" class="form-label">AI model</label><input id="editor-model" class="form-control" maxlength="120" list="editor-models" autocomplete="off"><datalist id="editor-models"></datalist></div>
+                    <div class="col-12 col-lg-6"><label for="editor-model" class="form-label">AI model</label><input id="editor-model" class="form-control" maxlength="120" list="editor-models" autocomplete="off" @disabled($providerChoices->isEmpty())><datalist id="editor-models"></datalist></div>
                 </div>
 
                 @if (! $article->exists)
@@ -35,46 +35,47 @@
                     <div class="mb-3"><label for="editor-topic" class="form-label">News topic</label><input id="editor-topic" class="form-control" maxlength="500"></div>
                     <div class="mb-3"><label for="editor-prompt" class="form-label">Custom AI prompt</label><textarea id="editor-prompt" class="form-control" rows="3" maxlength="2000"></textarea></div>
                     <div class="mb-3"><label for="editor-length" class="form-label">Content length preference</label><select id="editor-length" class="form-select"><option value="standard">Standard</option><option value="brief">Brief</option><option value="extended">Extended</option></select></div>
-                    <div class="mb-3"><label for="editor-research" class="form-label">Resource from reviewed research</label>
-                        <select id="editor-research" class="form-select" data-refresh-url="{{ route('admin.news-editor.resources') }}">
-                            <option value="">Use direct references from the article form</option>
+                    <div class="mb-3"><label for="editor-research" class="form-label">Resource From</label>
+                        <input id="editor-research" class="form-control" list="editor-research-options" autocomplete="off" maxlength="535" aria-describedby="editor-research-help" data-refresh-url="{{ route('admin.news-editor.resources') }}">
+                        <datalist id="editor-research-options">
                             @foreach ($editor['research'] as $run)
-                            <option value="{{ $run['id'] }}" data-locale="{{ $run['locale'] }}">{{ $run['topic'] }} ({{ $run['locale'] }})</option>
-                            @endforeach
-                        </select>
-                        <div class="form-text">You can combine selected research evidence with multiple direct source URLs and excerpts under Sources and evidence.</div>
+                            <option value="{{ $run['topic'] }} (#{{ $run['id'] }})" label="{{ $run['locale'] }}">@endforeach
+                        </datalist>
+                        <div class="form-text" id="editor-research-help">Leave blank to use only direct source URLs and reviewed excerpts. Type a reviewed research title to select additional evidence.</div>
                     </div>
                     <button type="button" class="btn btn-sm btn-outline-dark mb-3" data-refresh-evidence>Refresh Reviewed Evidence</button>
                     <div data-editor-evidence></div>
-                    <button data-editor-action="draft" type="button" class="btn btn-admin-red">Generate News</button>
+                    <button data-editor-action="draft" @disabled($providerChoices->isEmpty()) type="button" class="btn btn-admin-red">Generate News</button>
                 </fieldset>
                 @endif
 
                 <div class="mb-3"><label for="editor-instruction" class="form-label">Rewrite or SEO instructions</label><textarea id="editor-instruction" class="form-control" rows="2" maxlength="2000"></textarea></div>
                 <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
                     <div><label for="editor-scope" class="form-label">Rewrite scope</label><select id="editor-scope" class="form-select"><option value="headline">Headline</option><option value="selection">Selected body text</option><option value="article">Full article</option></select></div>
-                    <button data-editor-action="rewrite" type="button" class="btn btn-outline-dark">AI Rewrite</button>
-                    <button data-editor-action="seo_optimize" type="button" class="btn btn-outline-dark">SEO Optimize</button>
+                    <button data-editor-action="rewrite" @disabled($providerChoices->isEmpty()) type="button" class="btn btn-outline-dark">AI Rewrite</button>
+                    <button data-editor-action="seo_optimize" @disabled($providerChoices->isEmpty()) type="button" class="btn btn-outline-dark">SEO Optimize</button>
                 </div>
                 <p class="small">Full-body proposals use plain paragraphs. Review formatting and links when applying.</p>
 
-                @if ($article->exists)
                     <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
                         <div>
                             <label for="editor-language" class="form-label">Target language</label>
-                            <input id="editor-language" class="form-control" list="editor-languages" maxlength="16" placeholder="Locale code" autocomplete="off">
+                            <input id="editor-language" class="form-control" list="editor-languages" maxlength="16" placeholder="Locale code" autocomplete="off" @disabled(! $article->exists || $providerChoices->isEmpty())>
                             <datalist id="editor-languages">@foreach ($locales as $language)<option value="{{ $language->code }}" label="{{ $language->native_name }}">@endforeach</datalist>
                         </div>
-                        <button data-editor-action="translate" type="button" class="btn btn-outline-dark">Translate</button>
+                        <button data-editor-action="translate" @disabled(! $article->exists || $providerChoices->isEmpty()) type="button" class="btn btn-outline-dark">Translate</button>
                     </div>
-                @endif
-            @endif
+                    @if (! $article->exists)<p class="small mb-0">Save a draft to translate its working revision.</p>@endif
         </details>
 
         <details class="border rounded p-3 mb-3">
             <summary class="fw-semibold">Research and Resource Settings</summary>
             <p class="mt-3 mb-2">Approved RSS and Atom feeds, including official publishers, supply discoverable evidence. Direct references come from the article form.</p>
-            <p class="small">Google, Yahoo, and Bing search are unavailable here. No search-page scraping is enabled.</p>
+            <ul class="small">
+                @foreach ($editor['resourceAvailability'] as $source)
+                <li><strong>{{ $source['name'] }}</strong> {{ $source['status'] }}</li>
+                @endforeach
+            </ul>
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <a class="btn btn-outline-dark" href="{{ route('admin.research.sources') }}" target="_blank" rel="noopener">Resource Settings</a>
                 <a class="btn btn-outline-dark" href="{{ route('admin.research.index') }}" target="_blank" rel="noopener">Research History</a>
@@ -103,8 +104,9 @@
         <details class="border rounded p-3 mb-3">
             <summary class="fw-semibold">AI Image</summary>
             @if ($imageChoices->isEmpty())
-                <p class="mt-3 mb-0">Requires an isolated environment with a verified OpenAI fixture connection. Generated fixtures stay private.</p>
-            @else
+                <p class="mt-3 mb-2" id="editor-image-unavailable">Image generation is available only with an isolated OpenAI fixture connection. Live image generation is unavailable.</p>
+            @endif
+            <fieldset @disabled($imageChoices->isEmpty())>
                 <div class="row g-3 my-1">
                     <div class="col-12 col-md-6"><label for="editor-image-provider" class="form-label">Image provider</label><select id="editor-image-provider" class="form-select">@foreach ($imageChoices as $provider)<option value="{{ $provider['id'] }}">{{ $provider['name'] }}</option>@endforeach</select></div>
                     <div class="col-12 col-md-6"><label for="editor-image-model" class="form-label">Image model</label><input id="editor-image-model" class="form-control" value="{{ $editor['imageModel'] }}" readonly></div>
@@ -114,8 +116,8 @@
                     <div class="col-12 col-lg-6"><label for="editor-image-caption" class="form-label">Image caption</label><input id="editor-image-caption" class="form-control" maxlength="500"></div>
                 </div>
                 <p class="small">Isolated illustration fixture. Public release is blocked.</p>
-                <button data-editor-action="image" type="button" class="btn btn-outline-dark">Generate Image</button>
-            @endif
+                <button data-editor-action="image" @disabled($imageChoices->isEmpty()) type="button" class="btn btn-outline-dark">Generate Image</button>
+            </fieldset>
         </details>
         @endcan
         @if ($providerChoices->isNotEmpty() || $imageChoices->isNotEmpty())

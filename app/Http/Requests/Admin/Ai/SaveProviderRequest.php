@@ -24,7 +24,8 @@ class SaveProviderRequest extends FormRequest
                     $fail('Use the approved official endpoint for this provider. Custom endpoints require separate approval.');
                 }
             }],
-            'api_key' => ['nullable', 'string', 'min:8', 'max:512', 'regex:/^[\x21-\x7E]+$/D'],
+            'auth_method' => ['sometimes', 'required', Rule::in(['api_key', 'workload_identity'])],
+            'api_key' => ['prohibited_if:auth_method,workload_identity', 'nullable', 'string', 'min:8', 'max:512', 'regex:/^[\x21-\x7E]+$/D'],
             'model_identifier' => ['nullable', 'string', 'max:120', 'regex:#^[A-Za-z0-9][A-Za-z0-9_./:-]*$#D', 'not_regex:/\.\./'],
             'model_documentation_url' => ['nullable', 'url:https', 'max:500', function ($field, $value, $fail): void {
                 $host = parse_url($value, PHP_URL_HOST);

@@ -69,7 +69,11 @@ if ($mode === 'reset') {
         'name' => 'Workspace fixture publisher', 'ownership_group' => 'workspace-fixture', 'feed_url' => 'https://publisher.workspace.example.test/rss.xml',
         'source_type' => 'official', 'is_active' => true, 'rights_notes' => 'Fixture only.',
     ] + EditorialFixtures::credibility(), $owner);
-    file_put_contents($loginPath, json_encode(['email' => $owner->email, 'password' => $password, 'category_id' => $category->id, 'media_id' => $media->id, 'source_id' => $source->id], JSON_THROW_ON_ERROR));
+    $independentSource = app(ResearchService::class)->saveSource(null, [
+        'name' => 'Workspace fixture local newsroom', 'ownership_group' => 'workspace-fixture-newsroom', 'feed_url' => 'https://newsroom.workspace.example.test/rss.xml',
+        'source_type' => 'secondary', 'is_active' => true, 'rights_notes' => 'Fixture only.',
+    ] + EditorialFixtures::credibility(), $owner);
+    file_put_contents($loginPath, json_encode(['email' => $owner->email, 'password' => $password, 'category_id' => $category->id, 'media_id' => $media->id, 'source_id' => $source->id, 'independent_source_id' => $independentSource->id], JSON_THROW_ON_ERROR));
     echo 'Isolated workspace browser fixtures prepared.';
 } elseif ($mode === 'queue-on') {
     file_put_contents($path.'/queue.flag', 'ai_database');

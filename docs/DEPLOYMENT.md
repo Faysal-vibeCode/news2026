@@ -1,6 +1,6 @@
 # cPanel Production Deployment Runbook
 
-Phase 22.2 produced verified runtime revision `da104350741bb8fdd16db5a4484e4044998fcbaf` and ZIP `news2026-da104350741b.zip`. Use its own SHA-256 sidecar and preserve the SHA-256 for the archived Phase 22 ZIP separately. During authorized staging verification, check the packaged `__Host-newsroom_session` response attributes and exercise the footer and private policy flows with synthetic content. Phase 22.1 host access and approvals remain required. [Corrected release and local evidence](TESTING.md#phase-222-completeness-audit-and-footer-corrections)
+The earlier Phase 22.2 packaging rehearsal verified revision `da104350741bb8fdd16db5a4484e4044998fcbaf` and ZIP `news2026-da104350741b.zip`. Keep its SHA-256 sidecar with that archived build. The later editor verification is source-only. Build its release after the owner finalizes the function-removal decision, then verify the new artifact against its own committed revision and hash. During authorized staging verification, check the packaged `__Host-newsroom_session` response attributes and exercise the footer and private policy flows with synthetic content. Phase 22.1 host access and approvals remain required. [Corrected release and local evidence](TESTING.md#phase-222-completeness-audit-and-footer-corrections)
 
 ## Phase 22.1 read-only host preflight and staging acceptance
 

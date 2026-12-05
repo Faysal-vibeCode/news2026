@@ -66,6 +66,7 @@ class ProviderConfiguration
             if ($provider->lock_version !== $version) {
                 throw new DomainConflictException('Provider configuration changed. Reload before disconnecting.');
             }
+            $this->invalidateWorkloadToken($provider);
             $settings = $provider->settings_json;
             unset($settings['discovered_models']);
             $settings['connection'] = ['status' => 'DISCONNECTED'];
@@ -87,17 +88,30 @@ class ProviderConfiguration
             if ($provider->exists && $provider->provider_key !== $data['provider_key']) {
                 throw ValidationException::withMessages(['provider_key' => 'A configured provider identity cannot be changed.']);
             }
-            if (! empty($data['api_key'])) {
+            $auth = $data['auth_method'] ?? $provider->settings_json['auth_method'] ?? 'api_key';
+            if (! in_array($auth, ['api_key', 'workload_identity'], true) || ($auth === 'workload_identity' && ! in_array($data['provider_key'], WorkloadIdentity::PROVIDERS, true))) {
+                throw ValidationException::withMessages(['auth_method' => 'Select OpenAI or Anthropic Claude for workload identity federation.']);
+            }
+            if ($auth === 'workload_identity') {
+                if (! empty($data['api_key'])) {
+                    throw ValidationException::withMessages(['api_key' => 'Leave the API key empty when using workload identity.']);
+                }
+                $provider->encrypted_credentials = null;
+            } elseif (! empty($data['api_key'])) {
                 $provider->encrypted_credentials = ['api_key' => $data['api_key']];
             }
-            if ($data['is_active'] && (! $provider->encrypted_credentials || ! trim($data['model_identifier'] ?? ''))) {
+            $hasCredential = $auth === 'workload_identity'
+                ? app(WorkloadIdentity::class)->available($data['provider_key'])
+                : ! empty($provider->encrypted_credentials['api_key']);
+            if ($data['is_active'] && (! $hasCredential || ! trim($data['model_identifier'] ?? ''))) {
                 throw ValidationException::withMessages(['is_active' => 'Configure a credential and model before activating.']);
             }
+            $this->invalidateWorkloadToken($provider);
             $provider->fill(['provider_key' => $data['provider_key'], 'display_name' => $data['display_name'], 'model_identifier' => $data['model_identifier'] ?? null, 'is_active' => $data['is_active'], 'daily_quota_limit' => $data['daily_quota_limit'], 'timeout_seconds' => $data['timeout_seconds']]);
-            $provider->settings_json = ['endpoint' => $data['endpoint'], 'structured_output' => (bool) $data['structured_output'], 'max_output_tokens' => $data['max_output_tokens'], 'daily_token_limit' => $data['daily_token_limit'], 'max_concurrent' => $data['max_concurrent'], 'editorial_instructions' => $data['editorial_instructions'] ?? '', 'model_documentation_url' => $data['model_documentation_url'] ?? '', 'connection' => ['status' => 'NOT TESTED'], 'fallback_enabled' => false, 'retry_count' => 0, 'credential_source' => 'encrypted_database'];
+            $provider->settings_json = ['endpoint' => $data['endpoint'], 'structured_output' => (bool) $data['structured_output'], 'max_output_tokens' => $data['max_output_tokens'], 'daily_token_limit' => $data['daily_token_limit'], 'max_concurrent' => $data['max_concurrent'], 'editorial_instructions' => $data['editorial_instructions'] ?? '', 'model_documentation_url' => $data['model_documentation_url'] ?? '', 'connection' => ['status' => 'NOT TESTED'], 'fallback_enabled' => false, 'retry_count' => 0, 'auth_method' => $auth, 'credential_source' => $auth === 'workload_identity' ? 'host_workload_identity' : 'encrypted_database'];
             $provider->lock_version = ($provider->lock_version ?? 0) + 1;
             $provider->save();
-            app(AuditLogService::class)->record('ai.provider_saved', 'ai_provider', $provider->id, ['provider' => $provider->provider_key, 'active' => $provider->is_active, 'credential_replaced' => ! empty($data['api_key'])], $actor->id);
+            app(AuditLogService::class)->record('ai.provider_saved', 'ai_provider', $provider->id, ['provider' => $provider->provider_key, 'active' => $provider->is_active, 'auth_method' => $auth, 'credential_replaced' => ! empty($data['api_key'])], $actor->id);
 
             return $provider->refresh();
         });
@@ -105,7 +119,38 @@ class ProviderConfiguration
 
     public function fingerprint(AiProvider $provider): string
     {
-        return hash('sha256', json_encode([$provider->provider_key, $provider->lock_version, $provider->model_identifier, $provider->getRawOriginal('encrypted_credentials'), $provider->settings_json['endpoint'] ?? '', $provider->settings_json['structured_output'] ?? false], JSON_THROW_ON_ERROR));
+        $configuration = [$provider->provider_key, $provider->lock_version, $provider->model_identifier, $provider->getRawOriginal('encrypted_credentials'), $provider->settings_json['endpoint'] ?? '', $provider->settings_json['structured_output'] ?? false];
+        if (($provider->settings_json['auth_method'] ?? '') === 'workload_identity') {
+            $configuration[] = app(WorkloadIdentity::class)->identity($provider->provider_key);
+        }
+
+        return hash('sha256', json_encode($configuration, JSON_THROW_ON_ERROR));
+    }
+
+    public function invalidateWorkloadToken(AiProvider $provider): void
+    {
+        if ($provider->exists && ($provider->settings_json['auth_method'] ?? '') === 'workload_identity') {
+            app(WorkloadIdentity::class)->forget($provider);
+        }
+    }
+
+    public function status(AiProvider $provider): string
+    {
+        $status = $provider->settings_json['connection']['status'] ?? 'NOT TESTED';
+        if (! $provider->is_active) {
+            return $status === 'DISCONNECTED' ? $status : 'DISABLED';
+        }
+        if (($provider->settings_json['auth_method'] ?? '') === 'workload_identity' && ! app(WorkloadIdentity::class)->available($provider->provider_key)) {
+            return 'WORKLOAD IDENTITY UNAVAILABLE';
+        }
+        if (! app(AiTransport::class)->allowed()) {
+            return 'LIVE REQUESTS DISABLED';
+        }
+        if (str_ends_with($status, 'VERIFIED') && ! $this->ready($provider)) {
+            return 'VERIFICATION REQUIRED';
+        }
+
+        return $status;
     }
 
     public function ready(AiProvider $provider): bool
@@ -113,6 +158,8 @@ class ProviderConfiguration
         $connection = $provider->settings_json['connection'] ?? [];
         $expected = app(AiTransport::class)->testOnly() ? 'TEST ONLY — VERIFIED' : 'CONNECTED — VERIFIED';
 
-        return $provider->is_active && ($connection['status'] ?? '') === $expected && ($connection['fingerprint'] ?? '') === $this->fingerprint($provider);
+        return app(AiTransport::class)->allowed()
+            && (($provider->settings_json['auth_method'] ?? '') !== 'workload_identity' || app(WorkloadIdentity::class)->available($provider->provider_key))
+            && $provider->is_active && ($connection['status'] ?? '') === $expected && ($connection['fingerprint'] ?? '') === $this->fingerprint($provider);
     }
 }

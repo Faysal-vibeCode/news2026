@@ -8,11 +8,13 @@
     const config = JSON.parse(tools.querySelector('[data-editor-config]')?.content.textContent || '{}');
     const result = tools.querySelector('[data-editor-result]');
     const status = tools.querySelector('[data-editor-status]');
-    const actions = [...tools.querySelectorAll('[data-editor-action]')];
+    const actions = [...tools.querySelectorAll('[data-editor-action]:not([disabled])')];
     const field = (name) => form.elements.namedItem(name);
     const element = (id) => document.getElementById('editor-' + id);
     const value = (id) => element(id)?.value.trim() || '';
     const nameFor = (provider) => provider.name + ' (#' + provider.id + ')';
+    const researchName = (run) => run.topic + ' (#' + run.id + ')';
+    const selectedResearch = () => config.research.find((run) => researchName(run) === value('research'));
     const isLocal = (operation) => ['auto_meta', 'fact_check', 'duplicates'].includes(operation);
     const escaped = (text) => text.replace(/[&<>"']/g, (character) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -91,14 +93,17 @@
     function renderEvidence() {
         const target = tools.querySelector('[data-editor-evidence]');
         target.replaceChildren();
-        const selected = element('research').selectedOptions[0];
-        if (!selected?.value) return;
-        if (selected.dataset.locale !== field('locale').value) {
+        if (!value('research')) return;
+        const research = selectedResearch();
+        if (!research) {
+            add(target, 'p', 'Choose a reviewed research entry from the suggestions.', 'text-danger');
+            return;
+        }
+        if (research.locale !== field('locale').value) {
             add(target, 'p', 'Choose research in the article language.', 'text-danger');
             return;
         }
-        const research = config.research.find((run) => String(run.id) === selected.value);
-        for (const evidence of research?.evidence || []) {
+        for (const evidence of research.evidence) {
             const row = add(target, 'div', null, 'border rounded p-2 mb-2 text-break');
             const label = add(row, 'label', null, 'form-check');
             const input = add(label, 'input', null, 'form-check-input');
@@ -114,7 +119,7 @@
     }
 
     if (element('research')) {
-        element('research').addEventListener('change', renderEvidence);
+        element('research').addEventListener('input', renderEvidence);
         field('locale').addEventListener('change', renderEvidence);
         tools.querySelector('[data-refresh-evidence]').addEventListener('click', async (event) => {
             const control = event.currentTarget;
@@ -125,13 +130,14 @@
             try {
                 const updated = await request(select.dataset.refreshUrl);
                 config.research = updated.research;
-                select.replaceChildren(select.options[0]);
+                const choices = document.getElementById('editor-research-options');
+                choices.replaceChildren();
                 for (const research of config.research) {
-                    const option = add(select, 'option', research.topic + ' (' + research.locale + ')');
-                    option.value = research.id;
-                    option.dataset.locale = research.locale;
+                    const option = add(choices, 'option');
+                    option.value = researchName(research);
+                    option.label = research.locale;
                 }
-                select.value = config.research.some((research) => String(research.id) === previous) ? previous : '';
+                select.value = config.research.some((research) => researchName(research) === previous) ? previous : '';
                 renderEvidence();
                 for (const input of tools.querySelectorAll('[data-editor-evidence-choice]')) input.checked = checked.has(input.value);
                 status.textContent = 'Reviewed evidence refreshed.';
@@ -196,7 +202,11 @@
             input.topic = value('topic');
             input.custom_prompt = value('prompt');
             input.length = value('length');
-            input.research_id = value('research') || null;
+            const research = selectedResearch();
+            if (value('research') && (!research || research.locale !== input.locale)) {
+                throw new Error('Choose reviewed research in the article language or clear Resource From.');
+            }
+            input.research_id = research?.id ?? null;
             input.evidence_ids = [...tools.querySelectorAll('[data-editor-evidence-choice]:checked')].map((item) => item.value);
             for (const key of ['headline', 'body', 'summary', 'event_date']) delete input[key];
         } else {
