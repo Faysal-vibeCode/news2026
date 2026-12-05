@@ -27,7 +27,7 @@ Current acceptance: PARTIALLY COMPLETE until actual owner-approved R2/private-pu
 | Layer | Status | Technology / constraint |
 |---|---|---|
 | Backend | Required | Laravel 13.x, pinned compatible patch |
-| Runtime | Required | PHP 8.3–8.5 per Laravel 13 support matrix; verify web and CLI |
+| Runtime | Required | PHP `^8.4.1` for the current dependency lock; PHP 8.5.13 verified locally. Check the cPanel web and CLI versions and platform requirements. |
 | Templates | Required | Blade server-rendered views |
 | UI | Required | Bootstrap 5.x, HTML5, CSS |
 | JS | Required | Minified jQuery; minimal custom JS; Bootstrap 5 bundle only if needed |

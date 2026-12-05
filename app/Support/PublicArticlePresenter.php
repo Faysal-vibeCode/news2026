@@ -97,9 +97,13 @@ final class PublicArticlePresenter
             && $card['image_width'] >= 1200 && $card['image_width'] * $card['image_height'] > 300_000;
         $card['corrected_at'] = $article->significantCorrectionAt();
         $card['correction_reason'] = self::nullableText($article->correction_reason);
-        $card['ai_disclosure'] = $article->is_ai_assisted
-            ? (self::nullableText($article->ai_disclosure_label) ?? 'This article was prepared with AI assistance.')
-            : null;
+        $card['ai_disclosure'] = null;
+        if ($article->is_ai_assisted) {
+            $disclosure = self::nullableText($article->ai_disclosure_label);
+            $card['ai_disclosure'] = $disclosure !== null && $disclosure !== Article::AI_DRAFT_DISCLOSURE
+                ? $disclosure
+                : __('interface.ai_disclosure', [], $locale);
+        }
         $card['content_type'] = $article->content_type instanceof ArticleContentType
             ? $article->content_type->value
             : 'news';

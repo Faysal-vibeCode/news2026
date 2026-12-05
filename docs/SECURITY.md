@@ -1,5 +1,7 @@
 # Security, Privacy & Trust Boundaries
 
+Phase 21.1 identified a release-toolchain risk in the local Composer 2.8.12 binary. `composer diagnose` reported 11 bundled advisories, including five high severity. The project lock audit was clear. The separately verified Composer 2.11.3 PHAR passed tool and project checks. Provision a verified patched Composer for cPanel installation and release jobs. Public security acceptance also retains the ASVS, privileged MFA and host gates below. [Composer release notes](https://getcomposer.org/changelog/2.11.3) · [Phase 21.1 evidence](TESTING.md#phase-211-final-system-acceptance)
+
 Phase 21 repeated the defensive regression and verified generic, private browser responses for induced 500 and 503 failures on an existing route. Development records and the application key matched before and after. ASVS gaps, privileged MFA and host security acceptance remain open. [Phase 21 results](TESTING.md#phase-21-system-verification-and-release-gate)
 
 ## Phase 20.1 comprehensive security coverage & verification (2026-12-05)

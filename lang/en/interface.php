@@ -11,6 +11,7 @@ return [
     'all' => 'All',
     'corrected' => 'Corrected',
     'sources' => 'Sources',
+    'ai_disclosure' => 'This article was prepared with AI assistance.',
     'related' => 'Related',
     'errors' => [
         400 => ['title' => 'Bad Request', 'message' => 'The request is invalid. Check the address and try again.'],

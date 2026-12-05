@@ -253,7 +253,7 @@ class AiEngine
             }
             $sources = array_map(fn ($source) => ['url' => $source['url'], 'publisher_name' => $source['publisher_name'], 'source_type' => 'secondary', 'retrieved_at' => $source['retrieved_at'], 'evidence_excerpt' => $source['evidence_excerpt'], 'verification_notes' => null], array_values(array_filter($input['sources'], fn ($source) => in_array($source['reference'], $output['source_references'], true))));
             $article = app(ArticleCmsService::class)->save(null, ['revision_id' => 0, 'author_id' => $actor->id, 'category_id' => $input['category_id'], 'content_type' => 'news', 'locale' => $input['locale'], 'headline' => $output['headline'], 'slug' => $slug, 'summary' => $output['summary'], 'body' => '<p>'.implode('</p><p>', array_map(fn ($paragraph) => e($paragraph), preg_split('/\R\s*\R/', $output['article_body']))).'</p>', 'sources' => $sources, 'seo_title' => $output['meta_title'], 'seo_description' => $output['meta_description'], 'is_featured' => false, 'is_story' => false, 'robots_index' => false], $actor);
-            $article->update(['is_ai_assisted' => true, 'ai_disclosure_label' => 'AI-assisted draft; editorial review required']);
+            $article->update(['is_ai_assisted' => true, 'ai_disclosure_label' => Article::AI_DRAFT_DISCLOSURE]);
             $revision = $article->currentRevision;
             $snapshot = $revision->snapshot_json;
             if (isset($input['research_id'])) {

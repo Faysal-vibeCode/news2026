@@ -1,5 +1,19 @@
 # cPanel Production Deployment Runbook
 
+## Phase 21.1 preparation and launch criteria
+
+| Surface | Phase 22 evidence required |
+|---|---|
+| Toolchain and runtime | Verify identical supported PHP web and CLI versions compatible with the current `^8.4.1` lock on the actual staging account. Run `composer check-platform-reqs --no-dev` and `composer diagnose` with a verified patched Composer. Composer 2.11.3 passed Phase 21.1 tool diagnostics. The diagnosed 2.8.12 binary carries advisories and is unsuitable for release installation. [Composer downloads and checksums](https://getcomposer.org/download/) |
+| PHP extensions and web limits | Check the Composer platform list, `pdo_mysql`, cURL/OpenSSL, DOM/XMLWriter, native mbstring, Fileinfo, GD JPEG/PNG/WebP, EXIF and zlib. Check AVIF if offered, OPcache web-SAPI status, `pcntl` if using worker timeouts, and actual post/upload, memory, execution and process limits. |
+| MySQL and credentials | Confirm version and InnoDB/utf8mb4 compatibility against the tested 8.4.9 schema. Verify separate least-privilege runtime and migration grants, the intended target, restricted `.env`/`APP_KEY` custody and a rehearsed restore with the correct key. |
+| Private staging and origin | Verify staging protection and HTTPS before adding credentials or test users. Point the document root to `public/` and restrict writable storage/cache paths, backup and log paths. Verify `APP_ENV=production`, `APP_DEBUG=false`, Secure/HttpOnly cookies and canonical Host behavior on the deployed web SAPI. |
+| Cloudflare and storage | Verify strict TLS to the origin, explicit trusted proxy ranges, origin access policy, private caching bypass and Apache compression/`Vary` behavior. Before R2 activation, verify separate private/public buckets, access restrictions, managed variants, HTTPS CDN and bounded object recovery. |
+| Jobs and operations | Confirm once-per-minute cron, shared cache locking across actual processes, dedicated queue supervision/visibility timeouts and failure recovery. Rehearse rollback, review RPO/RTO, verify monitored signals, log access/redaction and incident ownership. |
+| Public launch and feature activation | Resolve mandatory security, accessibility, publisher, legal and owner decisions. Verify each live provider separately. A reduced launch with optional integrations disabled requires owner approval. [Release blocker matrix](TESTING.md#phase-211-final-system-acceptance) |
+
+The repository is ready for separately authorized Phase 22 preparation. Host verification and access are pending for restricted staging. Public production launch remains blocked.
+
 ## Phase 21 handover
 
 `composer setup` installs locked dependencies and builds public assets. Provision the environment key once per new environment and preserve it across releases. Run migrations explicitly against the verified MySQL target after confirming backup and recovery. Carry forward the host security, provider and owner gates below before public launch. [Phase 21 release decision](TESTING.md#phase-21-system-verification-and-release-gate)
@@ -138,7 +152,7 @@ Current acceptance: PARTIALLY COMPLETE until actual owner-approved R2/private-pu
 Status: host not inspected; deployment conditional. Do not deploy or change DNS without owner authorization. Verify actual cPanel access and server constraints first.
 
 ## Preflight
-- Domain/subdomain, SSL, cPanel document root support, SSH/Terminal or approved deployment alternative, PHP web and CLI 8.3–8.5 compatible version, required extensions, Composer 2, database engine/version/permissions, disk/memory/CPU, outbound HTTPS to APIs and R2, cron and process lifetime.
+- Domain/subdomain, SSL, cPanel document root support, SSH/Terminal or approved deployment alternative, compatible PHP web and CLI at the current `^8.4.1` lock floor, required extensions, verified patched Composer, database engine/version/permissions, disk/memory/CPU, outbound HTTPS to APIs and R2, cron and process lifetime.
 - Approved database engine/credentials, R2 bucket and custom media domain, AI/social/ad credentials, publisher/legal details, staging environment, backup destination and restore rehearsal. Confirm queue worker mechanism and host limits. Do not assume VPS privileges, Redis or Supervisor.
 
 ## Deployment sequence (adapt paths after inspection)

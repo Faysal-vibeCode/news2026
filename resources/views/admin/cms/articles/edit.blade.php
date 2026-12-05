@@ -14,14 +14,18 @@ if ($article->exists && ! $article->published_at) $available[] = 'delete';
     @if ($article->exists)
     @can('articles.verify')<a class="btn btn-outline-dark mb-3" href="{{ route('admin.articles.validation',$article) }}">Claim-Level Validation</a>@endcan
     <p>Public state: <strong>{{ $article->status->value }}</strong> · Working revision: <strong>{{ $state }}</strong></p>
-    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Article languages">@foreach ($locales as $language)<a class="btn btn-sm btn-outline-dark" href="{{ route('admin.articles.edit', ['article' => $article, 'locale' => $language->code]) }}">{{ $language->native_name }}</a>@endforeach</nav>
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Article languages">@foreach ($locales as $language)<a class="btn btn-sm btn-outline-dark" href="{{ route('admin.articles.edit', ['article' => $article, 'locale' => $language->code]) }}" lang="{{ $language->code }}" @if ($language->code === $locale) aria-current="page" @endif>{{ $language->native_name }}</a>@endforeach</nav>
     @endif
     @can($article->exists ? 'update' : 'create', $article->exists ? $article : \App\Models\Article::class)
     <form method="POST" action="{{ $article->exists ? route('admin.articles.update', $article) : route('admin.articles.store') }}" data-single-submit novalidate>
         @csrf @if ($article->exists) @method('PUT') @endif
         <input type="hidden" name="revision_id" value="{{ $article->current_revision_id ?? 0 }}">
         <div class="row g-3">
-            <div class="col-12 col-lg-6"><label for="article-locale" class="form-label">Language</label><select id="article-locale" name="locale" class="form-select">@foreach ($locales as $language)<option value="{{ $language->code }}" @selected(old('locale', $locale) === $language->code)>{{ $language->native_name }}</option>@endforeach</select></div>
+            @if ($article->exists)
+                <input type="hidden" name="locale" value="{{ $locale }}">
+            @else
+                <div class="col-12 col-lg-6"><label for="article-locale" class="form-label">Language</label><select id="article-locale" name="locale" class="form-select">@foreach ($locales as $language)<option value="{{ $language->code }}" @selected(old('locale', $locale) === $language->code)>{{ $language->native_name }}</option>@endforeach</select></div>
+            @endif
             <div class="col-12 col-lg-6"><label for="content-type" class="form-label">Content type</label><select id="content-type" name="content_type" class="form-select">@foreach (['news' => 'News', 'blog' => 'Blog'] as $value => $label)<option value="{{ $value }}" @selected(old('content_type', $fields['content_type'] ?? 'news') === $value)>{{ $label }}</option>@endforeach</select></div>
         </div>
         <x-cms.field name="headline" label="Headline" :value="$fields['headline'] ?? ''" :required="true" max="255" />

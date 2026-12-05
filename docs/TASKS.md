@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 21.1 final system acceptance
+
+Phase 21.1 is **PARTIALLY COMPLETE**. The generated-story and multilingual publication journeys passed in isolation. The remaining control/state coverage, approved software backlog, owner decisions and live requirements remain open. Phase 21 is **PARTIALLY COMPLETE**. Phase 22 deployment preparation is **READY** for separate authorization. Public production launch is **NO-GO**. [Release blocker matrix](TESTING.md#phase-211-final-system-acceptance)
+
 ## Phase 21 system verification and release gate
 
 Phase 21 is **PARTIALLY COMPLETE**. The isolated report covers system journeys, targeted corrections and regression. Complete per-action coverage, outstanding security and accessibility requirements, live integrations and operational readiness remain open. Phase 22 deployment preparation requires separate authorization. Public launch remains blocked. [Acceptance matrix and prerequisites](TESTING.md#phase-21-system-verification-and-release-gate)

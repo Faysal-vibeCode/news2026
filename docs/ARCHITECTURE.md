@@ -1,5 +1,7 @@
 # System Architecture
 
+Phase 21.1 binds existing CMS edit forms to the locale that loaded their fields. The published article presenter maps the saved AI draft marker to the article-language disclosure and preserves explicit public disclosures. Revision fingerprints, source checks, human approval and the existing models and storage remain the authoritative workflow. [Phase 21.1 acceptance](TESTING.md#phase-211-final-system-acceptance)
+
 Phase 19 keeps public and administration navigation in the existing Blade shells. The public menu uses Bootstrap Collapse and a CSS fallback for scripting-disabled rendering. The media picker keeps its Bootstrap modal and validates the source frame and selected field on same-origin messages. [Complete journeys and boundaries](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 Phase 18.1 keeps the locale-generation cache boundary. A committed configuration change discards the marker. The next read atomically creates a fresh generation on the supported file and database stores. An absent or evicted marker cannot resolve to a fixed default bundle. [Cache verification](TESTING.md#phase-181-targeted-performance-validation)

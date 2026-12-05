@@ -1,5 +1,7 @@
 # Database Design & Data Dictionary
 
+Phase 21.1 reconfirmed MySQL 8.4.9 definition parity, 24 migrations, 52 physical tables, 561 columns, 76 foreign keys and zero orphans. The read-only development comparison matched records and application key. The locale and disclosure corrections use existing article and revision data, so the ERD requires no revision. [Current acceptance evidence](TESTING.md#phase-211-final-system-acceptance)
+
 Phase 21 verified matching development and isolated MySQL definitions. Reference seeding now preserves existing page publication states and initializes missing reference pages as drafts. The schema and ERD require no changes. [Physical schema and recovery evidence](TESTING.md#phase-21-system-verification-and-release-gate)
 
 Phase 18.1 keeps the existing MySQL schema and indexes. The matched repeats cover publication eligibility, localized search and sitemap/RSS reads using the same fixture corpus across builds. [Query and integrity evidence](TESTING.md#phase-181-targeted-performance-validation)

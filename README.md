@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.21 | **Date:** 2026-12-05 | **Status:** Phase 21 is partially complete. Isolated system regression and targeted fixes are recorded. Public launch remains blocked on owner, provider and production acceptance. [Phase 21 report](docs/TESTING.md#phase-21-system-verification-and-release-gate)
+**Revision:** 1.21.1 | **Date:** 2026-12-05 | **Status:** Phase 21 remains partially complete. Phase 21.1 closed the AI-assisted and multilingual browser journeys and updated the release gates. Phase 22 preparation is ready for separate authorization. Public launch is no-go. [Phase 21.1 report](docs/TESTING.md#phase-211-final-system-acceptance)
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 
@@ -17,7 +17,7 @@ MySQL 8.4.9 and the English/Bengali schema are implemented locally. Live R2 acco
 ## How to use this pack
 Application source is in app/, resources/, routes/ and database/; the 24 supporting project documents are in docs/. Original design references remain in design/. Start with SYSTEM_ROLE.md and RULES.md and execute only the authorized phase in TASKS.md. Current execution reports in TESTING.md distinguish local, isolated browser and live-host evidence.
 
-Run `composer setup` to install the locked dependencies, create `.env` if needed and build the Blade assets. Configure the intended MySQL connection and generate an application key for a new environment only when `APP_KEY` is empty. Run migrations separately after verifying the target and its backup prerequisites. `composer dev` starts the loopback HTTP server. Run `npm run sync:assets` after editing the public CSS or JavaScript source. [Deployment runbook](docs/DEPLOYMENT.md)
+The current lock requires PHP `^8.4.1`. Use a verified patched Composer when running `composer setup` to install the locked dependencies, create `.env` if needed and build the Blade assets. Configure the intended MySQL connection and generate an application key for a new environment only when `APP_KEY` is empty. Run migrations separately after verifying the target and its backup prerequisites. `composer dev` starts the loopback HTTP server. Run `npm run sync:assets` after editing the public CSS or JavaScript source. [Deployment runbook](docs/DEPLOYMENT.md)
 
 ## Document index
 | Document | Responsibility |

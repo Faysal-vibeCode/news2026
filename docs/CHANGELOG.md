@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 21.1 final system acceptance (2026-12-05)
+
+Bound existing article, category and page edit forms to the locale selected in their language navigation. Localized the public fallback disclosure for AI-assisted stories with a draft-only label. Aligned the PHP manifest with the existing lock and kept the selected Composer binary through setup. Closed the isolated end-to-end AI-assisted and multilingual browser journeys. [Release evidence and remaining gates](TESTING.md#phase-211-final-system-acceptance)
+
 ## Phase 21 system verification (2026-12-05)
 
 Fixed reference seeding so established page publication states survive reseeds. Made numbered administration pagination wrap in narrow content columns. Aligned Composer setup and development commands with the locked Blade asset build and explicit MySQL and key provisioning. Added a regression for published, archived and newly seeded pages. [Verification and release gate](TESTING.md#phase-21-system-verification-and-release-gate)

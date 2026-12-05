@@ -41,6 +41,8 @@ class Article extends Model
 {
     use HasFactory;
 
+    public const AI_DRAFT_DISCLOSURE = 'AI-assisted draft; editorial review required';
+
     protected function casts(): array
     {
         return [
