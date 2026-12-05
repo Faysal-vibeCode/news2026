@@ -629,6 +629,13 @@ img {
     gap: 24px;
 }
 
+.site-footer-column {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 16px;
+}
+
 @media (min-width: 768px) {
     .site-footer-main {
         grid-template-columns: 1.4fr 1fr 1fr;
@@ -645,6 +652,11 @@ img {
     gap: 8px;
 }
 
+.site-footer nav a {
+    min-height: 24px;
+    align-content: center;
+}
+
 .site-footer-name {
     margin: 0 0 8px;
     font-size: 1.25rem;
@@ -652,7 +664,9 @@ img {
 }
 
 .site-copyright {
-    margin-top: 24px;
+    margin: 32px 0 0;
+    border-top: 1px solid #292929;
+    padding-top: 24px;
     color: #a1a1a1;
 }
 

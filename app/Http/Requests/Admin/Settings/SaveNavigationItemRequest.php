@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin\Settings;
 
 use App\Services\AdminWebsiteSettingsService;
-use App\Support\PublicNavigation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -38,7 +37,7 @@ class SaveNavigationItemRequest extends FormRequest
             'menu_group' => ['required', Rule::in(AdminWebsiteSettingsService::MENU_GROUPS)],
             'locale' => ['required', 'string', Rule::exists('locales', 'code')->where(fn ($query) => $query->where('is_active', true))],
             'destination_type' => ['required', Rule::in(['route', 'category', 'external'])],
-            'route_key' => ['nullable', 'required_if:destination_type,route', 'string', Rule::in(PublicNavigation::routeKeys())],
+            'route_key' => ['nullable', 'required_if:destination_type,route', 'string', 'max:100'],
             'category_slug' => ['nullable', 'required_if:destination_type,category', 'string', 'max:200', 'regex:/^[A-Za-z0-9\-]+$/'],
             'external_url' => ['nullable', 'required_if:destination_type,external', 'string', 'max:500'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:9999'],

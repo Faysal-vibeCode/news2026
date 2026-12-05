@@ -210,6 +210,9 @@ Route::prefix('admin')
                 Route::put('/settings/footer', [WebsiteSettingsController::class, 'updateFooter'])
                     ->middleware('throttle:admin-sensitive')
                     ->name('settings.footer.update');
+                Route::post('/settings/footer/reference-links', [WebsiteSettingsController::class, 'addFooterReferenceLinks'])
+                    ->middleware('throttle:admin-sensitive')
+                    ->name('settings.footer.reference-links');
 
                 Route::get('/settings/seo', [WebsiteSettingsController::class, 'seo'])->name('settings.seo');
                 Route::put('/settings/seo', [WebsiteSettingsController::class, 'updateSeo'])

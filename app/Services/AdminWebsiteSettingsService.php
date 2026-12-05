@@ -6,6 +6,7 @@ use App\Enums\MediaRightsStatus;
 use App\Enums\MediaVisibility;
 use App\Enums\PageStatus;
 use App\Models\Category;
+use App\Models\Locale;
 use App\Models\Media;
 use App\Models\NavigationItem;
 use App\Models\Page;
@@ -14,6 +15,7 @@ use App\Support\InputSanitizer;
 use App\Support\PublicMediaPresenter;
 use App\Support\PublicNavigation;
 use App\Support\PublicSocialProfile;
+use App\Support\PublicUrl;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -125,12 +127,54 @@ class AdminWebsiteSettingsService
      */
     public function saveFooter(array $data, ?int $actorId): void
     {
-        $this->syncPublicTexts([
+        $fields = [
             'site.public_email' => ['value' => $this->plain($data['public_email'] ?? null, 'public_email'), 'group' => 'content'],
             'site.public_phone' => ['value' => $this->plain($data['public_phone'] ?? null, 'public_phone'), 'group' => 'content'],
             'site.public_address' => ['value' => $this->plain($data['public_address'] ?? null, 'public_address'), 'group' => 'content'],
             'site.copyright_text' => ['value' => $this->plain($data['copyright_text'] ?? null, 'copyright_text'), 'group' => 'content'],
-        ], $actorId);
+        ];
+        if (array_key_exists('footer_description', $data)) {
+            $fields['site.footer_description'] = ['value' => $this->plain($data['footer_description'], 'footer_description'), 'group' => 'content'];
+        }
+        $this->syncPublicTexts($fields, $actorId);
+    }
+
+    public function addReferenceFooterLinks(?int $actorId): int
+    {
+        return DB::transaction(function () use ($actorId): int {
+            $locales = Locale::query()->whereIn('code', ['en', 'bn'])->where('is_active', true)->orderBy('code')->lockForUpdate()->pluck('code');
+            $columns = ['footer' => ['about', 'editorial-policy', 'privacy-policy', 'blog.index', 'rss'], 'legal' => ['contact', 'corrections', 'terms', 'faq']];
+            $added = 0;
+            foreach ($locales as $locale) {
+                $existing = NavigationItem::query()->where('locale', $locale)->whereIn('menu_group', array_keys($columns))->get();
+                foreach ($columns as $group => $keys) {
+                    foreach ($keys as $index => $key) {
+                        $label = __('footer.reference.'.$key, [], $locale);
+                        $href = route(PublicNavigation::routeName($key), [], false);
+                        if ($existing->contains(fn (NavigationItem $item) => $item->route_key === $key
+                            || (($item->url === $href || (is_string($item->url) && PublicUrl::sameOrigin($item->url)))
+                                && parse_url((string) $item->url, PHP_URL_PATH) === $href)
+                            || ($item->menu_group === $group && mb_strtolower($item->label) === mb_strtolower($label)))) {
+                            continue;
+                        }
+                        $existing->push(NavigationItem::query()->create([
+                            'locale' => $locale,
+                            'menu_group' => $group,
+                            'label' => $label,
+                            'route_key' => $key,
+                            'sort_order' => ($index + 1) * 10,
+                            'is_enabled' => true,
+                        ]));
+                        $added++;
+                    }
+                }
+            }
+            if ($added > 0) {
+                $this->auditLogs->record('footer.reference_links_added', 'navigation_item', null, ['count' => $added], $actorId);
+            }
+
+            return $added;
+        });
     }
 
     /**
@@ -181,9 +225,9 @@ class AdminWebsiteSettingsService
      */
     public function storeNavigation(array $input, ?int $actorId): NavigationItem
     {
-        $payload = $this->navigationPayload($input, null);
-
-        return DB::transaction(function () use ($payload, $actorId): NavigationItem {
+        return DB::transaction(function () use ($input, $actorId): NavigationItem {
+            Locale::query()->where('code', $input['locale'])->lockForUpdate()->firstOrFail();
+            $payload = $this->navigationPayload($input, null);
             $item = NavigationItem::query()->create($payload);
             $this->auditLogs->record(
                 action: 'navigation.created',
@@ -203,9 +247,9 @@ class AdminWebsiteSettingsService
      */
     public function updateNavigation(NavigationItem $item, array $input, ?int $actorId): NavigationItem
     {
-        $payload = $this->navigationPayload($input, $item->id);
-
-        return DB::transaction(function () use ($item, $payload, $actorId): NavigationItem {
+        return DB::transaction(function () use ($item, $input, $actorId): NavigationItem {
+            Locale::query()->where('code', $input['locale'])->lockForUpdate()->firstOrFail();
+            $payload = $this->navigationPayload($input, $item->id);
             $item->fill($payload);
             $item->save();
             $this->auditLogs->record(
@@ -369,19 +413,19 @@ class AdminWebsiteSettingsService
         $routeKey = null;
         $url = null;
         $open = filter_var($input['open_in_new_tab'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $enabled = filter_var($input['is_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if ($type === 'route') {
             $routeKey = (string) ($input['route_key'] ?? '');
-            if (! PublicNavigation::hasRouteKey($routeKey)) {
+            if (! PublicNavigation::hasRouteKey($routeKey) && ! PublicNavigation::isCustomPage($routeKey)) {
                 throw ValidationException::withMessages(['route_key' => 'Select a public page.']);
             }
-            if (in_array($routeKey, PublicNavigation::PAGE_ROUTE_KEYS, true)) {
-                $published = Page::query()
-                    ->where('route_key', $routeKey)
-                    ->where('status', PageStatus::Published)
-                    ->whereHas('translations', fn ($query) => $query->where('locale', $locale))
+            if (PublicNavigation::requiresPublishedPage($routeKey)) {
+                $eligible = Page::query()->where('route_key', $routeKey)
+                    ->when($enabled, fn ($query) => $query->where('status', PageStatus::Published)
+                        ->whereHas('translations', fn ($translation) => $translation->where('locale', $locale)))
                     ->exists();
-                if (! $published) {
+                if (! $eligible) {
                     throw ValidationException::withMessages(['route_key' => 'Publish that page in the selected language first.']);
                 }
             }
@@ -425,7 +469,7 @@ class AdminWebsiteSettingsService
             'url' => $url,
             'open_in_new_tab' => $type === 'external' && $open,
             'sort_order' => max(0, min(9999, (int) ($input['sort_order'] ?? 0))),
-            'is_enabled' => filter_var($input['is_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'is_enabled' => $enabled,
         ];
     }
 

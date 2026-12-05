@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PageStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Settings\DeleteNavigationItemRequest;
 use App\Http\Requests\Admin\Settings\SaveNavigationItemRequest;
@@ -12,6 +13,7 @@ use App\Http\Requests\Admin\Settings\UpdateSeoRequest;
 use App\Models\Category;
 use App\Models\Locale;
 use App\Models\NavigationItem;
+use App\Models\Page;
 use App\Models\Redirect;
 use App\Services\AdminWebsiteSettingsService;
 use App\Services\AuditLogService;
@@ -158,6 +160,7 @@ class WebsiteSettingsController extends Controller
     public function footer(): View
     {
         return view('admin.settings.footer', [
+            'description' => $this->settings->text('site.footer_description'),
             'email' => $this->settings->text('site.public_email'),
             'phone' => $this->settings->text('site.public_phone'),
             'address' => $this->settings->text('site.public_address'),
@@ -172,6 +175,15 @@ class WebsiteSettingsController extends Controller
         return redirect()
             ->route('admin.settings.footer')
             ->with('status', 'Footer settings saved.');
+    }
+
+    public function addFooterReferenceLinks(Request $request): RedirectResponse
+    {
+        $added = $this->settings->addReferenceFooterLinks($request->user()->id);
+
+        return to_route('admin.settings.footer')->with('status', $added === 0
+            ? 'Reference footer links are already configured.'
+            : trans_choice('{1} Added :count reference footer link.|[2,*] Added :count reference footer links.', $added));
     }
 
     public function seo(): View
@@ -227,6 +239,13 @@ class WebsiteSettingsController extends Controller
      */
     private function navigationView(Request $request, ?NavigationItem $editing = null): array
     {
+        $customPages = Page::query()->where('route_key', 'like', 'page.%')
+            ->where(fn ($query) => $query->where('status', PageStatus::Published)->orWhere('route_key', $editing?->route_key))
+            ->with('translations:id,page_id,locale,title')->orderBy('route_key')->get(['id', 'route_key']);
+        $pageOptions = $customPages->mapWithKeys(fn (Page $page) => [
+            $page->route_key => $page->translations->firstWhere('locale', 'en')?->title ?? $page->translations->first()?->title ?? $page->route_key,
+        ]);
+
         return [
             'items' => $this->settings->navigationPage($request->query()),
             'editing' => $editing,
@@ -235,7 +254,7 @@ class WebsiteSettingsController extends Controller
                 : ['type' => 'route', 'route_key' => 'home', 'category_slug' => null, 'external_url' => null],
             'locales' => Locale::query()->where('is_active', true)->orderBy('code')->get(['code', 'name']),
             'categories' => Category::query()->active()->get(['id', 'slug', 'default_name']),
-            'routeOptions' => PublicNavigation::routeOptions(),
+            'routeOptions' => PublicNavigation::routeOptions() + $pageOptions->all(),
             'filters' => [
                 'q' => mb_substr(trim((string) $request->query('q', '')), 0, 80),
                 'group' => (string) $request->query('group', ''),

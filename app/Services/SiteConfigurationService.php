@@ -102,14 +102,16 @@ class SiteConfigurationService
             ->where('is_enabled', true)
             ->orderBy('menu_group')
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get(['menu_group', 'label', 'route_key', 'url', 'open_in_new_tab']);
 
-        $pageKeys = array_intersect(PublicNavigation::PAGE_ROUTE_KEYS, $navItems->pluck('route_key')->all());
-        $publishedPageKeys = $pageKeys === [] ? [] : Page::query()
+        $pageKeys = $navItems->pluck('route_key')->filter(fn (?string $key) => $key !== null && PublicNavigation::requiresPublishedPage($key))->unique();
+        $publishedPages = $pageKeys->isEmpty() ? collect() : Page::query()
             ->whereIn('route_key', $pageKeys)
             ->where('status', PageStatus::Published)
             ->whereHas('translations', fn ($query) => $query->where('locale', $locale))
-            ->pluck('route_key')->all();
+            ->with(['translations' => fn ($query) => $query->where('locale', $locale)->select('page_id', 'slug')])
+            ->get(['id', 'route_key'])->keyBy('route_key');
         $categorySlugs = $navItems->pluck('url')->filter(fn ($url) => is_string($url) && preg_match('~\A/category/[^/?#]+\z~', $url))
             ->map(fn ($url) => rawurldecode(substr($url, strlen('/category/'))))->unique()->values();
         $categories = $categorySlugs->isEmpty() ? collect() : Category::query()->active()
@@ -119,7 +121,7 @@ class SiteConfigurationService
 
         $navigation = [];
         foreach ($navItems as $item) {
-            if (in_array($item->route_key, PublicNavigation::PAGE_ROUTE_KEYS, true) && ! in_array($item->route_key, $publishedPageKeys, true)) {
+            if ($item->route_key !== null && PublicNavigation::requiresPublishedPage($item->route_key) && ! $publishedPages->has($item->route_key)) {
                 continue;
             }
             $url = $item->url;
@@ -134,6 +136,7 @@ class SiteConfigurationService
             $navigation[$item->menu_group][] = [
                 'label' => $item->label,
                 'route_key' => $item->route_key,
+                'page_slug' => $publishedPages->get($item->route_key)?->translations->first()?->slug,
                 'url' => $url,
                 'open_in_new_tab' => (bool) $item->open_in_new_tab,
             ];

@@ -97,7 +97,7 @@ final class PublicUrl
 
             return $key !== null && self::indexablePage($content, $key, $locale, $path);
         }
-        foreach (array_diff(PublicNavigation::routeKeys(), ['search']) as $key) {
+        foreach (array_diff(PublicNavigation::routeKeys(), ['search', 'rss']) as $key) {
             if (route(PublicNavigation::routeName($key), [], false) === $path) {
                 return self::indexablePage($content, $key, $locale, $path);
             }

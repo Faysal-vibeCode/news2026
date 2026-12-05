@@ -17,6 +17,8 @@ use Illuminate\Validation\Rule;
 
 class PageCmsController extends Controller
 {
+    private const POLICY_DRAFTS = ['cookie-policy', 'copyright-takedown', 'disclaimer', 'advertising-policy', 'ai-content-disclosure'];
+
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Page::class);
@@ -24,12 +26,18 @@ class PageCmsController extends Controller
         $pages = Page::with(['translations', 'currentRevision'])->when($filters['q'] ?? null, fn ($q, $v) => $q->where('route_key', 'like', '%'.addcslashes($v, '\\%_').'%'))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))->orderBy('route_key')->paginate(20)->withQueryString();
 
-        return view('admin.cms.pages.index', compact('pages', 'filters'));
+        $existingPolicyKeys = Page::query()->whereIn('route_key', array_map(fn ($key) => 'page.'.$key, self::POLICY_DRAFTS))->pluck('route_key')->all();
+        $policyDrafts = array_filter(self::POLICY_DRAFTS, fn ($key) => ! in_array('page.'.$key, $existingPolicyKeys, true));
+
+        return view('admin.cms.pages.index', compact('pages', 'filters', 'policyDrafts'));
     }
 
     public function create(Request $request, PageCmsService $cms)
     {
-        return $this->form($request, new Page, $cms);
+        Gate::authorize('pages.manage');
+        $preset = $request->validate(['policy' => ['nullable', Rule::in(self::POLICY_DRAFTS)]])['policy'] ?? null;
+
+        return $this->form($request, new Page, $cms, $preset);
     }
 
     public function edit(Request $request, Page $page, PageCmsService $cms)
@@ -40,11 +48,14 @@ class PageCmsController extends Controller
         return $this->form($request, $page, $cms);
     }
 
-    private function form(Request $request, Page $page, PageCmsService $cms)
+    private function form(Request $request, Page $page, PageCmsService $cms, ?string $preset = null)
     {
         $request->validate(['locale' => ['nullable', 'string', CmsContent::localeRule()]]);
         $locale = $request->query('locale', 'en');
         $copy = $page->exists ? $cms->workingCopy($page) : ['translations' => [], 'sections' => [], 'status' => 'draft'];
+        if ($preset !== null) {
+            $copy['translations'][$locale] = ['title' => __('footer.policies_drafts.'.$preset, [], $locale), 'slug' => $preset, 'robots_directive' => 'noindex,nofollow'];
+        }
 
         $mediaOptions = Media::where('processing_status', 'ready')->where(function ($query): void {
             $query->where(fn ($public) => $public->where('visibility', 'public')->where('rights_status', 'cleared'));
@@ -53,7 +64,7 @@ class PageCmsController extends Controller
             }
         })->orderByDesc('id')->limit(200)->get(['id', 'alt_text', 'original_filename']);
 
-        return view('admin.cms.pages.edit', compact('page', 'locale', 'copy', 'mediaOptions') + ['locales' => CmsContent::locales(), 'revisions' => $page->exists ? $page->revisions()->with('editor:id,name')->reorder('revision_no', 'desc')->paginate(10, ['*'], 'history_page') : collect()]);
+        return view('admin.cms.pages.edit', compact('page', 'locale', 'copy', 'mediaOptions', 'preset') + ['locales' => CmsContent::locales(), 'revisions' => $page->exists ? $page->revisions()->with('editor:id,name')->reorder('revision_no', 'desc')->paginate(10, ['*'], 'history_page') : collect()]);
     }
 
     public function store(SavePageRequest $request, PageCmsService $cms)

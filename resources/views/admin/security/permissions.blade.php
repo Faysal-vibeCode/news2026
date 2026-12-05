@@ -6,7 +6,7 @@
 <div class="admin-card p-4">
     <h1 class="h4 fw-bold mb-2">Authorization &amp; RBAC Overview</h1>
     <p class="small text-secondary mb-4">
-        Read-only Phase 04 RBAC status. Non-owner role permission splits (`admin`, `editor`) remain pending owner `D09` authorization.
+        Review account access, registered permissions and configured languages.
     </p>
 
     <h2 class="h6 fw-bold mb-2">Database Roles</h2>
@@ -33,5 +33,25 @@
             </div>
         @endforeach
     </div>
+
+    @if ($accounts !== null)
+        <h2 class="h6 fw-bold mt-4 mb-2">Accounts</h2>
+        @foreach ($accounts as $account)
+            <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
+                <strong>{{ $account->name }}</strong>
+                <span>{{ $account->roles->pluck('name')->implode(', ') ?: 'No roles assigned' }}</span>
+                <span>{{ $account->isActive() ? 'Active' : 'Disabled' }}</span>
+            </div>
+        @endforeach
+        {{ $accounts->links() }}
+    @endif
+
+    <h2 class="h6 fw-bold mt-4 mb-2">Languages</h2>
+    @foreach ($locales as $locale)
+        <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
+            <strong><span lang="{{ $locale->code }}">{{ $locale->native_name }}</span> ({{ $locale->code }})</strong>
+            <span>{{ $locale->is_active ? 'Visible' : 'Hidden' }}{{ $locale->is_default ? ' · Default' : '' }}</span>
+        </div>
+    @endforeach
 </div>
 @endsection

@@ -19,6 +19,7 @@ final class PublicNavigation
         'all-news' => 'all-news.index',
         'search' => 'search.index',
         'blog.index' => 'blog.index',
+        'rss' => 'seo.feed',
         'faq' => 'pages.faq',
         'about' => 'pages.about',
         'contact' => 'pages.contact',
@@ -61,6 +62,16 @@ final class PublicNavigation
         return self::ROUTE_MAP[$routeKey] ?? null;
     }
 
+    public static function isCustomPage(string $routeKey): bool
+    {
+        return str_starts_with($routeKey, 'page.');
+    }
+
+    public static function requiresPublishedPage(string $routeKey): bool
+    {
+        return in_array($routeKey, self::PAGE_ROUTE_KEYS, true) || self::isCustomPage($routeKey);
+    }
+
     /**
      * @return array<string, string>
      */
@@ -73,6 +84,7 @@ final class PublicNavigation
             'all-news' => 'All News',
             'search' => 'Search',
             'blog.index' => 'Blog',
+            'rss' => 'RSS Feed',
             'faq' => 'FAQ',
             'about' => 'About',
             'contact' => 'Contact',
@@ -83,8 +95,12 @@ final class PublicNavigation
         ];
     }
 
-    public static function resolveHref(?string $routeKey, ?string $url): ?string
+    public static function resolveHref(?string $routeKey, ?string $url, ?string $pageSlug = null): ?string
     {
+        if ($routeKey !== null && self::isCustomPage($routeKey)) {
+            return $pageSlug === null ? null : PublicUrl::route('pages.custom', ['slug' => $pageSlug]);
+        }
+
         if (is_string($routeKey) && isset(self::ROUTE_MAP[$routeKey]) && Route::has(self::ROUTE_MAP[$routeKey])) {
             return PublicUrl::route(self::ROUTE_MAP[$routeKey]);
         }

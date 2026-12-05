@@ -26,10 +26,15 @@ final class PublicSitePresenter
             ->get(['id', 'disk', 'storage_key', 'visibility', 'rights_status', 'processing_status', 'mime_type', 'variants_json', 'width', 'height', 'alt_text'])
             ->keyBy('id');
         $logo = PublicMediaPresenter::imageSet($media->get($logoId));
+        $seen = [];
+        $footer = $this->uniqueLinks($this->links($navigation['footer'] ?? []), $seen);
+        $legal = $this->uniqueLinks($this->links($navigation['legal'] ?? []), $seen);
+        $social = $this->uniqueLinks(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href'])), $seen);
 
         return [
             'brand' => $brand,
             'tagline' => $this->text($settings['site.tagline'] ?? null),
+            'footer_description' => $this->text($settings['site.footer_description'] ?? null) ?? $this->text($settings['site.tagline'] ?? null),
             'logo_url' => $logo['url'] ?? null,
             'logo_set' => $logo,
             'favicon_url' => PublicMediaPresenter::publicUrl($media->get($faviconId)),
@@ -39,9 +44,9 @@ final class PublicSitePresenter
             'address' => $this->text($settings['site.public_address'] ?? null),
             'copyright' => $this->text($settings['site.copyright_text'] ?? null) ?? '© '.now()->year.' '.$brand,
             'header_links' => $this->links($navigation['header'] ?? []),
-            'footer_links' => $this->links($navigation['footer'] ?? []),
-            'legal_links' => $this->links($navigation['legal'] ?? []),
-            'social_links' => array_values(array_filter($this->links($navigation['social'] ?? []), fn ($link) => PublicSocialProfile::valid($link['href']))),
+            'footer_links' => $footer,
+            'legal_links' => $legal,
+            'social_links' => $social,
             'locales' => is_array($bundle['active_locales'] ?? null) ? $bundle['active_locales'] : [],
             'settings' => $settings,
         ];
@@ -149,7 +154,8 @@ final class PublicSitePresenter
 
             $href = PublicNavigation::resolveHref(
                 is_string($item['route_key'] ?? null) ? $item['route_key'] : null,
-                is_string($item['url'] ?? null) ? $item['url'] : null
+                is_string($item['url'] ?? null) ? $item['url'] : null,
+                is_string($item['page_slug'] ?? null) ? $item['page_slug'] : null
             );
             $label = $this->text($item['label'] ?? null);
 
@@ -157,11 +163,12 @@ final class PublicSitePresenter
                 continue;
             }
 
+            $offsite = $this->isOffsite($href);
             $links[] = [
                 'label' => $label,
                 'href' => $href,
-                'external' => (bool) ($item['open_in_new_tab'] ?? false) || $this->isOffsite($href),
-                'current' => PublicNavigation::isCurrent($href),
+                'external' => (bool) ($item['open_in_new_tab'] ?? false) || $offsite,
+                'current' => ! $offsite && PublicNavigation::isCurrent($href),
             ];
         }
 
@@ -170,14 +177,22 @@ final class PublicSitePresenter
 
     private function isOffsite(string $href): bool
     {
-        $host = parse_url($href, PHP_URL_HOST);
-        if (! is_string($host) || $host === '') {
-            return false;
+        return is_string(parse_url($href, PHP_URL_HOST)) && ! PublicUrl::sameOrigin($href);
+    }
+
+    private function uniqueLinks(array $links, array &$seen): array
+    {
+        $unique = [];
+        foreach ($links as $link) {
+            $href = $link['href'];
+            if (isset($seen[$href])) {
+                continue;
+            }
+            $seen[$href] = true;
+            $unique[] = $link;
         }
 
-        $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
-
-        return ! is_string($appHost) || $appHost === '' || strcasecmp($host, $appHost) !== 0;
+        return $unique;
     }
 
     private function email(mixed $value): ?string
