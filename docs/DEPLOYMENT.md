@@ -1,5 +1,69 @@
 # cPanel Production Deployment Runbook
 
+## Phase 22 release package and staging procedure
+
+### Build and verify the release
+
+Run the packager on a build workstation with Git, Python 3.11 or later, supported PHP and a patched Composer PHAR. Verify the PHAR against the publisher checksum. The packager reads the specified committed Git revision, checks the committed asset fingerprints, installs the production lock without plugins or project scripts, checks PHP platform requirements and emits a deterministic ZIP with a per-file manifest and SHA-256 sidecar. The packaged `.env.example` uses closed staging defaults. Install keys, environment values, logs, database dumps, fixtures, test code, design materials and repository metadata stay outside the ZIP. [Composer downloads](https://getcomposer.org/download/)
+
+```powershell
+python scripts/package-release.py `
+  --revision <full-runtime-commit> `
+  --composer <verified-composer-phar> `
+  --composer-sha256 <published-sha256> `
+  --output storage/app/phase22/release
+```
+
+Carry the ZIP and sidecar through the approved private transfer path. Compare the archive SHA-256 on the receiving host before extracting to a new release directory. Review the embedded revision and file hashes before connecting the release to persistent configuration or a database. The release contains the compiled assets and production `vendor/`. Run `php artisan package:discover`, `config:cache`, `route:cache` and `view:cache` inside the extracted release after installing the correct environment. Compiled cache files are generated on the target because configuration and paths depend on that host.
+
+```sh
+sha256sum --check news2026-REVISION.zip.sha256
+```
+
+### Host evidence before a restricted staging deployment
+
+| Verify on the authorized host | Evidence required |
+|---|---|
+| Account and access | Confirm the actual cPanel account, private staging hostname and SSH/Terminal or approved transfer path. Apply a staging access restriction before exposing the app. Keep the hosting gate in place alongside Laravel RBAC. A public `robots.txt` rule does not control access. |
+| PHP and Composer | Capture the actual PHP web SAPI and absolute CLI executable. The lock requires `^8.4.1`; PHP 8.5.13 passed locally. Verify the production platform extensions plus `pdo_mysql`, cURL, OpenSSL, GD codecs, EXIF, DOM/XMLWriter and zlib, and verify worker timeout support and OPcache in the relevant SAPI. Use patched Composer for release jobs. |
+| Document root, TLS and permissions | Set the staging document root to the extracted release's `public/`, verify rewrite and asset `.htaccess` overrides, and confirm directory listings are disabled. Install an unexpired certificate for the hostname and check TLS 1.2/1.3, redirect targets, session cookie attributes and the private staging restriction. Keep `.env`, `storage` and `vendor` outside the web root. Restrict the environment file, backups and private media to authorized identities. Grant the PHP identity write access to `storage/` and `bootstrap/cache/`. [cPanel Domains](https://docs.cpanel.net/cpanel/domains/domains/) · [cPanel SSL/TLS Status](https://docs.cpanel.net/cpanel/security/ssl-tls-status/) |
+| MySQL | Record server version and schema identity before any write. Verify compatibility with the 8.4.9 InnoDB and utf8mb4 baseline, separate migration and runtime grants, and schema-specific backup privileges. The runtime principal needs application DML. Migration privileges are temporary and belong to a separate principal. |
+| Cloudflare and effective origin | If using a proxied hostname, verify Full (strict), certificate name and chain, approved explicit reverse-proxy ranges, origin access rules and the cache key. Test private/cache exception paths for admin, API, consent, previews and error responses. The app excludes forwarded-host trust. Record how the actual origin validates the proxy before enabling trust. [Cloudflare Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/) |
+| R2 and CDN | Acquire the approved endpoint and scope credentials to the intended private and public buckets. Verify that the private bucket has no public development URL or custom domain. Use an approved HTTPS custom domain for eligible public derivatives and verify type, bytes, `Cache-Control`, `CF-Cache-Status` and private denial with scoped objects. Keep R2 verification and activation off until permissions and scope are approved. [Cloudflare R2 caching](https://developers.cloudflare.com/cache/interaction-cloudflare-products/r2/) · [Cloudflare bucket access](https://developers.cloudflare.com/r2/buckets/public-buckets/) |
+
+### MySQL migration, workers and recovery
+
+1. Verify the target database with `SELECT DATABASE(), @@hostname, @@port, VERSION()` and compare `php artisan migrate:status` with the release roster. Review the SQL plan on a disposable database copied from the target baseline. On an empty target, Laravel can initialize the migration repository during `--pretend`, so run that planning command only on an approved isolated target. Capture the backup digest and restore evidence before migration. Perform target DDL only under the authorized maintenance plan. Switch back to the runtime database principal and regenerate release-specific Laravel caches after migration.
+2. Keep the environment outside both the package and public root. Start from the packaged example, set the approved HTTPS origin and database credentials, and keep provider flags disabled. Generate a key for a new isolated environment with no encrypted records. Reuse the protected `APP_KEY` for existing environment records and keep an independently protected recoverable copy. Preserve current content and grants. Use a distinct staging database, cache namespace and host-only cookies. Keep normal staging data synthetic unless real data use is separately approved.
+3. Validate a single cron schedule with the actual absolute working directory and PHP CLI path. Use `schedule:list` before enabling and verify actual `schedule:run` output, shared database locks, stale work, queue age and failure logs. Verify cPanel support for one-minute cadence and any process lifetime constraints. The local runner exercises the application commands and queue data path without configuring the host. [cPanel Cron Jobs](https://docs.cpanel.net/cpanel/advanced/cron-jobs/)
+
+Use the verified PHP CLI path in cPanel's minute cron. Route output to a rotated log outside the web root and alert on failed ticks.
+
+```cron
+* * * * * cd /home/ACCOUNT/newsroom/current && /ABSOLUTE/PHP artisan schedule:run --no-interaction >> /home/ACCOUNT/newsroom/logs/scheduler.log 2>&1
+```
+
+| Queue connection | Queue | Worker timeout | Visibility timeout |
+|---|---|---:|---:|
+| `ai_database` | `ai` | 110 s | 180 s |
+| `research_database` | `research` | 150 s | 210 s |
+| `social_database` | `social` | 75 s | 120 s |
+| `automation_database` | `automation` | 300 s | 360 s |
+
+Use the defined connections and matching dedicated queues with `--tries=1` and the listed timeouts. Persistent supervision is preferred where the host allows it. Otherwise approve bounded, nonoverlapping batches after measuring the host limits and confirming how hard timeouts are enforced. The default `database` queue in the template also requires an explicit worker plan if it receives jobs. Pause or drain workers during a release cutover. Keep jobs, failed jobs, outbox and delivery receipts available during rollback decisions.
+
+The backup set covers MySQL with schema, data and applicable triggers, routines and events, plus the release checksum, protected `.env` and `APP_KEY`, and approved managed objects and metadata. On the rehearsal MySQL instance, `mysqldump --single-transaction --skip-comments --order-by-primary --no-tablespaces --set-gtid-purged=OFF` was used for deterministic comparison. Before adopting production flags, confirm grants, consistency requirements, GTID strategy and host versions. Use a transactional snapshot with schema changes quiesced. Encrypt sensitive backups, keep them off-host, restrict access, record their checksums and verify the owner-approved RPO/RTO. Include a separate restore that verifies the correct key against encrypted records. Validate R2 recovery independently when actual objects are approved.
+
+Keep release directories separate and verify the host's supported document-root switch. Map persistent environment, storage and logs into the selected release using the host-supported private layout. Keep `bootstrap/cache/` release-specific. For rollback, take the site out of service within the approved window, pause dispatch and workers, preserve logs and existing job/receipt state, and switch to the last verified compatible release with its protected environment. Rebuild caches, restart workers after checking the queue state and rerun private smoke checks. Treat database restoration as a separate owner-approved decision if the prior code cannot use the new schema or writes must be recovered. Test the authorized restore on a separate target first. Reconcile writes and already delivered external posts after the recovery point before resuming jobs. Avoid blanket cache purges, queue replay or automatic destructive retention.
+
+### Acceptance after the authorized cutover
+
+- Confirm the private staging gate denies unauthenticated access from outside the approved staging boundary. From an approved session, verify `/up`, `/`, `/robots.txt`, `/sitemap.xml`, `/api/v1/system/status`, static asset compression and the final HTTPS hostname. Confirm that configuration, logs and backup paths are outside the application document root.
+- Verify admin sign-in with a staging account, guest redirection, secure cookie flags, denied access between roles, private response caching and error handling through the configured edge. Confirm disabled recovery and provider activation, and verify the stored publication and retention settings before resuming any worker.
+- Compare the executed migration roster and database integrity with the approved starting state. Verify worker reservations, failed-job and oldest-job metrics, minute cron and duplicate dispatch behavior. Record the deployed release digest, rollback target, operator, timestamps and staging approval. Keep restricted staging in place until a separate launch decision.
+
+[Phase 22 execution evidence](TESTING.md#phase-22-deployment-preparation-and-rehearsal) · [Consolidated dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)
+
 ## Phase 21.1 preparation and launch criteria
 
 | Surface | Phase 22 evidence required |
@@ -12,7 +76,7 @@
 | Jobs and operations | Confirm once-per-minute cron, shared cache locking across actual processes, dedicated queue supervision/visibility timeouts and failure recovery. Rehearse rollback, review RPO/RTO, verify monitored signals, log access/redaction and incident ownership. |
 | Public launch and feature activation | Resolve mandatory security, accessibility, publisher, legal and owner decisions. Verify each live provider separately. A reduced launch with optional integrations disabled requires owner approval. [Release blocker matrix](TESTING.md#phase-211-final-system-acceptance) |
 
-The repository is ready for separately authorized Phase 22 preparation. Host verification and access are pending for restricted staging. Public production launch remains blocked.
+This table records the Phase 21.1 handover. See the [Phase 22 evidence](TESTING.md#phase-22-deployment-preparation-and-rehearsal) for the current preparation and deployment decision.
 
 ## Phase 21 handover
 

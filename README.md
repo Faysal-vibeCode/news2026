@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.21.1 | **Date:** 2026-12-05 | **Status:** Phase 21 remains partially complete. Phase 21.1 closed the AI-assisted and multilingual browser journeys and updated the release gates. Phase 22 preparation is ready for separate authorization. Public launch is no-go. [Phase 21.1 report](docs/TESTING.md#phase-211-final-system-acceptance)
+**Revision:** 1.22 | **Date:** 2026-12-06 | **Status:** Phase 22 release preparation and local deployment verification are documented. Restricted staging is blocked pending host evidence and deployment authorization. Public launch is no-go. [Phase 22 execution report](docs/TESTING.md#phase-22-deployment-preparation-and-rehearsal) · [Deployment runbook](docs/DEPLOYMENT.md#phase-22-release-package-and-staging-procedure)
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 

@@ -1,5 +1,36 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 22 deployment preparation and rehearsal
+
+### Baseline and authorization
+
+Phase 22 started on `919e14dabedcf105a3e5802c5a14d27cd27d44c7` with a clean checkout and matching remote `main`. The supplied Phase 21.1 baseline of 263 tests, 4,356 assertions, 24 migrations, 52 MySQL tables and 76 foreign keys was reproduced. The execution criteria came from the explicit Phase 22 authorization and checked-in hosting runbook. A separate Phase 22 master document was unavailable in the accessible workspace and attachments. The release uses the existing Laravel/Blade/Bootstrap/jQuery application, design and migration set.
+
+### Release and validation evidence
+
+| Area | Evidence and disposition |
+|---|---|
+| Release candidate | Runtime revision `51db3406ecce4f0a4e1f358d271ba81f1a52899a`. Independent builds emitted identical `news2026-51db3406ecce.zip` files, 17,770,661 bytes each. SHA-256 `09126f8c8d330f4e6c87e732c8a6508002a8341209a1e600275b80044aa067f7`. The manifest lists and verifies 10,870 runtime paths. All 82 installed dependency versions matched the production lock. The runtime source equals the Phase 21.1 source. The ZIP includes the compiled assets and a credential-free staging template. Application tests, QA fixtures and runtime data are excluded. |
+| PHP and Composer | PHP 8.5.13 and Laravel 13.45.0. Root PHP constraint `^8.4.1`. Official Composer 2.11.3 PHAR checksum and current Composer diagnostics passed. Clean production dependency install, strict manifest validation, installed-platform check and committed asset digest checks passed in both builds. The Phase 21.1 diagnosis of the global 2.8.12 binary still governs tool selection. [Composer downloads](https://getcomposer.org/download/) |
+| Regression and dependency security | The isolated MySQL suite passed 263 tests and 4,356 assertions in 71.06 seconds, with zero failures, errors or skips. The patched Composer locked audit and npm audit reported zero advisories. Existing regression exercises authentication, authorization, CSRF, cache privacy, upload controls, transport bounds and provider/publication gates. |
+| Database and environment integrity | The development and test connections use `127.0.0.1:3307` on MySQL 8.4.9. Both retained identical before/after schema fingerprints with 24 migrations, 52 tables, 561 columns, 76 foreign keys and zero orphan relationships. Both environment files and resolved `APP_KEY` values retained their fingerprints. All 70 non-session development records matched. The development snapshot captured 26 → 27 session rows while the local app was available. The isolated test database returned to 26 rows. Its two migration-owned ad placement rows were recreated during the suite's migration lifecycle. |
+| Packaged MySQL, cron and queue | A separate MySQL 8.4.9 listener ran the SQL plan and applied all 24 migrations to a disposable schema through a separate migration principal. The DML-only account booted the packaged release. Package discovery, configuration, route and view caching passed with the production-shaped environment. `schedule:list`, `schedule:run` and one database-backed social worker passed. Duplicate dispatch created one job and the worker left zero pending jobs, failed jobs and external deliveries. |
+| Backup and restore | Imported a transactional dump of the synthetic schema into a separate schema with 24 migrations, 52 tables and 76 foreign keys. All data and DDL matched after normalizing MySQL's explicit column charset notation. Column metadata matched independently and every foreign key stayed in the restored schema. The original synthetic key decrypted the encrypted provider record and a different key was rejected. Host recovery, managed objects and approved RPO/RTO remain target checks. |
+| Loopback HTTPS and release switch | Windows Apache and PHP-CGI served the extracted `public/` directory on an HTTPS loopback listener with certificate and hostname validation. Health, home, crawler files, the system API and gzip byte parity passed. A file outside `public/` returned 404. Admin access redirected through sign-in with `no-store` and Secure, HttpOnly and SameSite=Lax cookies. The synthetic operator reached the protected page and password recovery stayed closed. The same checks ran on a separately extracted copy backed by the restored schema. This rehearses a release switch and data recovery with the same revision. Prior-release compatibility and the real host's rollback procedure require target evidence. |
+| cPanel, Cloudflare and R2 | The runbook specifies private staging access, target PHP web/CLI evidence, verified Composer, document root and overrides, TLS and proxy trust, MySQL privileges, cron and queue limits, private cache bypass, separate R2 buckets, HTTPS CDN and recovery verification. The actual cPanel account, hostname, infrastructure, object access and provider behavior are pending target authorization and evidence. [Host checklist](DEPLOYMENT.md#host-evidence-before-a-restricted-staging-deployment) |
+
+### Release gate
+
+Restricted staging requires an approved private hostname, verified account access and explicit deployment authorization. Public release also requires the outstanding security, accessibility, publisher, legal and owner decisions. Provider activation and irreversible retention retain their own approval requirements. [Consolidated dependencies](#u-consolidated-phase-09211-dependency-register)
+
+The ZIP, checksum, JUnit XML and synthetic rehearsal evidence are private under `storage/app/phase22/`. All Phase 22 deployment execution ran on loopback. Production and staging infrastructure changes require separate authorization.
+
+- **PHASE 22 DEPLOYMENT PREPARATION — COMPLETED**
+- **RESTRICTED STAGING DEPLOYMENT — BLOCKED**
+- **PHASE 22 OVERALL — PARTIALLY COMPLETE**
+- **PUBLIC PRODUCTION LAUNCH — NO-GO**
+- **PHASE 23 READINESS — NOT READY**
+
 ## Phase 21.1 final system acceptance
 
 ### Baseline and disposition
@@ -1413,10 +1444,11 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 <a id="u-consolidated-phase-0919-dependency-register"></a>
 
 <a id="u-consolidated-phase-0920-dependency-register"></a>
+<a id="u-consolidated-phase-09211-dependency-register"></a>
 
-### U. Consolidated Phase 09–21.1 dependency register
+### U. Consolidated Phase 09–22 dependency register
 
-This is the current dependency register through Phase 21.1. Earlier phase registers are historical snapshots. The [release blocker matrix](#release-blocker-matrix) identifies when each dependency blocks staging, public launch or feature activation.
+The [Phase 22 release gate](#phase-22-deployment-preparation-and-rehearsal) and [Phase 21.1 blocker matrix](#release-blocker-matrix) identify when each dependency blocks staging, public launch or feature activation. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -1441,7 +1473,8 @@ This is the current dependency register through Phase 21.1. Earlier phase regist
 | Google CMP and display activation | Google AdSense is primary and Google Privacy & Messaging is proposed. The controlled loader, isolated CMP fixture and CSP contract are implemented. Live ads and vignettes remain disabled. | Approve regional policy, then verify the deployed CMP, five placements and production resource requirements under separate live authorization. | 14–14.1 |
 | AdSense reporting | The owner requests read-only reporting. Isolated OAuth, encrypted grants, typed reports and manual synchronization are implemented. Actual account connection is disabled. | Obtain live authorization and verify dedicated OAuth credentials, exact callback, approved account and readonly scope. | 14.1 |
 | Advertising privacy, sponsor disclosures and production acceptance | Owner policy and host verification pending | Approve legal/sponsor disclosures, sensitive-content eligibility, regional preferences and consent retention. Verify cPanel, consent-specific cache bypass, production CSP resource origins, recovery and live field performance. | 14 |
-| cPanel runtime/cron/workers/backups | Production verification pending | Verify compatible runtime, egress, shared cache, retries/timeouts, credentials and recovery | 09–14/22 |
+| cPanel staging access and deployment | Blocked pending verified account, private hostname and explicit permission for host changes | Verify access, configure the private staging gate within the authorized window and collect the target preflight evidence | 22 |
+| cPanel runtime, cron, workers and backups | Local evidence available. Target verification pending. | Verify actual PHP web and CLI, patched build tooling, egress, shared cache, retry/timeout behavior, credentials, host backup and rollback, monitoring and approved RPO/RTO. | 09–14/22 |
 | Technical SEO production origin and evidence | Owner-approved HTTPS origin, publisher identity and production crawl/index verification pending | Verify the canonical Host, actual trusted proxies, HTTPS, rewrite/cache behavior and discovery endpoints. Supply the verified publisher name and verify Search Console ownership before authorized submission. | 15–15.1 |
 | D10 crawler policy | Owner decision pending. Explicit crawler selection is implemented and disabled by default. | Approve each selected token and verify the authorized directives at the deployed HTTPS origin. | 15–17 |
 | AI search visibility, search-console reporting and publisher trust | Production origin, verified site ownership, approved identities and editorial content, and live observation pending | Verify Google Search Console and Bing Webmaster Tools access and available reports. Approve publisher, author and policy copy. Audit deployed, eligible pages and actual evidence under separate authorization. | 16 |

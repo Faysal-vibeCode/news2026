@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 22 deployment preparation (2026-12-06)
+
+Added a deterministic cPanel ZIP builder, archive and file checksums, a closed staging environment template and a host acceptance runbook. Reverified the isolated MySQL suite and recorded the packaged runtime and recovery rehearsal. The release keeps the existing application, UI and migration set. [Execution report and release gates](TESTING.md#phase-22-deployment-preparation-and-rehearsal)
+
 ## Phase 21.1 final system acceptance (2026-12-05)
 
 Bound existing article, category and page edit forms to the locale selected in their language navigation. Localized the public fallback disclosure for AI-assisted stories with a draft-only label. Aligned the PHP manifest with the existing lock and kept the selected Composer binary through setup. Closed the isolated end-to-end AI-assisted and multilingual browser journeys. [Release evidence and remaining gates](TESTING.md#phase-211-final-system-acceptance)

@@ -1,5 +1,9 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 22 deployment preparation
+
+The release build and local evidence are recorded in the Phase 22 report. The restricted staging deployment is **BLOCKED** pending verified cPanel access, the private staging target and explicit authorization to change it. Phase 22 overall is **PARTIALLY COMPLETE**, public production launch is **NO-GO**, and Phase 23 is **NOT READY**. [Execution report](TESTING.md#phase-22-deployment-preparation-and-rehearsal) · [Remaining dependencies](TESTING.md#u-consolidated-phase-09211-dependency-register)
+
 ## Phase 21.1 final system acceptance
 
 Phase 21.1 is **PARTIALLY COMPLETE**. The generated-story and multilingual publication journeys passed in isolation. The remaining control/state coverage, approved software backlog, owner decisions and live requirements remain open. Phase 21 is **PARTIALLY COMPLETE**. Phase 22 deployment preparation is **READY** for separate authorization. Public production launch is **NO-GO**. [Release blocker matrix](TESTING.md#phase-211-final-system-acceptance)
@@ -142,8 +146,8 @@ Phases 01–08 remain PASS. Phase 09 is **PARTIAL**, with **105 passing tests / 
 | 19 | Responsive/accessibility and visual regression | Installed browsers, keyboard and reflow checks, reference comparison. Physical devices, AT and complete WCAG acceptance open. | PARTIAL |
 | 20 | Security hardening | Security matrix, dependency audit, secrets/config review | PLANNED |
 | 21 | Full-system testing, root-cause debugging and regression | All applicable QA IDs and previous gates rerun; all public page editors verified | PLANNED |
-| 22 | cPanel production deployment | Authorized preflight, backup, migrations, TLS, cron/queues, smoke and rollback plan | PLANNED |
-| 23 | Final production audit, launch and handover | Live smoke with approval, legal review, eligible integrations, restore/rollback evidence, owner signoff | PLANNED |
+| 22 | cPanel deployment preparation and verification | Reproducible release, local deployment and recovery evidence, authorized host preflight and restricted staging | PARTIALLY COMPLETE. Restricted staging blocked. |
+| 23 | Final production audit, launch and handover | Live smoke with approval, legal review, eligible integrations, restore/rollback evidence, owner signoff | NOT READY |
 
 ## Mandatory common gate for every phase
 Read SYSTEM_ROLE, RULES and relevant docs; inspect actual code and prior gates. Implement only approved scope. Every in-scope frontend control must connect to backend where applicable, with server validation, authorization and persistence. Run automated and real-browser tests for changed surfaces, inspect console/network, fix bugs and rerun; record evidence and not-run tests. Check DB integrity, security and responsive behavior as relevant. Phase dependencies must be explicit; if a required capability is deferred, mark that scope incomplete rather than declaring it done. Do not advance until owner authorizes next phase and required gates pass. For design-only or documentation-only phases, document why runtime tests are not applicable.

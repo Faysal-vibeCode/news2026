@@ -116,7 +116,11 @@ def package(args):
                 entry.create_system = 3
                 entry.external_attr = (stat.S_IFREG | (0o755 if name == 'artisan' else 0o644)) << 16
                 archive.writestr(entry, item.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
-            archive.writestr('release-manifest.json', json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+            entry = ZipInfo('release-manifest.json')
+            entry.create_system = 3
+            entry.external_attr = (stat.S_IFREG | 0o644) << 16
+            archive.writestr(entry, json.dumps(manifest, indent=2, sort_keys=True) + '\n',
+                             compress_type=ZIP_DEFLATED, compresslevel=9)
         digest = sha256(staged_zip)
         target = output / filename
         if target.exists() and sha256(target) != digest:

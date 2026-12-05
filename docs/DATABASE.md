@@ -1,5 +1,7 @@
 # Database Design & Data Dictionary
 
+Phase 22 reverified the 24-migration, 52-table, 76-foreign-key schema on MySQL 8.4.9. The release uses the existing schema and ERD. Target changes require a verified database identity, separate migration and runtime principals and a restore check using the original environment key. [Execution evidence](TESTING.md#phase-22-deployment-preparation-and-rehearsal) · [Migration and recovery procedure](DEPLOYMENT.md#mysql-migration-workers-and-recovery)
+
 Phase 21.1 reconfirmed MySQL 8.4.9 definition parity, 24 migrations, 52 physical tables, 561 columns, 76 foreign keys and zero orphans. The read-only development comparison matched records and application key. The locale and disclosure corrections use existing article and revision data, so the ERD requires no revision. [Current acceptance evidence](TESTING.md#phase-211-final-system-acceptance)
 
 Phase 21 verified matching development and isolated MySQL definitions. Reference seeding now preserves existing page publication states and initializes missing reference pages as drafts. The schema and ERD require no changes. [Physical schema and recovery evidence](TESTING.md#phase-21-system-verification-and-release-gate)
