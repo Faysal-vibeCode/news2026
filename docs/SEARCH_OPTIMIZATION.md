@@ -1,5 +1,7 @@
 # AEO, AIO, GEO & SXO
 
+The Phase 19 keyboard journey uses the existing search form, verified results and language-aware article URLs. Search ranking and editorial eligibility remain covered by the query and feature regression suite. [Search workflow evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 Phase 18 keeps exact, prefix, partial, summary and localized category relevance ordering. The verified translation join now supplies both the match and public-translation eligibility, with stable date/ID ties and bound literal query values. [MySQL plans and relevance coverage](TESTING.md#phase-18-performance-optimization)
 
 Phase 17.1 verified the large-image preview gate using a real 1,200 × 675 synthetic PNG and the simulated production rules. The live CDN artwork, relevance and cropping require verification against approved articles. Helpful original reporting, accurate headline framing and transparent bylines remain editorial decisions. [Audit evidence](TESTING.md#phase-171-news-discover-and-international-seo-audit) · [Google Discover guidance](https://developers.google.com/search/docs/appearance/google-discover)

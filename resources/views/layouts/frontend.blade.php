@@ -71,7 +71,7 @@ $socialDescription = ($meta['og_description'] ?? null) ?: ($meta['description'] 
     $advertisements = app(\App\Services\Advertising\AdDelivery::class)->forRequest(request());
     $hasRails = isset($advertisements['left_sidebar_banner']) || isset($advertisements['right_sidebar_banner']);
 @endphp
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">{{ __('interface.skip') }}</a>
 <div class="site-canvas">
     <div class="site-shell">
         @include('partials.header')
@@ -80,7 +80,7 @@ $socialDescription = ($meta['og_description'] ?? null) ?: ($meta['description'] 
         <div class="ad-rails">
             <x-ad-slot placement="left_sidebar_banner" :units="$advertisements['left_sidebar_banner'] ?? []" />
         @endif
-        <main id="main">
+        <main id="main" tabindex="-1">
             @if (! empty($isPreview))<p class="alert alert-light border m-3" role="status">Private preview of the saved revision. This content has not been published.</p>@endif
             @yield('main')
         </main>

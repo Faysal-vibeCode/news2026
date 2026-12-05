@@ -15,6 +15,7 @@
 </head>
 
 <body class="admin-surface">
+    <a class="admin-skip-link" href="#main">Skip to content</a>
     <header class="admin-header-bar py-3">
         <div class="container">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -42,27 +43,27 @@
                         Overview
                     </a>
                     @can('viewAny', \App\Models\Article::class)
-                    <a href="{{ route('admin.articles.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.articles.*') ? 'is-active' : '' }}">News &amp; Blog</a>
+                    <a href="{{ route('admin.articles.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.articles.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.articles.*')) aria-current="true" @endif>News &amp; Blog</a>
                     @endcan
                     @can('categories.manage')
-                    <a href="{{ route('admin.categories.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.categories.*') ? 'is-active' : '' }}">Categories</a>
+                    <a href="{{ route('admin.categories.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.categories.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.categories.*')) aria-current="true" @endif>Categories</a>
                     @endcan
                     @can('pages.manage')
-                    <a href="{{ route('admin.pages.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.pages.*') ? 'is-active' : '' }}">Pages &amp; Legal</a>
+                    <a href="{{ route('admin.pages.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.pages.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.pages.*')) aria-current="true" @endif>Pages &amp; Legal</a>
                     @endcan
                     @can('media.manage')
-                    <a href="{{ route('admin.media.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.media.*') ? 'is-active' : '' }}">Media Library</a>
+                    <a href="{{ route('admin.media.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.media.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.media.*')) aria-current="true" @endif>Media Library</a>
                     @endcan
                     @can('ai.manage')
-                    <a href="{{ route('admin.ai.providers.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ai.*') ? 'is-active' : '' }}">AI Engine</a>
-                    <a href="{{ route('admin.research.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.research.*') ? 'is-active' : '' }}">Research</a>
-                    <a href="{{ route('admin.automation.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.automation.*') ? 'is-active' : '' }}">Automation</a>
+                    <a href="{{ route('admin.ai.providers.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ai.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.ai.*')) aria-current="true" @endif>AI Engine</a>
+                    <a href="{{ route('admin.research.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.research.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.research.*')) aria-current="true" @endif>Research</a>
+                    <a href="{{ route('admin.automation.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.automation.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.automation.*')) aria-current="true" @endif>Automation</a>
                     @endcan
                     @can('social.manage')
-                    <a href="{{ route('admin.social.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.social.*') ? 'is-active' : '' }}">Social Distribution</a>
+                    <a href="{{ route('admin.social.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.social.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.social.*')) aria-current="true" @endif>Social Distribution</a>
                     @endcan
                     @can('ads.manage')
-                    <a href="{{ route('admin.ads.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ads.*') ? 'is-active' : '' }}">Advertising</a>
+                    <a href="{{ route('admin.ads.index') }}" class="btn-admin-nav {{ request()->routeIs('admin.ads.*') ? 'is-active' : '' }}" @if (request()->routeIs('admin.ads.*')) aria-current="true" @endif>Advertising</a>
                     @endcan
                     @can('settings.manage')
                     <p class="admin-nav-label mb-0">Website</p>
@@ -111,7 +112,7 @@
                 </nav>
             </aside>
 
-            <main class="col-12 col-md-8 col-lg-9">
+            <main id="main" tabindex="-1" class="col-12 col-md-8 col-lg-9">
                 @if (session('status'))
                 <div class="alert alert-light border border-dark mb-3" role="status">
                     {{ session('status') }}
@@ -119,7 +120,7 @@
                 @endif
 
                 @if ($errors->any())
-                <div class="alert alert-danger mb-3" role="alert">
+                <div class="alert alert-danger mb-3" role="alert" tabindex="-1" data-form-errors>
                     <p class="mb-2">The form could not be saved.</p>
                     <ul class="mb-0">
                         @foreach ($errors->all() as $error)

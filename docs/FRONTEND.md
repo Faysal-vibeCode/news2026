@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+Phase 19 gives the existing skip link a focusable main destination, adds Escape dismissal to mobile navigation and exposes the same links with scripting disabled in supporting browsers. Media cards with a photo use the destination headline as the link name. Placeholder-only cards retain their headline link. Bengali language controls, article labels and supported error messages use the active locale. [Browser acceptance](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 Phase 18.1 delivers existing CSS and JavaScript with gzip when the Apache asset rule and compatible client are available. Stylesheets remain in the original order. Deferred scripts, CSP and image source selection keep the existing contracts. [Asset and mobile evidence](TESTING.md#phase-181-targeted-performance-validation)
 
 Phase 18 minifies the compiled public CSS and shared JavaScript without changing layouts or vendor files. The existing npm asset sync emits content-version query values and requires Node only on the build machine. Article and listing image hints follow the responsive grid and retain native lazy loading for secondary cards. The system type stack and Bengali fallback stay in place. [Performance evidence](TESTING.md#phase-18-performance-optimization)

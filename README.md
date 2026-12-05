@@ -1,6 +1,6 @@
 # Global News Web Application
 
-**Revision:** 1.18 | **Date:** 2026-12-05 | **Status:** Phase 18 is partially complete. The isolated release covers public query efficiency, configuration cache invalidation, minified assets and responsive images. Production CDN, cPanel and field Core Web Vitals verification remain open. [Phase 18 performance report](docs/TESTING.md#phase-18-performance-optimization)
+**Revision:** 1.19 | **Date:** 2026-12-05 | **Status:** Phase 19 is partially complete. Isolated verification covers responsive layouts, keyboard paths, form semantics and installed desktop browsers. Physical-device, assistive-technology and full WCAG 2.2 AA acceptance remain open. [Phase 19 report](docs/TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 This is a clean-slate project. The documentation applies only to the requirements and design references supplied for this new project. No previous project code, assumptions or features are inherited.
 

@@ -1,5 +1,7 @@
 # Performance & Global Delivery
 
+Phase 19 measures its accessibility changes on the existing Phase 18.1 mobile profile and Apache gzip path. Paint and interaction measurements reflect synthetic browser sessions. [Performance regression evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 ## Phase 18.1 corrective validation
 
 The matched benchmark compares the actual pre-Phase 18 and Phase 18 commits using isolated revision copies and the same MySQL corpus. SQL tracing runs separately from the uninstrumented workload. The browser report records blocking stylesheet timing, heading or image LCP and a separate interaction observation window. [Phase 18.1 measurements](TESTING.md#phase-181-targeted-performance-validation) · [LCP breakdown](https://web.dev/articles/optimize-lcp) · [Interaction to Next Paint](https://web.dev/articles/inp)

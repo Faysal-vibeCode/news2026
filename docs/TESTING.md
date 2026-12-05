@@ -1,5 +1,170 @@
 # Quality Assurance, Validation & Debugging
 
+## Phase 19 responsive and accessibility verification
+
+### Environment, baseline and design
+
+The authorized workspace was `E:\news new`, based on Phase 18.1 commit `4136701`. PHP 8.5.13, Laravel 13.45.0, MySQL 8.4.9, Bootstrap 5.3.9 and jQuery 3.8.0 were used. The fresh MySQL baseline passed 250 tests and 4,001 assertions in 57.13 seconds. The browser data used the isolated `news_app_test` corpus, fixture media, test accounts, cache and sessions. The 91 original development record fingerprints and the application key were recorded before testing.
+
+Compared the owner-approved public PNG, the thumbnail in `News Publishing Dashboard.make` and the private run's desktop/mobile screenshots. The public shell, search hero, categories, stories, featured news, lists and footer use the existing hierarchy. Administration follows the owner's red/white/black sidebar and list requirement. This was a structural visual review. The interactive design prototype and a pixel-difference threshold were outside the comparison.
+
+### Reproduced findings and corrective retests
+
+| Reproduced finding | Correction | Verification |
+|---|---|---|
+| The public skip link moved the viewport while focus stayed outside main. Administration lacked a skip link. | Made `main` a focus target and added the existing bypass pattern to admin and sign-in. | Enter moved focus to main. Chromium accessibility tree exposes the skip link and main landmark. |
+| Escape left mobile navigation open, and disabling JavaScript hid all primary mobile links. | Added Escape handling and a CSS scripting-disabled fallback for the original list. | Space opens it, Escape closes it and returns focus. Two fixture navigation links were visible with JavaScript disabled. |
+| Empty article media links appeared on results, category and related cards. | Removed links around placeholders and gave linked photos the article headline as their name. | Rendered link scan found no unnamed links on the tested templates. |
+| Escape handled by the parent modal did not reach focus in the media picker frame. | Forwarded Escape within the same origin and checked the source frame and selected field. Kept Bootstrap's close and focus lifecycle. | Focused the iframe search field, dismissed with Escape and verified the opener after the modal and backdrop finished closing. |
+| Validation copy and invalid controls had incomplete associations. Some wide tables had no named focusable wrapper. | Associated shared controls with server errors, focused the summary, improved input borders and named table scroll regions. | Browser sign-in and form failure, keyboard table scroll and representative contrast checks below. |
+| The earlier geometry scan counted intentionally clipped story-strip items as page overflow. | Classified the scroll strip separately and focused its last story link. | Keyboard focus scrolled the item into the visible portion of the strip. No unintended page overflow appeared in the corrected matrix. |
+
+### Browser, viewport and input results
+
+| Environment | Actual evidence | Status |
+|---|---|---|
+| Playwright Chromium 159.0.8154.6, Windows | 60 rendered responses and 272 viewport, spacing or enlargement cases. App workflows included disclosure, searchable lists, locale switching, pagination, sign-in and picker dismissal. | Verified for sampled routes and workflows |
+| Google Chrome 158.0.8127.108, Windows | Installed branded binary, 60 responses and 28 geometry cases. | Verified for sampled routes and workflows |
+| Microsoft Edge 158.0.4370.45, Windows | Installed branded binary, 60 responses and 28 geometry cases. | Verified for sampled routes and workflows |
+| Mozilla Firefox 161.0.1, Windows | Installed branded binary via WebDriver BiDi, 24 page/viewport checks and owner sign-in. | Verified for sampled routes |
+| Playwright Firefox 159.0, Windows | 60 responses and 28 geometry cases. Keyboard bypass, navigation and picker dismissal, pagination, Bengali switching and sign-in passed. | Verified for sampled routes and workflows |
+| Playwright WebKit 27.2, Windows | 60 responses and 28 geometry cases. Bengali switching, pagination, sign-in, picker dismissal, skip-link activation and menu Escape passed. The bypass and menu tests explicitly focused their links. | Verified for sampled rendering and actions. Sequential keyboard link reachability remains open |
+| Apple Safari, physical Android and iOS | Pixel 7 and iPhone 13 viewport/touch profiles opened the menu in Chromium. Apple hardware, Android Chrome and iOS Safari on physical devices were unavailable. | Emulation verified. Physical devices and Safari NOT RUN |
+| Screen readers | Narrator executable was present. Actual speech output and complete screen-reader workflows were not captured. NVDA, VoiceOver and TalkBack were unavailable for verification. AX-tree checks are listed separately. | NOT RUN for actual assistive technology |
+
+The matching Firefox and WebKit binaries were downloaded with the existing Playwright 1.66.0-alpha-2026-11-18 CLI into the ignored QA directory. WebKit's Windows harness skipped a bare HTML anchor with both Tab and Alt+Tab. The app skip link and an open menu link handled Enter and Escape as expected once focused. The iPhone 13 WebKit profile also opened the menu at 390 × 664 through Playwright input. It reported zero hardware touch points. Native Safari keyboard and touch behavior still requires Apple-device verification. [Playwright WebKit keyboard discussion](https://github.com/microsoft/playwright/issues/44323)
+
+The Chromium matrix includes 320–2,560 CSS pixels, both orientations and checks around the 576, 768, 992, 1,200, 1,400 and 1,700 breakpoints. Eight representative screens were checked at 320 CSS pixels for reflow, with increased line/word/letter spacing and separately at 200% root text size. Chromium's native tab zoom ran at 100%, 200% and 400% across nine representative public and admin pages, for 27 passing cases. The content width at 400% was 320 CSS pixels. Admin sign-in's skip link also moved focus to main at 400%. Assistive-technology font settings and broader native zoom coverage remain open. The named table panels and story strip have intentional local scrolling. Automated DOM checks covered main landmarks, headings, labels, IDs, image `alt` attributes and link names. An AX-tree check verified the admin skip link and main landmark.
+
+An isolated axe-core 4.14.1 scan ran applicable WCAG A/AA rules across 34 public and admin states at 320 and 1,440 CSS pixels. The final stable-state scan found zero rule violations. Sixteen states had items marked for manual review, including color contrast and pagination labels. The first picker scan sampled Bootstrap's fade while the text and background were partly transparent. The two contrast flags cleared after the modal became fully opaque and focus reached its close button. The scan used an ignored QA directory and a browser test script. The app's Content Security Policy stayed enabled.
+
+### Keyboard, localization, contrast and target samples
+
+Seven supplemental Chromium checks passed. They covered reduced motion, a Bengali 404 page and its document language, FAQ question/answer semantics, keyboard scrolling in the media table, shared CMS error focus and its field description, CSRF expiry recovery and editor denial on an owner settings route. The FAQ fixture initially used the wrong locale scope and rendered no questions. The corrected fixture exercised the real published-page query. The English/Bengali article switch reached the equivalent verified translation. Page language and the alternate language button were checked in the rendered document.
+
+Solid-color ratios were 6.03:1 for brand red on white, 18.42:1 for white text against the hero base color, 18.88:1 for the search button and 6.47:1 for the active admin label. The updated admin input border measured 4.54:1 against white. The hero gradient and artwork require separate visual review. Sampled targets were 44 × 44 CSS px for the mobile menu, approximately 80 × 36 for the locale button, 90 × 44 for search and 366 × 46 for an admin navigation link. Keyboard walkthroughs were scripted with real input events. Complete manual screen-reader journeys remain open.
+
+### Mobile performance regression
+
+Phase 18.1 and Phase 19 used the isolated Apache 2.4.68 loopback profile and Chromium 159.0.8154.6. The viewport was 390 × 844 at DPR 2, with 3× CPU slowdown, 40 ms configured latency, 1.6 Mbit/s downstream and 0.75 Mbit/s upstream. There were three cold contexts and corresponding warm reloads per route. Table values are medians. The request count covers the document and recorded resources.
+
+| Route | Cold TTFB, ms | Cold FCP, ms | Cold LCP, ms | Warm LCP, ms | Cold requests | Cold SQL | Phase 19 DOM nodes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Home | 84.7 → 102.3 | 1,016 → 1,032 | 1,016 → 1,032 | 180 → 164 | 12 → 13 | 18 → 18 | 504 |
+| Category | 58.5 → 65.3 | 904 → 916 | 904 → 916 | 140 → 152 | 8 → 8 | 18 → 18 | 268 |
+| News article | 55.4 → 60.3 | 812 → 832 | 812 → 832 | 144 → 148 | 8 → 8 | 19 → 19 | 139 |
+| Search | 73.9 → 64.0 | 892 → 960 | 892 → 960 | 152 → 148 | 11 → 11 | 16 → 16 | 290 |
+| Bengali article | 50.2 → 55.2 | 824 → 876 | 824 → 876 | 136 → 140 | 8 → 8 | 19 → 20 | 114 |
+
+All five cold mobile LCP medians were below 2.5 seconds. The initial Phase 19 search LCP changed from a text candidate to the first result image and measured 1,096 ms. The retest prioritized that image and measured 960 ms. No unexpected layout shift or post-FCP blocking was observed in these samples. The five public gzip CSS/JS bodies totaled 88,552 → 88,797 bytes. The extra home request was an image resource. Bengali cold SQL ranged from 19 to 22 across three runs and included one settings cache miss. Warm Bengali SQL stayed at 18. Phase 19 cold Chromium script duration medians were 44–49 ms across these routes. Phase 18.1 did not record DOM node count or script duration. The observed results are local lab measurements. Production field Core Web Vitals and Lighthouse measurements remain open. [Web Vitals](https://web.dev/articles/vitals)
+
+| Interaction | Click-to-ready median, ms | Median of maximum Event Timing entry, ms |
+|---|---:|---:|
+| Open mobile menu | 980 → 957 | 32 → 40 |
+| Submit search | 457 → 423 | — |
+| Switch article language | 368 → 362 | — |
+| Submit admin sign-in | 315 → 335 | — |
+| Open media picker | 312 → 325 | 24 → 32 |
+| Close modal | 277 → 281 | 24 → 16 |
+
+Each interaction had three comparable samples per revision. Click-to-ready includes automation, navigation or UI transition time. The Event Timing comparison uses entries with a 16 ms reporting threshold in the same document. It leaves field INP open.
+
+### WCAG 2.2 A and AA criterion acceptance
+
+Each status applies to the stated scope and evidence. Partial criteria still require broader complete-process or manual evidence. [WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [WAI evaluation guidance](https://www.w3.org/WAI/test-evaluate/) · [ARIA authoring patterns](https://www.w3.org/WAI/ARIA/apg/) · [Bootstrap modal behavior](https://getbootstrap.com/docs/5.3/components/modal/) · [Playwright emulation](https://playwright.dev/docs/emulation)
+
+| WCAG criterion | Applicable scope | Test method and evidence | Status | Remaining action |
+|---|---|---|---|---|
+| 1.1.1 Non-text Content | News cards, branding, media and ads | Rendered scan verified `alt` attributes and named links. Sampled captions and fallback. | PARTIAL — COVERAGE INCOMPLETE | Review alt quality for actual editorial and provider assets. |
+| 1.2.1 Audio-only and Video-only | Time-based media | Reviewed rendered templates and authorized image-only fixtures. | NOT APPLICABLE — JUSTIFIED | Reassess when audio or video is introduced. |
+| 1.2.2 Captions (Prerecorded) | Prerecorded media | No prerecorded media in the implemented page scope. | NOT APPLICABLE — JUSTIFIED | Reassess when prerecorded media is introduced. |
+| 1.2.3 Audio Description or Media Alternative | Prerecorded video | No prerecorded video in the implemented page scope. | NOT APPLICABLE — JUSTIFIED | Reassess when prerecorded video is introduced. |
+| 1.2.4 Captions (Live) | Live media | No live media player in the implemented page scope. | NOT APPLICABLE — JUSTIFIED | Reassess when live media is introduced. |
+| 1.2.5 Audio Description (Prerecorded) | Prerecorded video | No prerecorded video in the implemented page scope. | NOT APPLICABLE — JUSTIFIED | Reassess when prerecorded video is introduced. |
+| 1.3.1 Info and Relationships | Landmarks, forms, tables, FAQ | DOM scan, named scroll regions, form error associations and fixture FAQ. | PARTIAL — COVERAGE INCOMPLETE | Verify all populated tables and views with assistive technology. |
+| 1.3.2 Meaningful Sequence | Page reading, cards and forms | Keyboard observations and visual review of shared layouts at sample widths. | PARTIAL — COVERAGE INCOMPLETE | Verify screen-reader order on complete pages and live ad states. |
+| 1.3.3 Sensory Characteristics | Instructions | Inspected named navigation, form descriptions and text instructions for media scrolling. | PARTIAL — COVERAGE INCOMPLETE | Review all managed content and error forms. |
+| 1.3.4 Orientation | Representative public/admin screens | Portrait plus 844 × 390 emulated landscape passed geometry checks. | PASS — VERIFIED | Physical rotated devices remain untested. |
+| 1.3.5 Identify Input Purpose | Email and password fields | Sign-in has `username` and `current-password` autocomplete. | PARTIAL — COVERAGE INCOMPLETE | Check completed recovery and autofill on supported devices. |
+| 1.4.1 Use of Color | Navigation, statuses and validation | Active links have state markup. Errors and ad/form statuses have text. | PARTIAL — COVERAGE INCOMPLETE | Review additional badges and live states. |
+| 1.4.2 Audio Control | Auto-playing audio | No player or automatically playing audio in the tested app. | NOT APPLICABLE — JUSTIFIED | Reassess future audio and approved ad formats. |
+| 1.4.3 Contrast (Minimum) | Text and essential controls | Computed known solid colors on selected controls and backgrounds. | PARTIAL — COVERAGE INCOMPLETE | Check all states, imagery and gradients. |
+| 1.4.4 Resize Text | Representative screens | Chromium root text at 200% with 320 px reflow. | PASS — VERIFIED | Broader browser text-only enlargement remains open. |
+| 1.4.5 Images of Text | Artwork, ads, text UI | Public headlines and UI are HTML text. Fixtures include image-based ad artwork. | PARTIAL — COVERAGE INCOMPLETE | Review actual advertiser artwork and accessible alternatives. |
+| 1.4.10 Reflow | Public/admin templates | Narrow geometry, local scroll regions and native Chromium zoom to 400% across nine pages. | PARTIAL — COVERAGE INCOMPLETE | Native zoom across other engines and additional populated screens. |
+| 1.4.11 Non-text Contrast | Inputs, borders and focus | Updated administrative control outline and checked representative border contrast. | PARTIAL — COVERAGE INCOMPLETE | Measure every required focus, selected and invalid state. |
+| 1.4.12 Text Spacing | Eight page layouts | Applied line, letter, word and paragraph spacing overrides at 320 px. | PASS — VERIFIED | Check more long editorial and administrative content. |
+| 1.4.13 Content on Hover or Focus | Focus-revealed skip links and browser UI | Keyboard bypass and dismissible existing disclosures examined. | PARTIAL — COVERAGE INCOMPLETE | Review remaining transient states and live provider UI. |
+| 2.1.1 Keyboard | Menus, forms, dialog and tables | Tab, Enter, Space, Escape and horizontal arrow navigation on fixtures. | PARTIAL — COVERAGE INCOMPLETE | Repeat all complete processes with keyboard alone. |
+| 2.1.2 No Keyboard Trap | Bootstrap picker and embedded media list | Escape within same-origin frame, close and focus restoration passed. | PASS — VERIFIED | Verify additional browser-engine and assistive-technology combinations. |
+| 2.1.4 Character Key Shortcuts | App-level printable key shortcuts | No printable shortcut implemented in the inspected public or admin scripts. | NOT APPLICABLE — JUSTIFIED | Review any future shortcut. |
+| 2.2.1 Timing Adjustable | Session and transient operations | Expired-session recovery exercised. Existing time limits preserved. | PARTIAL — COVERAGE INCOMPLETE | Review session duration, advance warnings and any applicable exception. |
+| 2.2.2 Pause, Stop, Hide | Moving or updating content | Reduced-motion and static fixture render tested. | PARTIAL — COVERAGE INCOMPLETE | Verify actual provider ad motion or updates. |
+| 2.3.1 Three Flashes or Below Threshold | Public effects and media | No flashing observed in the inspected interface and tested fixtures. | PARTIAL — COVERAGE INCOMPLETE | Check production artwork and provider creatives. |
+| 2.4.1 Bypass Blocks | Public and admin shells | Public and admin sign-in keyboard activation moved focus to main. Admin landmarks were exposed in the AX tree. | PASS — VERIFIED | Screen-reader landmark navigation remains open. |
+| 2.4.2 Page Titled | 60 representative responses | Scanned rendered titles including error pages. | PASS — VERIFIED | New or unpublished states still need title checks. |
+| 2.4.3 Focus Order | Menu, sign-in, modal and forms | Measured focus destination on bypass, dismiss and validation. | PARTIAL — COVERAGE INCOMPLETE | Review long complete workflows and platform variations. |
+| 2.4.4 Link Purpose (In Context) | Article cards and navigation | Corrected empty names, rendered DOM scan. | PARTIAL — COVERAGE INCOMPLETE | Review owner-configured and editorial links. |
+| 2.4.5 Multiple Ways | News discovery | Verified navigation, category routes and search. | PASS — VERIFIED | Check discoverability of production-authored legal and custom pages. |
+| 2.4.6 Headings and Labels | Public/admin templates and forms | One main heading in sampled responses and visible control label scan. | PARTIAL — COVERAGE INCOMPLETE | Review all headings and labels with real content. |
+| 2.4.7 Focus Visible | Controls and scroll regions | CSS focus ring and browser keyboard operation. | PARTIAL — COVERAGE INCOMPLETE | Inspect all focus states, including high-contrast themes. |
+| 2.4.11 Focus Not Obscured (Minimum) | Dialog, local story strip and platform navigation | Focus restored after dismissal and last story scrolled into view. | PARTIAL — COVERAGE INCOMPLETE | Repeat across all focusable controls and live ad states. |
+| 2.5.1 Pointer Gestures | Navigation and scrolling | Native tap and keyboard alternatives in device emulation. | PASS — VERIFIED | Physical gestures and third-party widgets remain untested. |
+| 2.5.2 Pointer Cancellation | Buttons and persistent forms | Action handlers use clicks and native form submission. | PARTIAL — COVERAGE INCOMPLETE | Verify cancelled touches on physical devices. |
+| 2.5.3 Label in Name | Menu, picker and form controls | Visible control text is retained in sampled spoken names. | PARTIAL — COVERAGE INCOMPLETE | Review all icon-only and custom controls. |
+| 2.5.4 Motion Actuation | App controls | No device-motion trigger found in the inspected application scripts. | NOT APPLICABLE — JUSTIFIED | Reassess future motion-controlled UI. |
+| 2.5.7 Dragging Movements | App controls | No drag-required operation found in the inspected interfaces. | NOT APPLICABLE — JUSTIFIED | Reassess any future drag-to-reorder UI. |
+| 2.5.8 Target Size (Minimum) | Mobile navigation, auth and admin | Measured representative controls against 24 × 24 CSS pixels. | PARTIAL — COVERAGE INCOMPLETE | Confirm all targets or applicable spacing/inline exceptions. |
+| 3.1.1 Language of Page | English and Bengali pages | Verified both `lang` values including article and localized error. | PASS — VERIFIED | Check published articles and policy routes on the approved host. |
+| 3.1.2 Language of Parts | Locale selector and editorial content | Native locale labels mark their own language. | PARTIAL — COVERAGE INCOMPLETE | Mixed-language articles and managed text require review. |
+| 3.2.1 On Focus | Bypass, forms and menu | Tab navigation did not submit or switch language. | PASS — VERIFIED | Check additional form controls and states. |
+| 3.2.2 On Input | Filters, preferences and CMS settings | Explicit submits and expected input changes observed. | PARTIAL — COVERAGE INCOMPLETE | Review linked selectors and other administration forms. |
+| 3.2.3 Consistent Navigation | Shared public/admin shells | Same navigation order inspected across responsive views. | PASS — VERIFIED | Verify permission-dependent variants throughout. |
+| 3.2.4 Consistent Identification | Repeated controls | Sampled menu, picker and submission labels. | PARTIAL — COVERAGE INCOMPLETE | Compare all equivalent actions and localized terms. |
+| 3.2.6 Consistent Help | Footer and shared templates | Existing contact navigation and help associations reviewed. | PARTIAL — COVERAGE INCOMPLETE | Evaluate approved help content and order on all page types. |
+| 3.3.1 Error Identification | Sign-in, CMS and session expiry | Verified server feedback and associated invalid inputs. | PARTIAL — COVERAGE INCOMPLETE | Verify the remaining error states and all inline fields. |
+| 3.3.2 Labels or Instructions | Rendered form fields | Checked sampled visible inputs for labels and required properties. | PARTIAL — COVERAGE INCOMPLETE | Review every dynamically populated form step. |
+| 3.3.3 Error Suggestion | Authentication and editorial forms | Validation text and 419 recovery message checked. | PARTIAL — COVERAGE INCOMPLETE | Review all correction suggestions where allowed without information disclosure. |
+| 3.3.4 Error Prevention (Legal, Financial, Data) | CMS publication/deletion and consent | Existing confirmation, editorial review, retry and RBAC regression. | PARTIAL — COVERAGE INCOMPLETE | Verify all consequential processes end to end. |
+| 3.3.7 Redundant Entry | Multi-step forms | Inspected retained values and synthetic editorial paths. | PARTIAL — COVERAGE INCOMPLETE | Review all repeated inputs and exceptions. |
+| 3.3.8 Accessible Authentication (Minimum) | Sign-in and optional recovery | Native named fields, paste permitted, autocomplete and keyboard sign-in. | PARTIAL — COVERAGE INCOMPLETE | Exercise password managers and enabled recovery across platforms. |
+| 4.1.2 Name, Role, Value | Links, controls, dialogs and landmarks | Rendered DOM scan, AX tree and state/focus checks. | PARTIAL — COVERAGE INCOMPLETE | Complete AT and provider-specific interaction testing. |
+| 4.1.3 Status Messages | Validation, submission and consent | Inspected alert/status markup and browser feedback. | PARTIAL — COVERAGE INCOMPLETE | Verify actual announcements using available screen readers. |
+
+### Controls, persistence, security and regression
+
+The isolated CMS Chromium harness passed 17 workflow groups and 78 geometry cases. It exercised login/logout, invalid and successful category save, filtered lists, pagination, rich-text and source controls, draft and private preview, verification, publication, correction, withdrawal, legal-page review and archive, FAQ changes, scheduled publication, and permitted deletion. Five expected 404 network events and matching resource messages occurred for unavailable or withdrawn destinations. Successful mutations and public visibility were checked against the resulting state. The current picker interaction was retested in the performance harness after the final form-status update.
+
+Advertising passed 10 workflows, 42 geometry cases and 54 lab timing samples. The run exercised the master switch, all five placement types, consent grant/decline/withdrawal, delayed and failed creatives, blocked script behavior, synthetic CMP, an inert provider fixture and synthetic reporting. It recorded zero unexpected HTTP, console or external requests. The full suite also covers authentication, authorization, CSRF, private metadata, media, editorial gating, advertising, search and discovery, scheduling, provider adapters and retention policy. Live provider controls and wider browser coverage of administrative functions remain open.
+
+The final isolated MySQL suite exited successfully with **252 tests and 4,016 assertions** in 58.99 seconds, with zero failures, errors or skips. Composer strict validation, platform verification and locked dependency audit, npm audit, scoped Pint, PHP/JavaScript syntax, static asset fingerprints, route and configuration caching and syntax for 154 compiled Blade templates passed. Laravel registered 157 routes. Database checks confirmed 24 migrations, 52 physical tables, matching development/isolated definitions, 76 foreign keys and zero orphans in both schemas. The `APP_KEY` fingerprint and all 91 original development record fingerprints matched. The additional runtime session already observed at preflight was still the only addition to that original set. Fixture cleanup found zero Phase 19 advertising, synthetic login or reporting rows from its fixture set. QA listeners had stopped.
+
+### Phase 19 test inventory and remaining coverage
+
+| Test IDs | Verified evidence | Remaining coverage |
+|---|---|---|
+| P19-T01–T08 | Public shell, listings, articles, search, footer, errors and emulated orientation | Physical orientation and production editorial content |
+| P19-T09–T16 | Admin matrix, keyboard table scroll, forms, filters, paging, picker, sampled settings and content operations | Complete browser walkthroughs across every admin permission and action |
+| P19-T17–T24 | Chromium, branded Chrome, Edge and Firefox, Playwright Firefox and WebKit on Windows, plus mobile emulation | Native Safari, physical Android/iOS and WebKit sequential keyboard link reachability |
+| P19-T25–T32 | DOM, AX tree, axe-core scan, titles, landmarks, headings, skip link and language checks | Manual review flags and complete assistive-technology reading order |
+| P19-T33–T40 | Sampled contrast, text resize and spacing, narrow reflow, native Chromium zoom, reduced motion and text feedback | Additional native zoom coverage and contrast across gradients, imagery and all states |
+| P19-T41–T48 | Keyboard navigation, skip focus, story-strip reachability, sample targets and picker Escape return | Full focus, Tab containment and pointer matrix across all supported environments |
+| P19-T49–T56 | Named sign-in fields, autocomplete, invalid/successful submissions, associated errors and form status markup | Actual password-manager flows, AT announcements, full redundant-entry and consistent-help review |
+| P19-T57–T64 | Image alternatives, English/Bengali equivalence, bilingual locale control and synthetic ads | Screen readers, actual editorial alternatives and live creative accessibility. Caption and media-alternative criteria are inapplicable to the sampled image-only scope. |
+| P19-T65–T72 | Sampled controls and MySQL persistence, RBAC, CSRF, private preview, lab performance, integrity and full PHP regression | Every permission-dependent browser control and live acceptance |
+| P19-T73–T80 | Real browser runs, WCAG criterion mapping, static design comparison, defect retests and synchronized documentation | Physical devices, assistive technology, interactive design comparison and final overall acceptance |
+
+### File and evidence inventory
+
+- Added `lang/{en,bn}/interface.php`, `resources/views/errors/419.blade.php` and `tests/Feature/Phase19AccessibilityTest.php`.
+- Updated `resources/css/app.css`, `resources/js/app.js`, the generated public CSS/JS and `config/asset_versions.php`. Updated `public/assets/css/admin-foundation.css` and `public/assets/js/admin-foundation.js`.
+- Updated public Blade layouts and the header, category pills, article cards, search, article and error templates. Updated admin layouts, sign-in, shared CMS field, media views and the wide lists in CMS, advertising, dashboard, navigation and SEO settings.
+- Updated `tests/Feature/AuthenticationAndRbacTest.php`, `README.md` and the existing project docs. Git records exact paths. Private test logs, browser results and screenshots are in `storage/app/phase19/`.
+
+**PHASE 19 INDEPENDENT IMPLEMENTATION — COMPLETED.** The corrections and available isolated verification are complete. The remaining criteria and browser, device, assistive-technology, owner-policy and production work are in the [consolidated Phase 09–19 dependency register](#u-consolidated-phase-0919-dependency-register). Phase 20 is ready for separate authorization and has not started.
+
+**PHASE 19 — PARTIALLY COMPLETE**
+
 ## Phase 18.1 targeted performance validation
 
 The fresh pre-change run in `E:\news new` passed 248 tests and 3,986 assertions in 63.70 seconds. The historical comparison used isolated copies of `26272a7` and `517f5aa` with PHP 8.5.13, Laravel 13.45.0, MySQL 8.4.9 and the rebuilt Phase 18 fixture of 377 articles, 740 translations, 13 categories and 17 media records. Both copies used the same test database, synthetic media files, database sessions, private file cache and PHP worker configuration. Each load trial started a fresh single worker and warmed the five-route workload. Three trials per revision and mode were interleaved. Each level ran 50 requests at 1, 5 or 10 clients with a 5-second request and 15-second level bound. PHP listened on loopback and the active checkout stayed in place.
@@ -963,9 +1128,11 @@ The existing event, destination, delivery and attempt tables and restrictive rel
 
 <a id="u-consolidated-phase-0918-dependency-register"></a>
 
-### U. Consolidated Phase 09–18.1 dependency register
+<a id="u-consolidated-phase-09181-dependency-register"></a>
 
-This is the current dependency register for Phases 09–18.1. Earlier phase registers are historical snapshots.
+### U. Consolidated Phase 09–19 dependency register
+
+This is the current dependency register for Phases 09–19. Earlier phase registers are historical snapshots.
 
 | Requirement | Current classification | Required action | Phase |
 |---|---|---|---|
@@ -998,6 +1165,8 @@ This is the current dependency register for Phases 09–18.1. Earlier phase regi
 | Phase 18 production delivery and monitoring | Loopback performance and cache checks complete. Live origin/edge caching, compression, OPcache budgets and production queue/worker load are pending. | Verify approved cPanel runtime, Cloudflare bypass rules and cache headers, R2 media, production compression and scheduler/worker metrics. | 18/22 |
 | Phase 18 field performance | Chromium lab results available. Production Core Web Vitals, live ad impact and public network/device measurements are pending. | Measure 75th-percentile LCP, INP and CLS on eligible production URLs. Scope any real-user telemetry and consent before activation. | 18/22–23 |
 | Phase 18.1 delivery and measurement | Loopback corrections and matched benchmarks are recorded above. Live Apache module/override support, CDN compression and cache variation, shared-cache behavior and peak workload remain unverified. | Verify static encoding on the approved origin and edge. Verify HTTPS transport, cache activity and actual field metrics with production authorization. | 18.1/22–23 |
+| Phase 19 browser and physical-device compatibility | Chromium, branded Windows browsers, Playwright Firefox/WebKit and emulated mobile profiles exercised. Sequential WebKit keyboard link reachability, native Safari and physical Android/iOS verification remain open. | Verify native keyboard and touch behavior on representative supported devices. | 19 |
+| Phase 19 WCAG 2.2 AA acceptance | Criterion-level partial coverage. Complete assistive-technology journeys, native zoom coverage outside Chromium and review of managed content remain open. | Run manual AT checks, verify the remaining matrix and review actual editorial and advertiser content. | 19 |
 
 ### V. Phase 13 acceptance matrix
 

@@ -20,7 +20,7 @@
                 <p class="site-footer-name">{{ config('app.name') }}</p>
                 <h1>@yield('heading')</h1>
                 <p>@yield('message')</p>
-                <p><a href="{{ route('home') }}">Home</a></p>
+                <p><a href="{{ \App\Support\PublicUrl::route('home') }}">{{ __('interface.home') }}</a></p>
             </main>
         </div>
     </div>

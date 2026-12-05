@@ -10,13 +10,15 @@ $mediaSizes = $mediaSizes ?? ($variant === 'featured'
 $published = ! empty($card['published_at']) ? \Illuminate\Support\Carbon::parse($card['published_at']) : null;
 @endphp
 <article class="news-card @if ($variant === 'featured') news-card-featured @endif">
-    <a class="news-card-media" href="{{ $card['url'] }}">
-        @if (! empty($card['image_url']))
+    @if (! empty($card['image_url']))
+    <a class="news-card-media" href="{{ $card['url'] }}" aria-label="{{ $card['headline'] }}">
         <x-media.image :set="$card['image_set'] ?? []" :url="$card['image_url']" :alt="$card['image_alt'] ?? ''" :width="$card['image_width'] ?? null" :height="$card['image_height'] ?? null" :priority="$priority" :sizes="$mediaSizes" />
-        @else
-        <span class="media-placeholder @if ($variant === 'featured') media-placeholder-featured @endif" aria-hidden="true"></span>
-        @endif
     </a>
+    @else
+    <span class="news-card-media" aria-hidden="true">
+        <span class="media-placeholder @if ($variant === 'featured') media-placeholder-featured @endif" aria-hidden="true"></span>
+    </span>
+    @endif
     <div class="news-card-body">
         @if (! empty($card['category_name']) && ! empty($card['category_url']))
         <a class="news-card-category" href="{{ $card['category_url'] }}">{{ $card['category_name'] }}</a>

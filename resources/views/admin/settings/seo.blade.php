@@ -99,7 +99,7 @@
         <button type="submit" class="btn btn-admin-red mt-3" data-loading-text="Saving…">Save redirect</button>
     </form>
     @if ($redirects->isNotEmpty())
-    <div class="table-responsive mt-4">
+    <div class="table-responsive mt-4" role="region" aria-label="Redirect mappings" tabindex="0">
         <table class="table table-sm align-middle mb-0">
             <thead><tr><th scope="col">Language</th><th scope="col">Old path</th><th scope="col">Destination</th><th scope="col">Status</th></tr></thead>
             <tbody>

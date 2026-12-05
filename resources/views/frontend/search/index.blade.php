@@ -8,9 +8,9 @@
     <h1>{{ $heading ?? 'Search' }}</h1>
     @if (! empty($introHtml))<div class="page-body">{!! $introHtml !!}</div>@endif
     @include('partials.search-form', [
-    'label' => 'Search',
-    'placeholder' => $searchPlaceholder ?? 'Search',
-    'button' => 'Search',
+    'label' => __('interface.search'),
+    'placeholder' => $searchPlaceholder ?? __('interface.search'),
+    'button' => __('interface.search'),
     'query' => $query ?? '',
     'inputId' => 'search-page-query',
     ])
@@ -27,7 +27,7 @@
     @if (count($cards ?? []) > 0)
     <div class="card-grid">
         @foreach ($cards as $card)
-        @include('partials.article-card', ['card' => $card, 'titleTag' => 'h2'])
+        @include('partials.article-card', ['card' => $card, 'titleTag' => 'h2', 'priority' => $loop->first])
         @endforeach
     </div>
     @if ($articles !== null && $articles->hasPages())

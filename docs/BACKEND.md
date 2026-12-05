@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+Phase 19 associates shared CMS controls with server validation errors and focuses the error summary after a rejected submission. Native form submission retains the selected submit button and action. Wide administrative tables stay in named scroll regions, and the embedded media picker supports Escape and restores focus to the opener. [Keyboard and persistence evidence](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 Phase 18.1 keeps configuration invalidation tied to successful commits. A cache read failure falls back to the same database projection of public settings and navigation. Neither editorial revision state nor consent is stored in those bundles. [Cache and administration verification](TESTING.md#phase-181-targeted-performance-validation)
 
 Phase 18 batches public branding and homepage presentation reads. Navigation updates rotate the affected old and new locale cache generations after commit. Changing a formerly public setting to private immediately moves readers to a generation without the old value. [Acceptance evidence](TESTING.md#phase-18-performance-optimization)

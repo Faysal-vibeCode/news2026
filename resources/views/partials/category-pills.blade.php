@@ -1,6 +1,6 @@
 @if (! empty($showCategoryPills))
-<nav class="category-pills" aria-label="Categories">
-    <a class="category-pill @if (request()->routeIs('home', 'all-news.index')) is-active @endif" href="{{ \App\Support\PublicUrl::route('all-news.index') }}" @if (request()->routeIs('home', 'all-news.index')) aria-current="page"@endif>All</a>
+<nav class="category-pills" aria-label="{{ __('interface.categories') }}">
+    <a class="category-pill @if (request()->routeIs('home', 'all-news.index')) is-active @endif" href="{{ \App\Support\PublicUrl::route('all-news.index') }}" @if (request()->routeIs('all-news.index')) aria-current="page" @elseif (request()->routeIs('home')) aria-current="true" @endif>{{ __('interface.all') }}</a>
     @foreach ($categories ?? [] as $category)
     @php
     $translation = $category->translations->first();

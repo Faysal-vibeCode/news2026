@@ -23,7 +23,7 @@
         <div class="col-auto"><button class="btn btn-dark" type="submit">Filter</button></div>
         <div class="col-auto"><a class="btn btn-outline-dark" href="{{ route('admin.ads.index') }}">Clear</a></div>
     </form>
-    <div class="table-responsive">
+    <div class="table-responsive" role="region" aria-label="Advertisement inventory" tabindex="0">
         <table class="table align-middle">
             <caption class="visually-hidden">Advertisement configurations</caption>
             <thead><tr><th scope="col">Advertisement</th><th scope="col">Provider and placement</th><th scope="col">Inventory switch</th><th scope="col">Actions</th></tr></thead>

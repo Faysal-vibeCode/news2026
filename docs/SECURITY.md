@@ -1,5 +1,7 @@
 # Security, Privacy & Trust Boundaries
 
+Phase 19 keeps the existing CSRF, RBAC, private preview and consent checks. The media picker also requires same origin, the current frame and the field associated with the opener before accepting a selection. Session-expiry pages provide recovery text without exposing internal errors. [Security and keyboard checks](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 Phase 18.1 retires the fixed fallback generation. A late fill of an obsolete bundle stays inaccessible after marker eviction. Gzip is scoped to the static CSS and JavaScript directory so that authenticated or personalized HTML is outside the new filter. [Eviction and response verification](TESTING.md#phase-181-targeted-performance-validation)
 
 Phase 18 caches only filtered public chrome. A delayed cache fill in a retired generation cannot overwrite the generation readers use after a committed change. Article visibility, previews, user sessions, CSRF, advertising consent, and crawler controls retain their existing protections. [Cache design and production bypass](DEPLOYMENT.md#phase-18-production-performance-readiness)

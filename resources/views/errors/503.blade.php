@@ -1,5 +1,5 @@
 @extends('layouts.error')
 
-@section('title', 'Unavailable — ' . config('app.name'))
-@section('heading', 'Unavailable')
-@section('message', 'The site is temporarily unavailable. Please try again shortly.')
+@section('title', __('interface.errors.503.title') . ' ? ' . config('app.name'))
+@section('heading', __('interface.errors.503.title'))
+@section('message', __('interface.errors.503.message'))

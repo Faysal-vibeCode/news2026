@@ -1,5 +1,7 @@
 # System Architecture
 
+Phase 19 keeps public and administration navigation in the existing Blade shells. The public menu uses Bootstrap Collapse and a CSS fallback for scripting-disabled rendering. The media picker keeps its Bootstrap modal and validates the source frame and selected field on same-origin messages. [Complete journeys and boundaries](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 Phase 18.1 keeps the locale-generation cache boundary. A committed configuration change discards the marker. The next read atomically creates a fresh generation on the supported file and database stores. An absent or evicted marker cannot resolve to a fixed default bundle. [Cache verification](TESTING.md#phase-181-targeted-performance-validation)
 
 Phase 18 shares an active-locale snapshot within each request and batches homepage relationship hydration across bounded sections. Cached public settings and navigation use locale-specific generations that rotate after committed changes. Time-sensitive publication and ad eligibility remain live checks. [Performance evidence](TESTING.md#phase-18-performance-optimization)

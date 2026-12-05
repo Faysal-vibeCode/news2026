@@ -6,14 +6,27 @@ function showMediaFallback(img) {
     var fallback = picture.nextElementSibling;
     if (fallback) {
         fallback.hidden = false;
-        fallback.removeAttribute('aria-hidden');
-        fallback.setAttribute('role', 'img');
-        fallback.setAttribute('aria-label', img.alt || 'Image unavailable');
+        if (img.alt) {
+            fallback.removeAttribute('aria-hidden');
+            fallback.setAttribute('role', 'img');
+            fallback.setAttribute('aria-label', img.alt);
+        }
     }
 }
 document.addEventListener('error', function (event) { showMediaFallback(event.target); }, true);
 document.querySelectorAll('img[data-media-fallback]').forEach(function (img) {
     if (img.complete && img.naturalWidth === 0) showMediaFallback(img);
+});
+
+const siteNav = document.getElementById('site-nav');
+const siteNavToggle = document.querySelector('.site-nav-toggle');
+siteNav?.closest('.site-header').addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !siteNavToggle?.getClientRects().length || !siteNav.classList.contains('show')
+        || (event.target !== siteNavToggle && !siteNav.contains(event.target))) return;
+
+    event.preventDefault();
+    window.bootstrap.Collapse.getInstance(siteNav)?.hide();
+    siteNavToggle.focus();
 });
 
 /* Shared jQuery & Bootstrap readiness */

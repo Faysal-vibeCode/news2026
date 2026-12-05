@@ -36,7 +36,7 @@
     @if ($recent->isEmpty())
     <p class="mb-0">No articles are stored.</p>
     @else
-    <div class="admin-table-wrap">
+    <div class="admin-table-wrap" role="region" aria-label="Recent news and blog" tabindex="0">
         <table class="table mb-0">
             <thead>
                 <tr>

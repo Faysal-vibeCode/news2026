@@ -15,6 +15,7 @@
 </head>
 
 <body class="admin-surface d-flex flex-column justify-content-between">
+    <a class="admin-skip-link" href="#main">Skip to content</a>
     <header class="admin-header-bar py-3">
         <div class="container">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -24,7 +25,7 @@
         </div>
     </header>
 
-    <main class="container py-5 my-auto">
+    <main id="main" tabindex="-1" class="container py-5 my-auto">
         <div class="row justify-content-center">
             <div class="col-12 col-sm-10 col-md-7 col-lg-5">
                 @yield('content')

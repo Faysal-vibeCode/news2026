@@ -21,12 +21,12 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
         <span>{{ $article['author'] }}</span>
         @endif
         @if ($published !== null)
-        <time datetime="{{ $published->toAtomString() }}">{{ $published->timezone(config('app.timezone'))->format('M j, Y g:i A') }}</time>
+        <time datetime="{{ $published->toAtomString() }}">{{ $published->timezone(config('app.timezone'))->locale(app()->getLocale())->translatedFormat('M j, Y g:i A') }}</time>
         @endif
     </p>
     @endif
     @if ($corrected !== null)
-    <p>Corrected <time datetime="{{ $corrected->toAtomString() }}">{{ $corrected->timezone(config('app.timezone'))->format('M j, Y g:i A') }}</time>@if (! empty($article['correction_reason'])): {{ $article['correction_reason'] }}@endif</p>
+    <p>{{ __('interface.corrected') }} <time datetime="{{ $corrected->toAtomString() }}">{{ $corrected->timezone(config('app.timezone'))->locale(app()->getLocale())->translatedFormat('M j, Y g:i A') }}</time>@if (! empty($article['correction_reason'])): {{ $article['correction_reason'] }}@endif</p>
     @endif
     @if (! empty($article['ai_disclosure']))
     <p>{{ $article['ai_disclosure'] }}</p>
@@ -60,7 +60,7 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
     @endif
     @endif
     @if (! empty($article['sources']))
-    <h2>Sources</h2>
+    <h2>{{ __('interface.sources') }}</h2>
     <ul>
         @foreach ($article['sources'] as $source)
         <li>
@@ -84,7 +84,7 @@ $corrected = ! empty($article['corrected_at']) ? \Illuminate\Support\Carbon::par
 </article>
 @if (count($related) > 0)
 <section class="page-section">
-    <h2>Related</h2>
+    <h2>{{ __('interface.related') }}</h2>
     <div class="card-grid">
         @foreach ($related as $card)
         @include('partials.article-card', ['card' => $card])

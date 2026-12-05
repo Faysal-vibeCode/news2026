@@ -1,5 +1,7 @@
 # cPanel Production Deployment Runbook
 
+The Phase 19 release includes rebuilt public CSS/JS and their matching fingerprint manifest. Recheck navigation, form errors, the media picker and supported browser behavior on the authorized HTTPS origin. Assistive technology and physical-device findings are tracked in the acceptance report. [Phase 19 verification](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 ## Phase 18.1 static asset compression
 
 Include `public/assets/.htaccess` in an approved Apache/cPanel release. It uses `mod_filter` and `mod_deflate` for CSS and JavaScript within that directory. Verify the virtual host permits the `FileInfo` override and that identity and gzip clients receive equivalent decoded content with `Vary: Accept-Encoding`. Repeat this through the approved CDN, including asset versions, origin cache headers and any compression already enabled at the host or edge. Verify private handling of HTML with session or consent state. Live module availability, Brotli, HTTP/2 and HTTP/3 require the deployed host. [Apache mod_deflate](https://httpd.apache.org/docs/2.4/mod/mod_deflate.html) · [Phase 18.1 validation](TESTING.md#phase-181-targeted-performance-validation)

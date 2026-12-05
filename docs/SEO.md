@@ -1,5 +1,7 @@
 # Technical, On-Page & News SEO
 
+Phase 19 retains server-rendered article headings, canonical URLs and reciprocal language links during keyboard navigation and language switching. The new skip link and menu behavior leave crawl-visible content in the same page structure. [Language and discovery regression](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 Phase 18 preserves visible, server-rendered canonical documents and live publication eligibility. News and standard XML, RSS, robots, hreflang and Discover image rules still use the existing discovery workflow. The performance changes add no field, ranking or indexing claim. [Acceptance evidence](TESTING.md#phase-18-performance-optimization)
 
 ## Phase 17.1 discovery audit

@@ -58,7 +58,7 @@
             <label class="col-sm">Exact advertisement unit<input name="unit" class="form-control" maxlength="64" value="{{ $filters['unit'] ?? '' }}"></label>
             <div class="col-auto"><button class="btn btn-outline-dark" type="submit">Filter reports</button></div>
         </form>
-        <div class="table-responsive">
+        <div class="table-responsive" role="region" aria-label="AdSense report rows" tabindex="0">
             <table class="table">
                 <caption class="visually-hidden">Provider-reported daily AdSense metrics</caption>
                 <thead><tr><th scope="col">Date</th><th scope="col">Unit</th><th scope="col">Impressions</th><th scope="col">Clicks</th><th scope="col">Estimated earnings</th><th scope="col">Currency</th><th scope="col">Timezone</th></tr></thead>

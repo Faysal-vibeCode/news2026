@@ -1,5 +1,5 @@
 @extends('layouts.error')
 
-@section('title', 'Bad Request — ' . config('app.name'))
-@section('heading', 'Bad Request')
-@section('message', 'The request is invalid. Check the address and try again.')
+@section('title', __('interface.errors.400.title') . ' ? ' . config('app.name'))
+@section('heading', __('interface.errors.400.title'))
+@section('message', __('interface.errors.400.message'))

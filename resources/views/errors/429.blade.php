@@ -1,5 +1,5 @@
 @extends('layouts.error')
 
-@section('title', 'Too Many Requests — ' . config('app.name'))
-@section('heading', 'Too Many Requests')
-@section('message', 'Too many requests. Please wait and try again.')
+@section('title', __('interface.errors.429.title') . ' ? ' . config('app.name'))
+@section('heading', __('interface.errors.429.title'))
+@section('message', __('interface.errors.429.message'))

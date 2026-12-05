@@ -56,6 +56,8 @@ class AuthenticationAndRbacTest extends TestCase
         $loginPage = $this->get('/admin/login');
         $loginPage->assertStatus(200);
         $loginPage->assertSee('Administrative Sign In');
+        $loginPage->assertSee('href="#main">Skip to content', false);
+        $loginPage->assertSee('autocomplete="username"', false);
         $loginPage->assertSee('name="robots" content="noindex, nofollow"', false);
         $loginPage->assertDontSee('/register');
         $loginPage->assertDontSee('/admin/forgot-password');
@@ -79,6 +81,7 @@ class AuthenticationAndRbacTest extends TestCase
             ->from('/admin/login')
             ->post('/admin/login', ['email' => 'owner-qa@example.test', 'password' => 'Wrong-Password-123!'])
             ->assertOk()
+            ->assertSee('aria-invalid="true" aria-describedby="sign-in-errors"', false)
             ->assertSee(AdminAuthService::GENERIC_LOGIN_ERROR, false);
         $this->assertGuest();
 

@@ -162,7 +162,7 @@ $localeValue = old('locale', $item?->locale ?? 'en');
     @if ($items->isEmpty())
     <p class="mb-0">No navigation items match this search.</p>
     @else
-    <div class="admin-table-wrap">
+    <div class="admin-table-wrap" role="region" aria-label="Navigation items" tabindex="0">
         <table class="table align-middle mb-0">
             <thead>
                 <tr>

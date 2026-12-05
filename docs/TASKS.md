@@ -1,12 +1,16 @@
 # Development Roadmap & Acceptance Register
 
+## Phase 19 responsive and accessibility verification
+
+Phase 19 is **PARTIALLY COMPLETE**. It includes targeted semantic and keyboard corrections and isolated responsive verification in Chromium, Firefox and WebKit. Native Safari, physical devices, WebKit keyboard link reachability and complete assistive-technology and WCAG acceptance remain open. Phase 20 requires separate authorization. [Verification and criterion matrix](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 ## Phase 18.1 targeted performance validation
 
-The corrective phase covers matched historical throughput, mobile LCP, cache eviction and isolated Apache asset compression. Phase 18 production acceptance remains partial. Phase 19 is pending separate authorization. [Results and readiness](TESTING.md#phase-181-targeted-performance-validation)
+The corrective phase covers matched historical throughput, mobile LCP, cache eviction and isolated Apache asset compression. Phase 18 production acceptance remains partial. [Results and readiness at phase close](TESTING.md#phase-181-targeted-performance-validation)
 
 ## Phase 18 performance optimization
 
-Phase 18 is **PARTIALLY COMPLETE** for production and live measurement. The isolated scope covers performance profiling, public read paths, safe cache generations, minified assets, responsive image delivery and browser/load verification. Phase 19 requires separate authorization. [Evidence and dependencies](TESTING.md#phase-18-performance-optimization)
+Phase 18 is **PARTIALLY COMPLETE** for production and live measurement. The isolated scope covers performance profiling, public read paths, safe cache generations, minified assets, responsive image delivery and browser/load verification. [Evidence and dependencies](TESTING.md#phase-18-performance-optimization)
 
 ## Phase 17.1 discovery completeness audit
 
@@ -119,7 +123,7 @@ Phases 01–08 remain PASS. Phase 09 is **PARTIAL**, with **105 passing tests / 
 | 16 | AEO/AIO/GEO/SXO | Editorial quality, crawlable content, UX checks, no manipulative claims | PLANNED |
 | 17 | News sitemap, Google News/Discover/global SEO readiness | Local acceptance and production dependencies in the Phase 17 report | PARTIAL |
 | 18 | Performance/cache/lazy loading | Recorded lab benchmarks, cache isolation, regression with ads | PARTIAL — production and field verification pending |
-| 19 | Responsive/accessibility and visual regression | Browser screenshots, keyboard/zoom, device widths and design matching | PLANNED |
+| 19 | Responsive/accessibility and visual regression | Installed browsers, keyboard and reflow checks, reference comparison. Physical devices, AT and complete WCAG acceptance open. | PARTIAL |
 | 20 | Security hardening | Security matrix, dependency audit, secrets/config review | PLANNED |
 | 21 | Full-system testing, root-cause debugging and regression | All applicable QA IDs and previous gates rerun; all public page editors verified | PLANNED |
 | 22 | cPanel production deployment | Authorized preflight, backup, migrations, TLS, cron/queues, smoke and rollback plan | PLANNED |

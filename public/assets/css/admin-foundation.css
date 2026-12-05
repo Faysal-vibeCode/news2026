@@ -16,6 +16,33 @@ body.admin-surface {
     min-height: 100vh;
 }
 
+.admin-skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    top: -5rem;
+    z-index: 5;
+    padding: .5rem .75rem;
+    background: var(--admin-white);
+    color: var(--admin-black);
+}
+
+.admin-skip-link:focus { top: .5rem; }
+
+.admin-surface :focus-visible {
+    outline: 2px solid var(--admin-black);
+    outline-offset: 2px;
+}
+
+.admin-header-bar :focus-visible { outline-color: var(--admin-white); }
+
+.admin-surface :is(.form-control, .form-select, .form-check-input):not(:disabled):not(.is-invalid) {
+    border-color: #767676;
+}
+
+.admin-surface .admin-card, .admin-surface h1, .admin-surface h2 {
+    overflow-wrap: anywhere;
+}
+
 .admin-header-bar {
     background-color: var(--admin-black);
     color: var(--admin-white);

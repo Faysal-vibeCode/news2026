@@ -14,7 +14,7 @@
     @endif
 
     @if ($errors->any())
-    <div class="alert alert-danger border-danger small mb-3" role="alert">
+    <div id="sign-in-errors" class="alert alert-danger border-danger small mb-3" role="alert" tabindex="-1" data-form-errors>
         {{ $errors->first() }}
     </div>
     @endif
@@ -31,8 +31,8 @@
                 class="form-control @error('email') is-invalid @enderror"
                 value="{{ old('email', $prefilledEmail ?? '') }}"
                 required
-                autocomplete="email"
-                autofocus>
+                autocomplete="username"
+                @error('email') aria-invalid="true" aria-describedby="sign-in-errors" @enderror>
         </div>
 
         <div class="mb-4">
@@ -43,7 +43,8 @@
                 type="password"
                 class="form-control @error('password') is-invalid @enderror"
                 required
-                autocomplete="current-password">
+                autocomplete="current-password"
+                @error('password') aria-invalid="true" aria-describedby="sign-in-errors" @enderror>
         </div>
 
         <button type="submit" class="btn btn-admin-red w-100 py-2" data-loading-text="Signing in...">

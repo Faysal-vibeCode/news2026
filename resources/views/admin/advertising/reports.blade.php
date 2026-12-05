@@ -8,7 +8,7 @@
     <p>{{ $reportingConnected ? 'A reporting account is connected. Open its reports for available results.' : 'Provider reporting is disconnected. Impressions, clicks and earnings are unavailable.' }}</p>
     <p><a class="btn btn-outline-dark btn-sm" href="{{ route('admin.ads.reporting.index') }}">AdSense accounts and reports</a></p>
     <h2 class="h5">Configuration history</h2>
-    <div class="table-responsive">
+    <div class="table-responsive" role="region" aria-label="Reporting availability" tabindex="0">
         <table class="table">
             <caption class="visually-hidden">Advertising administration events</caption>
             <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Action</th><th scope="col">Record</th><th scope="col">Actor ID</th></tr></thead>

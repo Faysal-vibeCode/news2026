@@ -1,5 +1,9 @@
 # Project Changelog & Decision Record
 
+## Phase 19 responsive and accessibility verification (2026-12-05)
+
+Corrected skip-link focus, mobile menu and media picker keyboard dismissal, card link names, form errors, table scrolling and locale labels in the existing design. Exercised available browsers and recorded the open WCAG and manual verification requirements. [Evidence and limitations](TESTING.md#phase-19-responsive-and-accessibility-verification)
+
 ## Phase 18.1 targeted performance validation (2026-12-05)
 
 Prevented missing locale cache markers from reactivating earlier public bundles and added the database fallback for cache reads. Scoped Apache gzip to the existing CSS/JS directory and repeated the before-and-after performance runs using the isolated Phase 18 revisions and corpus. [Measured results and limits](TESTING.md#phase-181-targeted-performance-validation)
