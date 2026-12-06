@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ArticleContentType;
+use App\Enums\ArticleStatus;
 use App\Exceptions\AiOperationException;
 use App\Exceptions\DomainConflictException;
 use App\Http\Controllers\Controller;
@@ -12,6 +14,7 @@ use App\Jobs\DiscoverResearch;
 use App\Jobs\GenerateAiRun;
 use App\Models\AiProvider;
 use App\Models\AiRun;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\Locale;
 use App\Models\ResearchClaim;
@@ -65,9 +68,29 @@ class ResearchController extends Controller
         return view('admin.research.index', ['runs' => ResearchRequest::when(in_array($status, ['queued', 'processing', 'completed', 'failed', 'cancelled'], true), fn ($q) => $q->where('status', $status))->latest('id')->paginate(20)->withQueryString(), 'status' => $status]);
     }
 
-    public function create()
+    public function schedule(Request $request)
     {
-        return view('admin.research.create', ['sources' => ResearchSource::where('is_active', true)->orderBy('name')->get(), 'locales' => Locale::where('is_active', true)->get(), 'token' => Str::uuid(), 'enabled' => config('research.retrieval_enabled') || app(SourceTransport::class)->testOnly(), 'simulated' => app(SourceTransport::class)->testOnly()]);
+        $timezone = 'Asia/Dhaka';
+        $news = Article::query()->where('articles.content_type', ArticleContentType::News)
+            ->join('article_revisions as working_revision', 'working_revision.id', '=', 'articles.current_revision_id')
+            ->select('articles.*')->with('currentRevision:id,snapshot_json');
+
+        return view('admin.research.schedule', [
+            'timezone' => $timezone,
+            'tomorrow' => now($timezone)->addDay()->setTime(9, 0),
+            'scheduled' => (clone $news)->where('working_revision.snapshot_json->status', ArticleStatus::Scheduled->value)
+                ->whereNotNull('working_revision.snapshot_json->scheduled_at')
+                ->orderBy('working_revision.snapshot_json->scheduled_at')->orderBy('articles.id')->paginate(15, ['*'], 'scheduled'),
+            'approved' => $request->user()->can('articles.publish')
+                ? $news->where('working_revision.snapshot_json->status', ArticleStatus::Approved->value)->latest('articles.id')
+                    ->paginate(10, ['*'], 'approved')
+                : collect(),
+        ]);
+    }
+
+    public function create(Request $request)
+    {
+        return view('admin.research.create', ['sources' => ResearchSource::where('is_active', true)->orderBy('name')->get(), 'locales' => Locale::where('is_active', true)->get(), 'token' => Str::uuid(), 'enabled' => config('research.retrieval_enabled') || app(SourceTransport::class)->testOnly(), 'simulated' => app(SourceTransport::class)->testOnly(), 'plannedFor' => $request->query('plan') === 'tomorrow' ? now('Asia/Dhaka')->addDay()->toDateString() : null]);
     }
 
     public function store(RunRequest $request)

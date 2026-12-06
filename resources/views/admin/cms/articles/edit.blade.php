@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 @if ($workspace)
 @section('compactWorkspace', '1')
+@section('workspaceTitle', 'AI & News Room')
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/news-editor.css').'?v='.config('asset_versions')['css/news-editor.css'] }}">
 @endpush

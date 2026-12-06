@@ -59,7 +59,9 @@ class ResearchService
             if ($existing = ResearchRequest::where('request_key', $key)->first()) {
                 $ids = array_map('intval', $input['source_ids']);
                 sort($ids);
-                if ($existing->topic !== $input['topic'] || $existing->locale !== $input['locale'] || array_column($existing->source_snapshot, 'id') !== $ids) {
+                if ($existing->topic !== $input['topic'] || $existing->locale !== $input['locale']
+                    || ($existing->report_json['planned_for'] ?? null) !== ($input['planned_for'] ?? null)
+                    || array_column($existing->source_snapshot, 'id') !== $ids) {
                     throw new DomainConflictException('Request token already belongs to other research.');
                 }
 
@@ -80,7 +82,7 @@ class ResearchService
                 $source->update(['quota_date' => now()->utc()->toDateString(), 'reserved_requests' => $count + 1]);
                 $snapshot[] = $source->only(['id', 'name', 'host', 'feed_url', 'source_type', 'ownership_group', 'lock_version', 'rights_notes', 'credibility_json']);
             }
-            $run = ResearchRequest::create(['actor_id' => $actor->id, 'request_key' => $key, 'topic' => $input['topic'], 'locale' => $input['locale'], 'source_snapshot' => $snapshot]);
+            $run = ResearchRequest::create(['actor_id' => $actor->id, 'request_key' => $key, 'topic' => $input['topic'], 'locale' => $input['locale'], 'source_snapshot' => $snapshot, 'report_json' => isset($input['planned_for']) ? ['planned_for' => $input['planned_for']] : null]);
             $this->audit('research.reserved', 'research_request', $run->id, $actor);
 
             return $run->refresh();

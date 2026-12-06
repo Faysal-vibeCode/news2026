@@ -1,8 +1,9 @@
 @extends('layouts.admin')
-@section('title', 'Social destinations')
+@section('title', 'Social Share Config')
+@section('workspaceTitle', 'Social Share Config')
 @section('content')
 <section class="admin-card p-3 p-lg-4">
-    <h1 class="h4">Social destinations</h1>
+    <h1 class="h4">Social Share Config</h1>
     @include('admin.social.nav')
     <p>{{ $transport->isolated() ? 'Isolated provider fixtures. No live connections or external posts.' : 'Destinations require an approved provider application and verified permissions.' }}</p>
 

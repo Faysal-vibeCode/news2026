@@ -1,6 +1,6 @@
 # UI/UX Design Authority
 
-Phase 22.2 keeps the red, white and black list layout. Overview, Content Management, Automation, Website Management and Settings organize existing routes. Navigation groups collapse with native keyboard interaction. The editor reuses the existing rich-text textarea and media dialog and adds a word count, reviewable proposals and live operation feedback. Full-body AI proposals are presented as plain paragraphs for editors to review and format. [Browser acceptance](TESTING.md#phase-222-ai-news-editor-and-site-controls)
+The admin workspace uses the red sidebar from the dashboard reference, a section search and an account header. Dashboard groups Statistics, Reports and Analyze Report. Navigation groups support keyboard interaction, and the sidebar collapses into a menu on smaller screens. The editor reuses the existing rich-text textarea and media dialog and includes a word count, reviewable proposals and live operation feedback. Full-body AI proposals use plain paragraphs for editors to review and format. [Editor browser acceptance](TESTING.md#phase-222-ai-news-editor-and-site-controls)
 
 Phase 21 allows numbered admin pagination to wrap inside the existing list layout on narrow content columns. Public and admin design references remain authoritative. [Responsive evidence](TESTING.md#phase-21-system-verification-and-release-gate)
 

@@ -209,7 +209,19 @@ class NewsCmsTest extends TestCase
         $this->get('/news/synthetic-cms-editorial-fixture')->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
         $this->get('/admin/news-posts/'.$article->id.'/preview')->assertSee('[SYNTHETIC CMS] Corrected fixture');
         $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
-        $article = $this->publish($article->refresh());
+        foreach (['submit', 'verify', 'approve'] as $action) {
+            $this->act($article, $action);
+        }
+        $board = route('admin.research.schedule');
+        $this->get($board)->assertOk()->assertSee('[SYNTHETIC CMS] Corrected fixture');
+        $this->post(route('admin.research.schedule.store', $article), [
+            'revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes',
+            'scheduled_at' => now('UTC')->addHour()->toAtomString(),
+        ])->assertSessionHasNoErrors()->assertRedirect($board);
+        $this->get($board)->assertOk()->assertSee('[SYNTHETIC CMS] Corrected fixture');
+        $this->get('/news/synthetic-cms-editorial-fixture')->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
+        $this->act($article, 'cancel-schedule');
+        $article = $this->act($article, 'publish');
         $this->assertSame($publishedAt, $article->published_at->toISOString());
         $this->assertNotNull($article->last_significant_corrected_at);
         $this->assertSame(1, $article->publicationEvents()->count());
@@ -242,9 +254,18 @@ class NewsCmsTest extends TestCase
         foreach (['submit', 'verify', 'approve'] as $action) {
             $this->act($article, $action);
         }
-        $this->act($article, 'schedule', ['scheduled_at' => now()->addHour()->toAtomString()]);
+        $board = route('admin.research.schedule');
+        $this->get($board)->assertOk()->assertSee('Schedule an approved post');
+        $tomorrow = now('Asia/Dhaka')->addDay()->setTime(9, 0);
+        $this->post(route('admin.research.schedule.store', $article), [
+            'revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes',
+            'schedule_timezone' => 'Asia/Dhaka', 'scheduled_at' => $tomorrow->format('Y-m-d\TH:i'),
+        ])->assertSessionHasNoErrors()->assertRedirect($board);
+        $this->assertTrue($article->refresh()->scheduled_at->equalTo($tomorrow));
+        $this->get($board)->assertOk()->assertSee('09:00');
         $this->get('/news/synthetic-cms-editorial-fixture')->assertNotFound();
         $this->post('/admin/news-posts/'.$article->id.'/actions/publish', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('scheduled_at');
+        $this->travelTo($tomorrow->copy()->addMinute(), fn () => $this->get($board)->assertOk()->assertSee('Due'));
         $this->act($article, 'cancel-schedule');
         $this->assertNull($article->refresh()->scheduled_at);
         $this->act($article, 'publish');

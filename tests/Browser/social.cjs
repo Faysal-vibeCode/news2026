@@ -267,14 +267,14 @@ let page;
     await confirm('Disconnect locally', account('Fixture News Channel'));
     await click('Disconnect locally', account('Fixture News Channel'));
     assert.match(await account('Fixture News Channel').locator('summary').innerText(), /disconnected/);
-    await click('Sign Out');
+    await click('Logout');
     assert.match(page.url(), /\/admin\/login$/);
     await authenticate(login.editor_email);
     assert.match(page.url(), /\/admin$/);
     assert.equal((await page.request.get(origin + destination, {maxRedirects: 0})).status(), 403);
     const unauthorized = await page.request.post(origin + destination + '/connect/facebook', {form: {_token: await csrf(), confirm: 'yes'}, maxRedirects: 0});
     assert.equal(unauthorized.status(), 403);
-    await click('Sign Out');
+    await click('Logout');
     pass('X revocation, Telegram local disconnect, logout, and browser-session RBAC');
 
     assert.equal(evidence.console.length, 0);

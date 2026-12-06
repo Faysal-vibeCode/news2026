@@ -70,32 +70,6 @@ body.admin-surface {
     color: var(--admin-white);
 }
 
-.btn-admin-nav {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    padding: 0.625rem 0.875rem;
-    border: 1px solid var(--admin-black);
-    border-radius: 0.25rem;
-    background-color: var(--admin-white);
-    color: var(--admin-black);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.btn-admin-nav:hover,
-.btn-admin-nav:focus-visible {
-    background-color: var(--admin-black);
-    color: var(--admin-white);
-}
-
-.btn-admin-nav.is-active {
-    background-color: var(--admin-red);
-    border-color: var(--admin-red);
-    color: var(--admin-white);
-}
-
 .admin-list-row {
     border-bottom: 1px solid var(--admin-border);
     padding: 0.75rem 0;
@@ -106,20 +80,10 @@ body.admin-surface {
 }
 
 .form-control:focus,
-.btn:focus-visible,
-.btn-admin-nav:focus-visible {
+.btn:focus-visible {
     box-shadow: 0 0 0 0.2rem rgba(185, 28, 28, 0.25);
     outline: 2px solid var(--admin-black);
     outline-offset: 1px;
-}
-
-.admin-nav-label {
-    margin-top: 0.75rem;
-    color: var(--admin-text-muted);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .admin-header-bar .small {
@@ -142,14 +106,8 @@ body.admin-surface {
 
 .admin-surface .form-control,
 .admin-surface .form-select,
-.admin-surface .btn,
-.admin-surface .btn-admin-nav {
+.admin-surface .btn {
     min-height: 44px;
-}
-
-.admin-surface .btn-admin-nav {
-    white-space: normal;
-    text-align: left;
 }
 
 .admin-surface .form-check.admin-check {
@@ -183,8 +141,7 @@ body.admin-surface {
 .admin-surface .form-check-input:checked { background-color: var(--admin-red); border-color: var(--admin-red); }
 .admin-surface .form-check-input:focus { border-color: var(--admin-red); box-shadow: 0 0 0 .2rem rgba(185, 28, 28, .25); }
 
-.admin-nav-group > summary { cursor: pointer; padding: .45rem .6rem; }
-.admin-nav-group .btn-admin-nav { margin-inline-start: .35rem; }
+
 .editor-comparison { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 18rem; overflow: auto; }
 .editor-image-preview { max-height: 24rem; object-fit: contain; }
 .social-platform-icon { font-weight: 700; display: inline-grid; place-items: center; min-inline-size: 1.2em; }

@@ -84,7 +84,7 @@ class AiEngineTest extends TestCase
         return match ($key) {
             'anthropic' => ['model' => 'synthetic-text-model', 'stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => $text]], 'usage' => $usage],
             'gemini' => ['modelVersion' => 'synthetic-text-model', 'candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => $text]]]]], 'usageMetadata' => $usage],
-            'openrouter' => ['model' => 'synthetic-text-model', 'choices' => [['finish_reason' => 'stop', 'message' => ['role' => 'assistant', 'content' => $text]]], 'usage' => $usage],
+            'openrouter', 'omnirouter' => ['model' => 'synthetic-text-model', 'choices' => [['finish_reason' => 'stop', 'message' => ['role' => 'assistant', 'content' => $text]]], 'usage' => $usage],
             default => ['model' => 'synthetic-text-model', 'status' => 'completed', 'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $text]]]], 'usage' => $usage],
         };
     }

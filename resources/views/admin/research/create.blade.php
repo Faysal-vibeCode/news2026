@@ -8,6 +8,7 @@
 <form method="POST" action="{{ route('admin.research.store') }}" data-single-submit>@csrf
 <input name="request_token" type="hidden" value="{{ old('request_token',$token) }}">
 <x-cms.field name="topic" label="Research topic" max="500" :required="true" />
+<x-cms.field name="planned_for" label="Planned draft date (Asia/Dhaka)" type="date" :value="$plannedFor" />
 <label for="research-locale" class="form-label">Language</label><select id="research-locale" name="locale" class="form-select mb-3">@foreach($locales as $locale)<option value="{{ $locale->code }}" @selected(old('locale','en') === $locale->code)>{{ $locale->native_name }}</option>@endforeach</select>
 <fieldset class="border rounded p-3 mb-3"><legend class="float-none w-auto fs-6 px-2">Approved feeds (maximum four)</legend>
 @forelse($sources as $source)

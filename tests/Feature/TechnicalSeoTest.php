@@ -175,9 +175,9 @@ final class TechnicalSeoTest extends TestCase
         $owner->roles()->attach(Role::query()->where('key', 'owner')->sole());
         $this->actingAs($owner)->putJson($url, array_replace($input, ['destination_path' => '//external.example']))
             ->assertUnprocessable()->assertJsonValidationErrors('destination_path');
-        $this->put($url, $input)->assertRedirect(route('admin.settings.seo'));
+        $this->put($url, $input)->assertRedirect(route('admin.settings.search-defaults'));
         $this->get('/news/old-link')->assertStatus(308);
-        $this->put($url, array_replace($input, ['redirect_active' => 0]))->assertRedirect(route('admin.settings.seo'));
+        $this->put($url, array_replace($input, ['redirect_active' => 0]))->assertRedirect(route('admin.settings.search-defaults'));
         $this->get('/news/old-link')->assertNotFound();
         $this->assertDatabaseCount('redirects', 1);
         $this->assertDatabaseHas('audit_logs', ['action' => 'seo.redirect.saved', 'actor_id' => $owner->id]);

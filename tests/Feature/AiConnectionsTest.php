@@ -37,12 +37,13 @@ class AiConnectionsTest extends TestCase
         $index = route('admin.ai.providers.index');
         $connect = route('admin.ai.providers.quick-connect');
         $key = 'fixture-only-never-display-this-key';
-        $this->get($index)->assertOk()->assertSeeInOrder(['API Key', 'Local', 'SSO Login', 'OpenRouter', 'URLs and API'])
+        $this->get($index)->assertOk()->assertSeeInOrder(['API Key', 'Local', 'SSO Login', 'Open Router', 'OmniRouter', 'Custom Config'])
             ->assertSee('Enter your OpenAI API key');
         $this->get($index.'?tab=sso')->assertOk()->assertSee('Claude organization')->assertSee('Configure OpenAI');
         $this->get($index.'?tab=local')->assertOk()->assertSee('Enable Ollama');
         $this->get($index.'?tab=urls')->assertOk()->assertSee('Configure the approved HTTPS API endpoint');
         $this->get($index.'?tab=openrouter')->assertOk()->assertSee('Enter your OpenRouter API key');
+        $this->get($index.'?tab=omnirouter')->assertOk()->assertSee('Enter your OmniRouter API key');
 
         $this->from($index)->post($connect, [
             'tab' => 'keys', 'api_key' => ['openai' => $key, 'gemini' => 'a'], 'model' => ['openai' => 'fixture-model'],
@@ -97,11 +98,15 @@ class AiConnectionsTest extends TestCase
         $this->post($connect, [
             'tab' => 'urls', 'api_key' => ['custom' => 'fixture-custom-key'], 'model' => ['custom' => 'fixture-custom'],
         ])->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('ai_providers', 3);
+        $this->post($connect, [
+            'tab' => 'omnirouter', 'api_key' => ['omnirouter' => 'fixture-omnirouter-key'], 'model' => ['omnirouter' => 'fixture-omni-model'],
+        ])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('ai_providers', 4);
         config(['ai.allow_test_transport' => true]);
         Http::fake([
             'http://127.0.0.1:11434/v1/chat/completions' => fn (Request $request) => $this->chatReply($request, null),
             'https://openrouter.ai/api/v1/chat/completions' => fn (Request $request) => $this->chatReply($request, 'fixture-router-key'),
+            'https://omnirouter.app/api/v1/chat/completions' => fn (Request $request) => $this->chatReply($request, 'fixture-omnirouter-key'),
             'https://provider.example.test/v1/chat/completions' => fn (Request $request) => $this->chatReply($request, 'fixture-custom-key'),
         ]);
         foreach (AiProvider::all() as $provider) {

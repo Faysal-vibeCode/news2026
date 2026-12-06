@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'AI Providers & Connections — '.config('app.name'))
+@section('title', 'AI Config — '.config('app.name'))
+@section('workspaceTitle', 'AI Config')
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/ai-connections.css') }}">
@@ -8,7 +9,7 @@
 
 @section('content')
 <section class="ai-connections" aria-labelledby="ai-connections-heading">
-    <h1 id="ai-connections-heading" class="visually-hidden">AI Providers &amp; Connections</h1>
+    <h1 id="ai-connections-heading" class="visually-hidden">AI Config</h1>
     <nav class="ai-connection-tabs" aria-label="Connection methods">
         @foreach ($tabs as $key => $label)
         <a href="{{ route('admin.ai.providers.index', ['tab' => $key]) }}" @if ($tab === $key) aria-current="page" @endif>

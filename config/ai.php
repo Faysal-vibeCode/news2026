@@ -35,6 +35,7 @@ return [
         'xai' => ['name' => 'xAI Grok', 'endpoint' => 'https://api.x.ai/v1', 'protocol' => 'responses', 'path' => '/responses', 'documentation' => 'https://docs.grok.com/developers/'],
         'perplexity' => ['name' => 'Perplexity', 'endpoint' => 'https://api.perplexity.ai/v1', 'protocol' => 'responses', 'path' => '/agent', 'documentation' => 'https://docs.perplexity.ai/'],
         'openrouter' => ['name' => 'OpenRouter', 'endpoint' => 'https://openrouter.ai/api/v1', 'protocol' => 'chat', 'path' => '/chat/completions', 'documentation' => 'https://openrouter.ai/docs/'],
+        'omnirouter' => ['name' => 'OmniRouter', 'endpoint' => 'https://omnirouter.app/api/v1', 'protocol' => 'chat', 'path' => '/chat/completions', 'documentation' => 'https://omnirouter.app/docs'],
         'local' => ['name' => 'Ollama', 'endpoint' => 'http://127.0.0.1:11434/v1', 'protocol' => 'chat', 'path' => '/chat/completions', 'documentation' => 'https://docs.ollama.com/api/openai-compatibility'],
         'custom' => ['name' => 'Custom API', 'endpoint' => env('AI_APPROVED_CUSTOM_ENDPOINT'), 'protocol' => 'chat', 'path' => '/chat/completions'],
     ],

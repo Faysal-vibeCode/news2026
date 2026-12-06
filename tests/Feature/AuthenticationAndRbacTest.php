@@ -109,7 +109,7 @@ class AuthenticationAndRbacTest extends TestCase
         // Authenticated GET /admin renders with no-store & noindex (P04-T35)
         $dashboard = $this->get('/admin');
         $dashboard->assertStatus(200);
-        $dashboard->assertSee($owner->email);
+        $dashboard->assertSee($owner->name);
         $dashboard->assertSee('name="robots" content="noindex, nofollow"', false);
         $this->assertStringContainsString('no-store', (string) $dashboard->headers->get('Cache-Control'));
 

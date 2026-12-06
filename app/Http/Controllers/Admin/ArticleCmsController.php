@@ -145,6 +145,10 @@ class ArticleCmsController extends Controller
     {
         $result = $cms->action($article, $action, $request->actionData(), $request->user());
 
+        if ($request->routeIs('admin.research.schedule.store')) {
+            return to_route('admin.research.schedule')->with('status', 'Post scheduled.');
+        }
+
         $destination = $request->boolean('workspace') ? 'admin.news-editor.edit' : 'admin.articles.edit';
         $parameters = ['article' => $article, 'locale' => $request->validated('editor_locale')];
 

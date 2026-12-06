@@ -2,84 +2,62 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ArticleContentType;
 use App\Enums\ArticleStatus;
 use App\Enums\PageStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
-use App\Models\AiProvider;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Page;
-use App\Models\User;
+use App\Support\AdminNavigation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
-/**
- * Administrative overview. Counts come from stored records. Editing articles stays in Phase 08.
- */
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        /** @var User $user */
-        $user = $request->user();
+        $section = $request->route()->getName();
+        $states = Article::query()->selectRaw('status, COUNT(*) AS total')->groupBy('status')->pluck('total', 'status');
+        $counts = [
+            'articles' => (int) $states->sum(),
+            'published' => (int) ($states[ArticleStatus::Published->value] ?? 0),
+            'drafts' => (int) ($states[ArticleStatus::Draft->value] ?? 0),
+            'categories' => Category::query()->count(),
+            'pages' => Page::query()->where('status', PageStatus::Published)->count(),
+        ];
 
-        $recent = Article::query()
-            ->with(['translations' => function ($query): void {
-                $query->select('id', 'article_id', 'locale', 'headline', 'slug');
-            }])
-            ->latest('id')
-            ->limit(8)
-            ->get()
-            ->map(function (Article $article): array {
-                $translation = $article->translations->firstWhere('locale', 'en')
-                    ?? $article->translations->first();
-                $headline = is_string($translation?->headline) && trim($translation->headline) !== ''
-                    ? $translation->headline
-                    : 'Untitled article';
+        $recent = collect();
+        if (in_array($section, ['admin.dashboard', 'admin.reports'], true) && Gate::allows('viewAny', Article::class)) {
+            $recent = Article::query()->with(['translations:id,article_id,locale,headline,slug'])
+                ->latest('id')->limit(8)->get()->map(function (Article $article): array {
+                    $copy = $article->translations->firstWhere('locale', 'en') ?? $article->translations->first();
 
-                return [
-                    'headline' => $headline,
-                    'status' => $article->status instanceof ArticleStatus ? $article->status->value : (string) $article->status,
-                    'view_url' => $this->publicViewUrl($article, is_string($translation?->slug) ? $translation->slug : null),
-                ];
-            });
+                    return [
+                        'headline' => $copy?->headline ?: 'Untitled article',
+                        'status' => $article->status->value,
+                        'url' => $copy?->slug && $article->status === ArticleStatus::Published
+                            && $article->verification_status === VerificationStatus::Verified && $article->published_at?->lte(now())
+                            && ($article->story_expires_at === null || $article->story_expires_at->isFuture())
+                            ? route($article->content_type->value.'.show', ['slug' => $copy->slug, 'locale' => $copy->locale])
+                            : null,
+                    ];
+                });
+        }
 
         return view('admin.dashboard', [
-            'user' => $user->loadMissing('roles'),
-            'providers' => $user->can('ai.manage') ? AiProvider::orderBy('display_name')->get() : collect(),
-            'categoryLinks' => $user->can('categories.manage')
+            'section' => $section, 'counts' => $counts, 'states' => $states, 'recent' => $recent,
+            'categoryLinks' => Gate::allows('categories.manage')
                 ? Category::query()->orderBy('sort_order')->orderBy('id')->limit(5)->get(['id', 'default_name'])
                 : collect(),
-            'counts' => [
-                'articles' => Article::query()->count(),
-                'published' => Article::query()->where('status', ArticleStatus::Published)->count(),
-                'drafts' => Article::query()->where('status', ArticleStatus::Draft)->count(),
-                'categories' => Category::query()->count(),
-                'pages' => Page::query()->where('status', PageStatus::Published)->count(),
-            ],
-            'recent' => $recent,
         ]);
     }
 
-    private function publicViewUrl(Article $article, ?string $slug): ?string
+    public function search(Request $request): View
     {
-        if ($slug === null || $slug === '') {
-            return null;
-        }
-        if ($article->status !== ArticleStatus::Published || $article->published_at === null || $article->published_at->isFuture()) {
-            return null;
-        }
-        if ($article->verification_status !== VerificationStatus::Verified) {
-            return null;
-        }
-        if ($article->story_expires_at !== null && $article->story_expires_at->lte(now())) {
-            return null;
-        }
+        $query = $request->validate(['q' => ['required', 'string', 'max:120']])['q'];
 
-        $name = $article->content_type === ArticleContentType::Blog ? 'blog.show' : 'news.show';
-
-        return route($name, ['slug' => $slug]);
+        return view('admin.workspace-search', ['query' => $query, 'results' => AdminNavigation::matches(mb_strtolower($query))]);
     }
 }

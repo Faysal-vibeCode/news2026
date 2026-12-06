@@ -4,6 +4,10 @@
 @php
 $meta = isset($meta) && is_array($meta) ? $meta : [];
 $publicSite = isset($publicSite) && is_array($publicSite) ? $publicSite : [];
+$workspaceSchema = null;
+if (empty($isPreview)) {
+    [$meta, $workspaceSchema] = \App\Support\WorkspaceSeo::apply(request(), $meta, $publicSite['settings'] ?? []);
+}
 $adControls = request()->attributes->get('advertising.settings', \App\Services\Advertising\AdSettings::DEFAULTS);
 $adSettings = app(\App\Services\Advertising\AdSettings::class);
 $socialTitle = ($meta['og_title'] ?? null) ?: ($meta['title'] ?? config('app.name'));
@@ -45,6 +49,9 @@ $socialDescription = ($meta['og_description'] ?? null) ?: ($meta['description'] 
 <meta name="twitter:title" content="{{ $socialTitle }}">
 @if (\App\Support\PublicUrl::origin() !== null && empty($isPreview))
 <link rel="alternate" type="application/rss+xml" href="{{ \App\Support\PublicUrl::route('seo.feed') }}" title="{{ $publicSite['brand'] ?? config('app.name') }}">
+@endif
+@if ($workspaceSchema)
+<script type="application/ld+json" @if ($nonce = request()->attributes->get('advertising.csp_nonce')) nonce="{{ $nonce }}" @endif>{!! $workspaceSchema !!}</script>
 @endif
 @if (! empty($publicSite['favicon_url']))
 <link rel="icon" href="{{ $publicSite['favicon_url'] }}">

@@ -39,6 +39,74 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         await main.locator('[name=password]').fill(fixture.password);
         await main.locator('button[type=submit]').click();
         await page.waitForURL(base + '/admin');
+
+        for (const width of [1280, 768, 390, 320]) {
+            await page.setViewportSize({ width, height: 800 });
+            await goto('/admin');
+            await page.evaluate(() => document.fonts.ready);
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+            assert.ok(await page.evaluate(() => [...document.fonts].some((font) =>
+                font.family.includes('Font Awesome 6 Free') && font.weight === '900' && font.status === 'loaded')));
+            const menu = page.getByRole('button', { name: 'Toggle menu' });
+            if (width <= 860) {
+                await menu.focus();
+                await page.keyboard.press('Enter');
+                await visible(page.locator('#workspace-menu.show'));
+                await visible(page.getByRole('link', { name: 'Statistics', exact: true }));
+                assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+            }
+            await shot('dashboard-'+width);
+        }
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await page.getByLabel('Search dashboard').fill('Global Language');
+        await page.getByRole('search').getByRole('button', { name: 'Search' }).click();
+        await main.getByRole('link', { name: 'Global Language' }).click();
+        const defaultLanguage = label('Default language for public news pages');
+        await defaultLanguage.selectOption('bn');
+        await button('Save Language').click();
+        await visible(main.getByRole('status').getByText('Global language saved.'));
+        await goto('/');
+        assert.equal(await page.locator('html').getAttribute('lang'), 'bn');
+        await goto('/admin/settings/language');
+        await defaultLanguage.selectOption('en');
+        await button('Save Language').click();
+        await visible(main.getByRole('status').getByText('Global language saved.'));
+        await goto('/admin/settings/logo');
+        await label('Font Awesome icon code').fill('<i class="fa-solid fa-newspaper"></i>');
+        await button('Save Icon').click();
+        await visible(page.locator('.workspace-brand .fa-newspaper'));
+        await goto('/admin/research');
+        await main.getByRole('link', { name: /Prepare Tomorrow/ }).click();
+        assert.match(await label('Planned draft date (Asia/Dhaka)').inputValue(), /^\d{4}-\d{2}-\d{2}$/);
+        await main.getByRole('link', { name: 'Post Schedule' }).click();
+        await visible(main.getByRole('heading', { name: 'Scheduled posts' }));
+        await goto('/admin/ai/providers');
+        const tabs = main.getByRole('navigation', { name: 'Connection methods' });
+        assert.deepEqual((await tabs.getByRole('link').allTextContents()).map((tab) => tab.trim()),
+            ['API Key', 'Local', 'SSO Login', 'Open Router', 'OmniRouter', 'Custom Config']);
+        record('Dashboard: desktop and mobile navigation, settings search, language, pasted icon, tomorrow planning and six AI Config tabs');
+
+        await goto('/admin/settings/seo');
+        const modes = main.getByRole('navigation', { name: 'Optimization mode' });
+        assert.deepEqual(await modes.getByRole('link').allTextContents(), ['SEO/meta', 'AEO', 'GEO', 'SXO']);
+        await modes.getByRole('link', { name: 'AEO', exact: true }).click();
+        await label('Page URL').fill('/?locale=en');
+        await label('Description').fill('Test newsroom answers for English readers.');
+        await label('Banner image').selectOption(String(fixture.media_id));
+        await label('Paste structured data code').fill('{"@context":"https://schema.org","@type":"WebPage","name":"Fixture newsroom"}');
+        await button('Save SEO').click();
+        await visible(main.getByRole('status').getByText('SEO profile saved.'));
+        assert.equal(await label('Page URL').inputValue(), '/?locale=en');
+        await goto('/?locale=en');
+        const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+        const profile = schemas.map((schema) => JSON.parse(schema)).find((schema) => schema.name === 'Fixture newsroom');
+        assert.equal(profile?.abstract, 'Test newsroom answers for English readers.');
+        assert.ok(profile?.image.endsWith('/workspace-browser-pixel.png'));
+        await goto('/?locale=bn');
+        assert.doesNotMatch(await page.content(), /Test newsroom answers for English readers/);
+        record('SEO & AI: saved a localized AEO URL with banner and pasted JSON-LD, then verified public readback');
+
+        reset();
         await goto('/admin/ai/providers/create');
         await label('Display name').fill('Workspace fixture AI');
         await label('API key').fill('synthetic-workspace-ai-key');
@@ -59,6 +127,7 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         assert.equal(await main.locator('input[type=password]').inputValue(), '');
         assert.doesNotMatch(await page.content(), /synthetic-workspace-ai-key/);
         await goto('/admin/ai/providers');
+        await main.getByText('Default providers and models', { exact: true }).click();
         for (const task of ['draft', 'rewrite', 'translate', 'article_check', 'image', 'seo_optimize']) {
             await main.locator('#default-' + task).selectOption(String(provider));
         }
@@ -341,8 +410,12 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         reset();
         await editorialAction('Cancel schedule');
         await visible(main.getByText(/Editorial action completed: cancel-schedule/));
-        await schedule(dhaka);
-        await visible(main.getByText(/Editorial action completed: schedule/));
+        await goto('/admin/research/schedule');
+        const scheduleForm = main.locator('form').filter({ hasText: 'Council opens a community library' });
+        await scheduleForm.locator('[name=scheduled_at]').fill(dhaka);
+        await scheduleForm.getByLabel('Confirm').check();
+        await scheduleForm.getByRole('button', { name: 'Schedule Post' }).click();
+        await visible(main.getByText('Post scheduled.', { exact: true }));
         const published = JSON.parse(execFileSync('php', ['tests/Browser/workspace-fixtures.php', 'schedule', String(manualArticle)], { encoding: 'utf8' }));
         assert.equal(new Date(published.scheduled_at).valueOf(), due.valueOf());
         assert.equal(published.status, 'published');
@@ -457,8 +530,9 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         evidence.screenshots.push('08-reference-footer.png');
         record('Reference layout: editor section order, toolbar undo/redo and eight outlined Follow Us tiles');
 
-        const modules = ['AI News Editor', 'News Post Library', 'Categories', 'Pages', 'Research', 'Publishing Automation',
-            'Social Distribution', 'Company Name', 'Legal Pages', 'Logo', 'Navigation', 'Homepage', 'Footer', 'SEO', 'Advertising', 'AI Providers & Connections', 'Password Security', 'Access & Permissions'];
+        const modules = ['Statistics', 'Reports', 'Analyze Report', 'AI & News Room', 'All Post', 'Research Room', 'AI Config',
+            'Social Share Config', 'SEO & AI', 'Access & Permissions', 'Password Security', 'Company Name', 'Footer',
+            'Logo', 'Legal Pages', 'Global Language', 'Help'];
         await goto('/admin');
         const nav = page.getByRole('navigation', { name: 'Administrative sections' });
         for (const summary of await nav.locator('details > summary').all()) {

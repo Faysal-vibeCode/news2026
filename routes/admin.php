@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\Security\AccessOverviewController;
 use App\Http\Controllers\Admin\Security\PasswordController;
 use App\Http\Controllers\Admin\SocialController;
 use App\Http\Controllers\Admin\WebsiteSettingsController;
+use App\Http\Controllers\Admin\WorkspaceSeoController;
+use App\Http\Controllers\Admin\WorkspaceSettingsController;
 use App\Services\ArticleCmsService;
 use App\Services\Social\SocialRegistry;
 use Illuminate\Support\Facades\Route;
@@ -129,6 +131,9 @@ Route::prefix('admin')
                 Route::get('/', [$controller, 'index'])->name('index');
                 Route::get('/create', [$controller, 'create'])->name('create');
                 Route::post('/', [$controller, 'store'])->middleware('throttle:admin-sensitive')->name('store');
+                Route::get('/schedule', [$controller, 'schedule'])->middleware('can:viewAny,App\Models\Article')->name('schedule');
+                Route::post('/schedule/{article}', [ArticleCmsController::class, 'action'])
+                    ->defaults('action', 'schedule')->whereNumber('article')->middleware('throttle:admin-sensitive')->name('schedule.store');
                 Route::get('/{research}', [$controller, 'show'])->name('show');
                 Route::post('/{research}/claims', [$controller, 'claim'])->middleware('throttle:cms-writes')->name('claim');
                 Route::post('/{research}/claims/{claim}/retire', [$controller, 'retire'])->middleware('throttle:cms-writes')->name('retire');
@@ -200,6 +205,11 @@ Route::prefix('admin')
                     ->whereIn('action', ['publish', 'archive', 'delete'])->middleware('throttle:admin-sensitive')->name('pages.action');
             });
             Route::get('/', DashboardController::class)->name('dashboard');
+            Route::get('/statistics', DashboardController::class)->name('statistics');
+            Route::get('/reports', DashboardController::class)->middleware('can:viewAny,App\Models\Article')->name('reports');
+            Route::get('/analyze-report', DashboardController::class)->name('analysis');
+            Route::get('/search', [DashboardController::class, 'search'])->name('search');
+            Route::view('/help', 'admin.workspace-help')->name('help');
             Route::get('/security/password', [PasswordController::class, 'edit'])->name('password.edit');
             Route::put('/security/password', [PasswordController::class, 'update'])
                 ->middleware('throttle:admin-sensitive')
@@ -255,7 +265,23 @@ Route::prefix('admin')
                     ->middleware('throttle:admin-sensitive')
                     ->name('settings.footer.reference-links');
 
-                Route::get('/settings/seo', [WebsiteSettingsController::class, 'seo'])->name('settings.seo');
+                Route::get('/settings/language', [WorkspaceSettingsController::class, 'language'])->name('settings.language');
+                Route::put('/settings/language', [WorkspaceSettingsController::class, 'updateLanguage'])
+                    ->middleware('throttle:admin-sensitive')->name('settings.language.update');
+                Route::put('/settings/logo/icon', [WorkspaceSettingsController::class, 'updateIcon'])
+                    ->middleware('throttle:admin-sensitive')->name('settings.logo.icon');
+                Route::get('/settings/seo', [WorkspaceSeoController::class, 'show'])->name('settings.seo');
+                Route::get('/settings/search-defaults', [WebsiteSettingsController::class, 'searchDefaults'])->name('settings.search-defaults');
+                Route::put('/settings/seo/profile', [WorkspaceSeoController::class, 'save'])
+                    ->middleware('throttle:admin-sensitive')->name('settings.seo.profile');
+                Route::prefix('/social/page-urls')->name('social.urls')->middleware('can:social.manage')
+                    ->controller(WebsiteSettingsController::class)->group(function (): void {
+                        Route::get('/', 'followUs');
+                        Route::get('/{navigationItem}/edit', 'followUs')->name('.edit');
+                        Route::post('/', 'storeNavigation')->middleware('throttle:cms-writes')->name('.store');
+                        Route::put('/{navigationItem}', 'updateNavigation')->middleware('throttle:cms-writes')->name('.update');
+                        Route::delete('/{navigationItem}', 'destroyNavigation')->middleware('throttle:cms-writes')->name('.destroy');
+                    });
                 Route::put('/settings/seo', [WebsiteSettingsController::class, 'updateSeo'])
                     ->middleware('throttle:admin-sensitive')
                     ->name('settings.seo.update');

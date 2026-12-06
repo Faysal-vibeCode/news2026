@@ -1,108 +1,76 @@
 @extends('layouts.admin')
 
-@section('title', 'Overview — ' . config('app.name', 'News Web Application'))
+@php($title = match ($section) { 'admin.statistics' => 'Statistics', 'admin.reports' => 'Reports', 'admin.analysis' => 'Analyze Report', default => 'Dashboard' })
+@section('title', $title)
+@section('workspaceTitle', $title)
 
 @section('content')
-<div class="admin-card p-4 mb-4">
-    <h1 class="h4 fw-bold mb-2">Overview</h1>
-    <p class="small text-secondary mb-4">Stored records only. Published status is not the same as publicly visible.</p>
+<h1 class="visually-hidden">{{ $title }}</h1>
+@if (in_array($section, ['admin.dashboard', 'admin.statistics'], true))
+<section class="mb-4" aria-labelledby="statistics-heading">
+    <h2 class="h5 fw-bold mb-3" id="statistics-heading">Statistics</h2>
+    <div class="workspace-stats">
+        @foreach (['articles' => ['Total articles','newspaper'], 'published' => ['Published status','circle-check'], 'drafts' => ['Draft articles','pen'], 'categories' => ['Categories','folder-tree'], 'pages' => ['Public pages','file-lines']] as $key => [$label, $icon])
+            <dl class="admin-card workspace-stat">
+                <dt><i class="fa-solid fa-{{ $icon }} me-1" aria-hidden="true"></i>
+                    @if ($key === 'categories' && Gate::allows('categories.manage'))
+                    <a href="{{ route('admin.categories.index') }}">{{ $label }}</a>
+                    @else
+                    {{ $label }}
+                    @endif
+                </dt>
+                <dd id="count-{{ $key }}">{{ $counts[$key] }}</dd>
+            </dl>
+        @endforeach
+    </div>
+    @if ($categoryLinks->isNotEmpty())
+    <ul class="list-unstyled d-flex flex-wrap gap-3 mt-2 mb-0 small" aria-label="Manage categories">
+        @foreach ($categoryLinks as $category)
+        <li><a class="d-inline-block py-1 text-break" href="{{ route('admin.categories.edit', $category) }}">{{ $category->default_name }}</a></li>
+        @endforeach
+    </ul>
+    @endif
+</section>
+@endif
 
-    <dl class="row mb-0">
-        <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
-            <dt class="mb-0">Total articles</dt>
-            <dd class="mb-0" id="count-articles">{{ $counts['articles'] }}</dd>
-        </div>
-        <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
-            <dt class="mb-0">Published status</dt>
-            <dd class="mb-0" id="count-published">{{ $counts['published'] }}</dd>
-        </div>
-        <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
-            <dt class="mb-0">Draft articles</dt>
-            <dd class="mb-0" id="count-drafts">{{ $counts['drafts'] }}</dd>
-        </div>
-        <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
-            <dt class="mb-0">
-                @can('categories.manage')
-                <a href="{{ route('admin.categories.index') }}">Categories</a>
-                @else
-                Categories
-                @endcan
-            </dt>
-            <dd class="mb-0" id="count-categories">{{ $counts['categories'] }}</dd>
-            @if ($categoryLinks->isNotEmpty())
-            <dd class="w-100 mb-0">
-                <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Manage categories">
-                    @foreach ($categoryLinks as $category)
-                    <li><a class="d-inline-block py-1 text-break" href="{{ route('admin.categories.edit', $category) }}">{{ $category->default_name }}</a></li>
-                    @endforeach
-                </ul>
-            </dd>
-            @endif
-        </div>
-        <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
-            <dt class="mb-0">Public pages</dt>
-            <dd class="mb-0" id="count-pages">{{ $counts['pages'] }}</dd>
-        </div>
-    </dl>
-</div>
-
-<div class="admin-card p-4 mb-4">
-    <h2 class="h5 fw-bold mb-3">Recent articles</h2>
+@can('viewAny', \App\Models\Article::class)
+@if (in_array($section, ['admin.dashboard', 'admin.reports'], true))
+<section class="admin-card p-3 p-lg-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Recent articles</h2>
+        <a href="{{ route('admin.articles.index') }}">All Post</a>
+    </div>
     @if ($recent->isEmpty())
     <p class="mb-0">No articles are stored.</p>
     @else
-    <div class="admin-table-wrap" role="region" aria-label="Recent news and blog" tabindex="0">
-        <table class="table mb-0">
-            <thead>
-                <tr>
-                    <th scope="col">Headline</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
-                </tr>
-            </thead>
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Recent articles">
+        <table class="table align-middle mb-0">
+            <thead><tr><th scope="col">Headline</th><th scope="col">Status</th><th scope="col">Visibility</th></tr></thead>
             <tbody>
                 @foreach ($recent as $row)
-                <tr>
-                    <td>{{ $row['headline'] }}</td>
-                    <td>{{ $row['status'] }}</td>
-                    <td>
-                        @if ($row['view_url'])
-                        <a href="{{ $row['view_url'] }}">View</a>
-                        @else
-                        <span>Not public</span>
-                        @endif
-                    </td>
-                </tr>
+                <tr><td>{{ $row['headline'] }}</td><td>{{ ucfirst(str_replace('_', ' ', $row['status'])) }}</td><td>
+                    @if ($row['url'])<a href="{{ $row['url'] }}">View</a>@else<span>Not public</span>@endif
+                </td></tr>
                 @endforeach
             </tbody>
         </table>
     </div>
     @endif
-</div>
-
-@can('ai.manage')
-<div class="admin-card p-4 mb-4">
-    <h2 class="h5 mb-3">AI connections</h2>
-    @forelse ($providers as $provider)
-    <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
-        <a href="{{ route('admin.ai.providers.edit', $provider) }}">{{ $provider->display_name }}</a>
-        <span class="text-break">{{ app(\App\Services\Ai\ProviderConfiguration::class)->status($provider) }}{{ $provider->is_active ? '' : ' / disabled' }}</span>
-    </div>
-    @empty
-    <p class="mb-0">No configured AI providers.</p>
-    @endforelse
-</div>
+</section>
+@endif
 @endcan
 
-<div class="admin-card p-4">
-    <h2 class="h5 fw-bold mb-3">Account</h2>
-    <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
-        <strong>Signed-in account</strong>
-        <span>{{ $user->name }} ({{ $user->email }})</span>
+@if ($section === 'admin.analysis')
+<section class="admin-card workspace-analysis p-3 p-lg-4">
+    <h2 class="h5 fw-bold">Article status breakdown</h2>
+    <p class="text-secondary">Share of {{ $counts['articles'] }} stored articles by editorial status.</p>
+    @foreach (\App\Enums\ArticleStatus::cases() as $status)
+    @php($count = (int) ($states[$status->value] ?? 0))
+    <div class="mb-3">
+        <label class="d-flex justify-content-between gap-2" for="distribution-{{ $status->value }}"><span>{{ ucfirst(str_replace('_', ' ', $status->value)) }}</span><span>{{ $count }} · {{ $counts['articles'] ? round(100 * $count / $counts['articles'], 1) : 0 }}%</span></label>
+        <meter id="distribution-{{ $status->value }}" min="0" max="{{ max(1, $counts['articles']) }}" value="{{ $count }}"></meter>
     </div>
-    <div class="admin-list-row d-flex flex-wrap justify-content-between gap-2">
-        <strong>Roles</strong>
-        <span>{{ $user->roles->pluck('name')->implode(', ') ?: 'None' }}</span>
-    </div>
-</div>
+    @endforeach
+</section>
+@endif
 @endsection

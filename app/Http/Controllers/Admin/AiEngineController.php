@@ -24,7 +24,7 @@ class AiEngineController extends Controller
 {
     private const CONNECTION_TABS = [
         'keys' => 'API Key', 'local' => 'Local', 'sso' => 'SSO Login',
-        'openrouter' => 'OpenRouter', 'urls' => 'URLs and API',
+        'openrouter' => 'Open Router', 'omnirouter' => 'OmniRouter', 'urls' => 'Custom Config',
     ];
 
     private const KEY_PROVIDERS = ['openai', 'anthropic', 'gemini', 'xai', 'perplexity'];
@@ -43,7 +43,7 @@ class AiEngineController extends Controller
 
     public function quickConnect(Request $request, ProviderConfiguration $configuration, ProviderRegistry $registry, AiEngine $engine)
     {
-        $tab = $request->validate(['tab' => ['required', Rule::in(['keys', 'local', 'openrouter', 'urls'])]])['tab'];
+        $tab = $request->validate(['tab' => ['required', Rule::in(['keys', 'local', 'openrouter', 'omnirouter', 'urls'])]])['tab'];
         $keys = match ($tab) {
             'keys' => self::KEY_PROVIDERS, 'urls' => ['custom'], default => [$tab],
         };

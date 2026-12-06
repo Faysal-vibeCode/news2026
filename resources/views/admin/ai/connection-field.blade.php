@@ -8,6 +8,7 @@
         'xai' => 'https://console.x.ai/',
         'perplexity' => 'https://console.perplexity.ai/',
         'openrouter' => 'https://openrouter.ai/settings/keys',
+        'omnirouter' => 'https://omnirouter.app/docs',
     ][$key] ?? null;
 @endphp
 <div class="ai-connection-field">

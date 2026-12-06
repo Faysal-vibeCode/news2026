@@ -1,6 +1,7 @@
+@php($routes = request()->routeIs('admin.social.urls*') ? 'admin.social.urls' : 'admin.settings.footer.follow-us')
 <section id="footer-social-links" class="admin-card p-3 p-lg-4 my-4" aria-labelledby="footer-social-links-heading">
     <h2 class="h5 mb-3" id="footer-social-links-heading">Social Media Links</h2>
-    <form method="POST" action="{{ $editing ? route('admin.settings.footer.follow-us.update', $editing) : route('admin.settings.footer.follow-us.store') }}" data-single-submit>
+    <form method="POST" action="{{ $editing ? route($routes.'.update', $editing) : route($routes.'.store') }}" data-single-submit>
         @csrf
         @if ($editing) @method('PUT') @endif
         <div class="row g-3">
@@ -39,7 +40,7 @@
             <x-cms.check name="open_in_new_tab" label="Open in a new tab" :value="$editing?->open_in_new_tab ?? true" />
         </div>
         <button class="btn btn-admin-red" type="submit">{{ $editing ? 'Save Profile' : 'Add Profile' }}</button>
-        @if ($editing)<a href="{{ route('admin.settings.footer.follow-us') }}" class="btn btn-outline-dark">Cancel</a>@endif
+        @if ($editing)<a href="{{ route($routes) }}" class="btn btn-outline-dark">Cancel</a>@endif
     </form>
 </section>
 
@@ -59,8 +60,8 @@
                         <x-interface-icon :name="$key" /> Preview
                     </a>
                 @endif
-                <a class="btn btn-sm btn-outline-dark" href="{{ route('admin.settings.footer.follow-us.edit', $item) }}">Edit</a>
-                <form method="POST" action="{{ route('admin.settings.footer.follow-us.destroy', $item) }}" class="d-flex flex-wrap align-items-center gap-2" data-single-submit>
+                <a class="btn btn-sm btn-outline-dark" href="{{ route($routes.'.edit', $item) }}">Edit</a>
+                <form method="POST" action="{{ route($routes.'.destroy', $item) }}" class="d-flex flex-wrap align-items-center gap-2" data-single-submit>
                     @csrf @method('DELETE')
                     <label class="form-check admin-check m-0"><input type="checkbox" name="confirm" value="delete" class="form-check-input" required><span class="form-check-label">Confirm deletion</span></label>
                     <button type="submit" class="btn btn-sm btn-outline-dark">Delete</button>

@@ -1,5 +1,15 @@
 # Quality Assurance, Validation & Debugging
 
+## Newsroom dashboard and settings verification
+
+The isolated MySQL regression passed **286 tests and 5,153 assertions**. The dedicated migration lifecycle test was outside this UI and settings regression. The fixture schema measured 24 migrations, 52 tables and 76 foreign keys, with zero orphaned current article revisions. The browser fixtures were removed after the run.
+
+Chromium 159 completed **18 workflow checkpoints** and **30 responsive measurements** from 320 to 2560 CSS pixels with no horizontal overflow or page errors. The dashboard navigation was additionally exercised at 320, 390, 768 and 1280 px. Three axe-core scans found zero automated violations. Two pages returned indeterminate contrast checks that still require manual review.
+
+The browser saved and restored the default public language, pasted and rendered a Font Awesome icon, confirmed tomorrow's date in the research form, and read back AEO JSON-LD and a banner on the matching public locale. It also exercised draft creation, editorial approval, scheduled post cancellation, rescheduling through Research Room, one isolated publication event, and footer profile independence from the social API account. The MySQL feature suite covered all four SEO modes and OmniRouter's documented chat shape using HTTP fixtures. Live provider accounts, production deployment and ranking changes remain unverified.
+
+Private browser screenshots, workflow results and JUnit output are under `storage/app/phase22-2/dashboard-workspace-continuation/`.
+
 ## Category catalog verification
 
 The isolated MySQL regression passed with **277 tests and 4,721 assertions**. The migration lifecycle test was excluded because the catalog change introduces no migrations. The catalog tests cover protected provisioning, retries, localized listings, invalid category and navigation submissions, slug updates and visibility across public surfaces.

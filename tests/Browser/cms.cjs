@@ -231,7 +231,7 @@ let browser, admin;
   const forged = await context.request.post(base + '/admin/news-posts', { form: { headline: 'forged' } });
   assert.equal(forged.status(), 419);
   record('Real browser-session request without CSRF token returns 419');
-  await load(base + '/admin'); await admin.getByRole('button', { name: 'Sign Out', exact: true }).click(); await admin.waitForLoadState('networkidle');
+  await load(base + '/admin'); await admin.getByRole('button', { name: 'Logout', exact: true }).click(); await admin.waitForLoadState('networkidle');
   await load(base + '/admin/news-posts/' + articleId + '/preview'); assert.equal(new URL(admin.url()).pathname, '/admin/login');
   record('Logout revokes private preview access');
   results.status = 'PASS';

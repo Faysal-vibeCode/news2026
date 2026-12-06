@@ -30,7 +30,7 @@ class SaveProviderRequest extends FormRequest
             'model_identifier' => ['nullable', 'string', 'max:120', 'regex:#^[A-Za-z0-9][A-Za-z0-9_./:-]*$#D', 'not_regex:/\.\./'],
             'model_documentation_url' => ['nullable', 'url:https', 'max:500', function ($field, $value, $fail): void {
                 $host = parse_url($value, PHP_URL_HOST);
-                if (! in_array($host, ['developers.openai.com', 'platform.openai.com', 'platform.claude.com', 'docs.anthropic.com', 'ai.google.dev', 'aistudio.google.com', 'docs.x.ai', 'docs.grok.com', 'docs.perplexity.ai', 'openrouter.ai', 'docs.ollama.com'], true) || parse_url($value, PHP_URL_USER)) {
+                if (! in_array($host, ['developers.openai.com', 'platform.openai.com', 'platform.claude.com', 'docs.anthropic.com', 'ai.google.dev', 'aistudio.google.com', 'docs.x.ai', 'docs.grok.com', 'docs.perplexity.ai', 'openrouter.ai', 'omnirouter.app', 'docs.ollama.com'], true) || parse_url($value, PHP_URL_USER)) {
                     $fail('Use an official provider model-documentation URL.');
                 }
             }],

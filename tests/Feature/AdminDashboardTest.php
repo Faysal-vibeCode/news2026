@@ -87,8 +87,8 @@ class AdminDashboardTest extends TestCase
         $response = $this->actingAs($owner)->get('/admin');
 
         $response->assertOk();
-        $response->assertSee('Overview', false);
-        $response->assertSee('Published status is not the same as publicly visible.', false);
+        $response->assertSee('Dashboard', false);
+        $response->assertSeeInOrder(['Statistics', 'Reports', 'Analyze Report', 'AI &amp; News Room', 'All Post', 'Research Room', 'AI Config', 'Social Share Config', 'SEO &amp; AI', 'User &amp; Access', 'Settings', 'Visit News Page', 'Logout', 'Help'], false);
         $response->assertSee('id="count-articles">'.Article::query()->count(), false);
         $response->assertSee('id="count-published">'.Article::query()->where('status', ArticleStatus::Published)->count(), false);
         $response->assertSee('id="count-drafts">'.Article::query()->where('status', ArticleStatus::Draft)->count(), false);
@@ -102,7 +102,7 @@ class AdminDashboardTest extends TestCase
         $response->assertDontSee('No articles are stored.', false);
         $response->assertDontSee('>Edit<', false);
         $response->assertDontSee('Analytics', false);
-        $response->assertSee('AI News Editor', false);
+        $response->assertSee('AI &amp; News Room', false);
         $response->assertDontSee('Schedule Post', false);
         $response->assertDontSee('Revenue', false);
         $response->assertDontSee('Visitors', false);
@@ -474,7 +474,7 @@ class AdminDashboardTest extends TestCase
                 'social_share_title' => 'Harbor Share',
                 'social_share_description' => 'Harbor share description.',
             ])
-            ->assertRedirect(route('admin.settings.seo'))
+            ->assertRedirect(route('admin.settings.search-defaults'))
             ->assertSessionHas('status', 'SEO settings saved.');
 
         $this->assertSame('Harbor Desk Title', Setting::query()->where('key', 'site.default_meta_title')->value('value'));

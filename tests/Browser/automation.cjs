@@ -36,6 +36,6 @@ const record=name=>{result.checks.push(name);console.log(name+': PASS');};let br
  await page.setViewportSize({width:1440,height:1000});await load('/admin/automation?state=published');await page.getByRole('button',{name:'Filter',exact:true}).click();await page.waitForLoadState('networkidle');assert.match(await main(),/published/);record('Actual state filtering and operational history');
  assert.equal((await page.request.post(base+'/admin/automation/tick',{form:{}})).status(),419);record('Browser-session CSRF enforcement');
  result.db=JSON.parse(helper('inspect'));assert.equal(result.db.publication_events,1);assert.equal(result.db.articles.length,2);assert.equal(result.db.retention_cases[0].state,'policy_hold');
- await page.getByRole('button',{name:'Sign Out',exact:true}).click();await page.waitForLoadState('networkidle');assert.match(page.url(),/admin\/login/);record('Owner logout');
+ await page.getByRole('button',{name:'Logout',exact:true}).click();await page.waitForLoadState('networkidle');assert.match(page.url(),/admin\/login/);record('Owner logout');
  assert.equal(result.console.length,0);assert.equal(result.network.length,0);result.outcome='PASS';
 })().catch(async e=>{result.outcome='FAIL';result.error=e.stack;console.error(e.stack);process.exitCode=1;if(page)await page.screenshot({path:out+'/automation-failure.png',fullPage:true}).catch(()=>{});}).finally(async()=>{fs.writeFileSync(out+'/browser-results.json',JSON.stringify(result,null,2));if(browser)await browser.close();});

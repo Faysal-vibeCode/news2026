@@ -28,15 +28,15 @@ class FooterCompletenessTest extends TestCase
         $response = $this->actingAs($owner)->get('/admin')->assertOk();
         $html = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
         $groups = [];
-        foreach ($html->querySelectorAll('details.admin-nav-group') as $group) {
+        foreach ($html->querySelectorAll('details.workspace-nav-details') as $group) {
             $title = trim($group->querySelector('summary')->textContent);
             $groups[$title] = [];
             foreach ($group->querySelectorAll('a') as $link) {
                 $groups[$title][] = trim($link->textContent);
             }
         }
-        $this->assertSame(['Access & Permissions', 'Password Security'], $groups['User']);
-        $this->assertSame(['Company Name', 'Legal Pages', 'Logo', 'Footer'], $groups['Settings']);
+        $this->assertSame(['Access & Permissions', 'Password Security'], $groups['User & Access']);
+        $this->assertSame(['Company Name', 'Footer', 'Logo', 'Legal Pages', 'Global Language'], $groups['Settings']);
         $legal = $this->get('/admin/settings/legal')->assertOk()->assertSeeInOrder(['About', 'Terms and Conditions', 'Privacy Policy', 'Contact Us']);
         foreach (Page::whereIn('route_key', ['about', 'terms', 'privacy-policy', 'contact'])->get() as $page) {
             $legal->assertSee(route('admin.pages.edit', $page));

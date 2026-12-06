@@ -1,5 +1,7 @@
 # Technical, On-Page & News SEO
 
+The admin SEO & AI form stores localized profiles by same-site public path. SEO/meta supplies the description, AEO and GEO supply WebPage JSON-LD, and SXO controls the social preview. The banner uses a rights-cleared media selection. The code field accepts a WebPage JSON-LD object containing @context, @type and name. The application constructs the public JSON-LD using the page URL and validated fields. Profiles cannot change canonical URLs, indexing rules or publication state.
+
 Phase 19 retains server-rendered article headings, canonical URLs and reciprocal language links during keyboard navigation and language switching. The new skip link and menu behavior leave crawl-visible content in the same page structure. [Language and discovery regression](TESTING.md#phase-19-responsive-and-accessibility-verification)
 
 Phase 18 preserves visible, server-rendered canonical documents and live publication eligibility. News and standard XML, RSS, robots, hreflang and Discover image rules still use the existing discovery workflow. The performance changes add no field, ranking or indexing claim. [Acceptance evidence](TESTING.md#phase-18-performance-optimization)

@@ -17,7 +17,7 @@ class SaveNavigationItemRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->routeIs('admin.settings.footer.follow-us.*')) {
+        if ($this->routeIs('admin.settings.footer.follow-us.*', 'admin.social.urls.*')) {
             $this->merge(['menu_group' => 'social', 'destination_type' => 'external']);
         }
         $sort = $this->input('sort_order');
@@ -38,7 +38,7 @@ class SaveNavigationItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'platform' => [$this->routeIs('admin.settings.footer.follow-us.*') ? 'required' : 'nullable', Rule::in(array_keys(PublicSocialProfile::PLATFORMS)), function ($attribute, $value, $fail): void {
+            'platform' => [$this->routeIs('admin.settings.footer.follow-us.*', 'admin.social.urls.*') ? 'required' : 'nullable', Rule::in(array_keys(PublicSocialProfile::PLATFORMS)), function ($attribute, $value, $fail): void {
                 $url = $this->input('external_url');
                 if (! is_string($url) || PublicSocialProfile::platform($url) !== $value) {
                     $fail('Choose the icon matching the public profile URL.');

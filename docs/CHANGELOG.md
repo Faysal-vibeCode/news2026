@@ -1,5 +1,11 @@
 # Project Changelog & Decision Record
 
+## Newsroom dashboard and settings (2026-12-07)
+
+- Organized Statistics, Reports, Analyze Report, AI & News Room, All Post and Research Room in a responsive admin workspace with section search.
+- Added tomorrow draft planning, scheduling for approved revisions, six AI configuration tabs, and public Page URLs alongside social API connections.
+- Added localized SEO/meta, AEO, GEO and SXO profiles with banner selection and validated JSON-LD. Added the active default language setting and one Font Awesome icon field for the dashboard brand. [Verification](TESTING.md#newsroom-dashboard-and-settings-verification)
+
 ## Phase 22.2 final verification and corrections (2026-12-06)
 
 - Kept editor controls visible with accurate prerequisite states. Added typeable reviewed-resource and article-type inputs and versioned the editor asset.

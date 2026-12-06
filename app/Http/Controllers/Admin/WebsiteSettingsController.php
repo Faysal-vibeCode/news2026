@@ -89,7 +89,7 @@ class WebsiteSettingsController extends Controller
         $this->settings->storeNavigation($request->validated(), $request->user()?->id);
 
         return redirect()
-            ->route($request->routeIs('admin.settings.footer.follow-us.*') ? 'admin.settings.footer.follow-us' : 'admin.settings.navigation')
+            ->route($this->navigationDestination($request))
             ->with('status', 'Navigation item saved.');
     }
 
@@ -100,23 +100,23 @@ class WebsiteSettingsController extends Controller
 
     public function updateNavigation(SaveNavigationItemRequest $request, NavigationItem $navigationItem): RedirectResponse
     {
-        $followUs = $request->routeIs('admin.settings.footer.follow-us.*');
-        abort_if($followUs && $navigationItem->menu_group !== 'social', 404);
+        $destination = $this->navigationDestination($request);
+        abort_if($destination !== 'admin.settings.navigation' && $navigationItem->menu_group !== 'social', 404);
         $this->settings->updateNavigation($navigationItem, $request->validated(), $request->user()?->id);
 
         return redirect()
-            ->route($followUs ? 'admin.settings.footer.follow-us' : 'admin.settings.navigation')
+            ->route($destination)
             ->with('status', 'Navigation item saved.');
     }
 
     public function destroyNavigation(DeleteNavigationItemRequest $request, NavigationItem $navigationItem): RedirectResponse
     {
-        $followUs = $request->routeIs('admin.settings.footer.follow-us.*');
-        abort_if($followUs && $navigationItem->menu_group !== 'social', 404);
+        $destination = $this->navigationDestination($request);
+        abort_if($destination !== 'admin.settings.navigation' && $navigationItem->menu_group !== 'social', 404);
         $this->settings->deleteNavigation($navigationItem, $request->user()?->id);
 
         return redirect()
-            ->route($followUs ? 'admin.settings.footer.follow-us' : 'admin.settings.navigation')
+            ->route($destination)
             ->with('status', 'Navigation item deleted.');
     }
 
@@ -220,18 +220,29 @@ class WebsiteSettingsController extends Controller
             : trans_choice('{1} Added :count reference footer link.|[2,*] Added :count reference footer links.', $added));
     }
 
-    public function seo(): View
+    private function navigationDestination(Request $request): string
     {
-        return view('admin.settings.seo', [
+        return match (true) {
+            $request->routeIs('admin.social.urls.*') => 'admin.social.urls',
+            $request->routeIs('admin.settings.footer.follow-us.*') => 'admin.settings.footer.follow-us',
+            default => 'admin.settings.navigation',
+        };
+    }
+
+    public function searchDefaults(LocaleResolverService $locales): View
+    {
+        $imageId = $this->settings->mediaId('site.default_social_media_id');
+
+        return view('admin.settings.search-defaults', [
             'brandName' => $this->settings->text('site.brand_name'),
             'metaTitle' => $this->settings->text('site.default_meta_title'),
             'metaDescription' => $this->settings->text('site.default_meta_description'),
             'socialTitle' => $this->settings->text('site.social_share_title'),
             'socialDescription' => $this->settings->text('site.social_share_description'),
-            'socialImageId' => $this->settings->mediaId('site.default_social_media_id'),
-            'socialImageChoices' => $this->settings->mediaChoices($this->settings->mediaId('site.default_social_media_id')),
+            'socialImageId' => $imageId,
+            'socialImageChoices' => $this->settings->mediaChoices($imageId),
             'redirects' => Redirect::query()->orderByDesc('id')->paginate(15, pageName: 'redirect_page'),
-            'redirectLocales' => app(LocaleResolverService::class)->activeLocales(),
+            'redirectLocales' => $locales->activeLocales(),
         ]);
     }
 
@@ -256,7 +267,7 @@ class WebsiteSettingsController extends Controller
             $audit->record('seo.redirect.saved', 'redirect', $id, ['locale' => $row['locale'], 'status_code' => $row['status_code'], 'is_active' => $row['is_active']], $request->user()->id);
         });
 
-        return redirect()->route('admin.settings.seo')->with('status', 'Redirect mapping saved.');
+        return to_route('admin.settings.search-defaults')->with('status', 'Redirect mapping saved.');
     }
 
     public function updateSeo(UpdateSeoRequest $request): RedirectResponse
@@ -264,7 +275,7 @@ class WebsiteSettingsController extends Controller
         $this->settings->saveSeo($request->validated(), $request->user()?->id);
 
         return redirect()
-            ->route('admin.settings.seo')
+            ->route('admin.settings.search-defaults')
             ->with('status', 'SEO settings saved.');
     }
 

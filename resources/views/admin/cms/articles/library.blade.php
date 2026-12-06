@@ -1,5 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'News Post Library — '.config('app.name'))
+@section('workspaceTitle', 'All Post')
+
 @section('content')
 <section class="admin-card p-3 p-lg-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">

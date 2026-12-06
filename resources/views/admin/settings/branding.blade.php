@@ -87,4 +87,17 @@
         </div>
     </form>
 </div>
+@if ($section === 'logo')
+<section class="admin-card mt-3 p-3 p-lg-4">
+    <h2 class="h5">Dashboard icon</h2>
+    <form method="POST" action="{{ route('admin.settings.logo.icon') }}" data-single-submit>
+        @csrf @method('PUT')
+        <label class="form-label" for="dashboard-icon">Font Awesome icon code</label>
+        <input type="text" class="form-control mb-3" id="dashboard-icon" name="icon" maxlength="120"
+            value="{{ old('icon', app(\App\Services\SiteConfigurationService::class)->getOperationalSetting('admin.workspace_icon')) }}"
+            placeholder="fa-solid fa-newspaper">
+        <button type="submit" class="btn btn-admin-red">Save Icon</button>
+    </form>
+</section>
+@endif
 @endsection

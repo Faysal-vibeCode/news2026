@@ -24,7 +24,16 @@ await build({
     legalComments: 'inline',
 });
 
-const paths = [...Object.keys(vendorAssets), 'css/app.css', 'js/app.js', 'css/news-editor.css', 'js/news-editor.js'];
+const paths = [
+    ...Object.keys(vendorAssets),
+    'vendor/fontawesome/css/all.min.css',
+    'css/app.css',
+    'css/admin-foundation.css',
+    'css/admin-workspace.css',
+    'css/news-editor.css',
+    'js/app.js',
+    'js/news-editor.js',
+];
 const versions = await Promise.all(paths.map(async (path) => {
     const hash = createHash('sha256').update(await readFile('public/assets/' + path)).digest('hex').slice(0, 16);
     return "    '" + path + "' => '" + hash + "',";
