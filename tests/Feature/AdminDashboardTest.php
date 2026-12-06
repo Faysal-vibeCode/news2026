@@ -93,6 +93,7 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('id="count-published">'.Article::query()->where('status', ArticleStatus::Published)->count(), false);
         $response->assertSee('id="count-drafts">'.Article::query()->where('status', ArticleStatus::Draft)->count(), false);
         $response->assertSee('id="count-categories">'.Category::query()->count(), false);
+        $response->assertSee(route('admin.categories.edit', $category), false);
         $response->assertSee('id="count-pages">'.Page::query()->where('status', PageStatus::Published)->count(), false);
         $response->assertSee('Visible Harbor Story', false);
         $response->assertSee(route('news.show', ['slug' => 'visible-harbor-story']), false);
@@ -117,7 +118,9 @@ class AdminDashboardTest extends TestCase
     {
         $owner = $this->owner('owner-nav@example.test');
         $desk = $this->userWithPermission('desk-operator@example.test', 'articles.manage', 'desk-test', 'Desk Test');
+        $pageEditor = $this->userWithPermission('page-operator@example.test', 'pages.manage', 'page-test', 'Page Test');
         $editor = $this->createUserWithRole('editor', 'Bare Editor', 'bare-editor@example.test');
+        $category = Category::factory()->create();
 
         $ownerPage = $this->actingAs($owner)->get('/admin');
         $ownerPage->assertOk();
@@ -136,6 +139,11 @@ class AdminDashboardTest extends TestCase
             'brand_name' => 'Stolen Name',
         ])->assertForbidden();
         $this->assertDatabaseMissing('settings', ['key' => 'site.brand_name']);
+
+        $this->flushSession();
+        $this->actingAs($pageEditor)->get('/admin')->assertOk()
+            ->assertDontSee(route('admin.categories.edit', $category), false)
+            ->assertDontSee(route('admin.categories.index'), false);
 
         $this->flushSession();
         $this->actingAs($editor)

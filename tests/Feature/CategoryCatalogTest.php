@@ -35,6 +35,10 @@ class CategoryCatalogTest extends TestCase
         $this->assertDatabaseCount('navigation_items', 16);
 
         $slugs = ['ai-news', 'technology', 'business', 'sports', 'entertainment'];
+        $overview = $this->get('/admin')->assertOk()->assertSee('id="count-categories">5', false);
+        foreach (Category::orderBy('sort_order')->get() as $category) {
+            $overview->assertSee('href="'.route('admin.categories.edit', $category).'">'.$category->default_name.'</a>', false);
+        }
         $home = $this->get('/')->assertOk()->assertSeeInOrder(array_map(fn ($slug) => '/category/'.$slug, $slugs), false);
         $home->assertSee('href="'.route('categories.index').'"', false);
         foreach (['hero', 'categories', 'stories', 'news', 'latest-news', 'all-news'] as $section) {

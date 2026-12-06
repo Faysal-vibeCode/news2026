@@ -49,6 +49,9 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'user' => $user->loadMissing('roles'),
             'providers' => $user->can('ai.manage') ? AiProvider::orderBy('display_name')->get() : collect(),
+            'categoryLinks' => $user->can('categories.manage')
+                ? Category::query()->orderBy('sort_order')->orderBy('id')->limit(5)->get(['id', 'default_name'])
+                : collect(),
             'counts' => [
                 'articles' => Article::query()->count(),
                 'published' => Article::query()->where('status', ArticleStatus::Published)->count(),

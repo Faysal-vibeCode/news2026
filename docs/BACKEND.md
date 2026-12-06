@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+The dashboard displays up to five category names in CMS order under the category count. Users with category management access can open each editor or the complete category list from Overview.
+
 Phase 22.2 mounts AI News Editor over the existing article form and revision service. Local checks use the editorial fact analyzer and duplicate index. Provider operations use the existing queue, fixed endpoints, request reservations, encrypted payload and actor authorization. Saving a proposal creates a working revision, while publishing and scheduling still require editorial approval. Follow Us writes to the existing localized navigation records with settings authorization, audit and public-cache invalidation. [Implementation and test matrix](TESTING.md#phase-222-ai-news-editor-and-site-controls)
 
 Phase 22.2 adds footer description persistence, an authenticated reference-link action, RSS and published custom pages to the Navigation editor. Reference provisioning preserves existing rows and disabled choices. Policy draft presets populate title, slug and indexing settings before the existing Save Draft and review workflow. Access & Permissions provides an owner-only account list and read-only language states. Role grants, account mutations and locale policy remain pending. [Source and acceptance matrix](TESTING.md#requirements-and-implementation-traceability)

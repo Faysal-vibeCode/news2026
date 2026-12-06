@@ -21,8 +21,23 @@
             <dd class="mb-0" id="count-drafts">{{ $counts['drafts'] }}</dd>
         </div>
         <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
-            <dt class="mb-0">Categories</dt>
+            <dt class="mb-0">
+                @can('categories.manage')
+                <a href="{{ route('admin.categories.index') }}">Categories</a>
+                @else
+                Categories
+                @endcan
+            </dt>
             <dd class="mb-0" id="count-categories">{{ $counts['categories'] }}</dd>
+            @if ($categoryLinks->isNotEmpty())
+            <dd class="w-100 mb-0">
+                <ul class="list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Manage categories">
+                    @foreach ($categoryLinks as $category)
+                    <li><a class="d-inline-block py-1 text-break" href="{{ route('admin.categories.edit', $category) }}">{{ $category->default_name }}</a></li>
+                    @endforeach
+                </ul>
+            </dd>
+            @endif
         </div>
         <div class="admin-list-row col-12 d-flex flex-wrap justify-content-between gap-2">
             <dt class="mb-0">Public pages</dt>
