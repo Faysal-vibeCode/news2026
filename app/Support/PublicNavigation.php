@@ -14,6 +14,7 @@ final class PublicNavigation
      */
     private const ROUTE_MAP = [
         'home' => 'home',
+        'categories' => 'categories.index',
         'stories' => 'stories.index',
         'latest-news' => 'latest-news.index',
         'all-news' => 'all-news.index',
@@ -79,6 +80,7 @@ final class PublicNavigation
     {
         return [
             'home' => 'Home',
+            'categories' => 'Categories',
             'stories' => 'Stories',
             'latest-news' => 'Latest News',
             'all-news' => 'All News',

@@ -19,7 +19,7 @@
     {{ $articles->links('pagination::bootstrap-5') }}
     @endif
     @else
-    <p class="empty-state">No published articles are in this category.</p>
+    <p class="empty-state">{{ __('categories.no_articles') }}</p>
     @endif
 </section>
 @endsection

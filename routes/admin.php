@@ -179,6 +179,8 @@ Route::prefix('admin')
             Route::post('/articles/{article}/actions/{action}', [ArticleCmsController::class, 'action'])
                 ->whereIn('action', ArticleCmsService::ACTIONS)->middleware('throttle:admin-sensitive')->name('articles.action');
             Route::middleware('can:categories.manage')->group(function (): void {
+                Route::post('/categories/reference-catalog', [CategoryCmsController::class, 'addReferenceCatalog'])
+                    ->middleware(['can:settings.manage', 'throttle:admin-sensitive'])->name('categories.reference-catalog');
                 Route::resource('categories', CategoryCmsController::class)->except('show')->middlewareFor(['store', 'update', 'destroy'], 'throttle:cms-writes');
             });
             Route::middleware('can:pages.manage')->group(function (): void {

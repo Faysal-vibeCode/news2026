@@ -292,8 +292,8 @@ class AdminWebsiteSettingsService
         }
 
         $url = (string) ($item->url ?? '');
-        if (preg_match('#^/category/([A-Za-z0-9\-]+)$#', $url, $matches) === 1) {
-            return ['type' => 'category', 'route_key' => null, 'category_slug' => $matches[1], 'external_url' => null];
+        if (str_starts_with($url, '/category/') && CmsContent::isValidSlug(substr($url, strlen('/category/')))) {
+            return ['type' => 'category', 'route_key' => null, 'category_slug' => substr($url, strlen('/category/')), 'external_url' => null];
         }
 
         return ['type' => 'external', 'route_key' => null, 'category_slug' => null, 'external_url' => $url !== '' ? $url : null];
@@ -432,7 +432,7 @@ class AdminWebsiteSettingsService
             $open = false;
         } elseif ($type === 'category') {
             $slug = (string) ($input['category_slug'] ?? '');
-            if (preg_match('/^[A-Za-z0-9\-]+$/', $slug) !== 1 || strlen($slug) > 200) {
+            if (! CmsContent::isValidSlug($slug)) {
                 throw ValidationException::withMessages(['category_slug' => 'Select an active category.']);
             }
             if (! Category::query()->active()->where('slug', $slug)

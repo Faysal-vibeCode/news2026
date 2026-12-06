@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\DomainConflictException;
 use App\Models\Category;
 use App\Models\CategoryTranslation;
+use App\Models\NavigationItem;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -45,12 +46,17 @@ class CategoryCmsService
                 && (($translation && $translation->slug !== $data['slug']) || (! $translation && $category->slug !== $data['slug'] && $data['locale'] === 'en'))) {
                 throw ValidationException::withMessages(['slug' => 'Keep the existing slug for a category with publication history.']);
             }
+            $previousSlug = $category->getOriginal('slug');
             if (! $category->exists || $data['locale'] === 'en') {
                 $category->default_name = $data['name'];
                 $category->slug = $data['slug'];
             }
             $category->fill(Arr::only($data, ['sort_order', 'is_active']));
             $category->save();
+            if ($previousSlug !== null && $previousSlug !== $category->slug) {
+                NavigationItem::whereNull('route_key')->where('url', '/category/'.$previousSlug)
+                    ->update(['url' => '/category/'.$category->slug]);
+            }
             $category->translations()->updateOrCreate(['locale' => $data['locale']], Arr::only($data, ['name', 'slug', 'description', 'seo_title', 'seo_description']) + ['is_active' => $data['translation_active']]);
             $this->audit->record('category.saved', 'category', $category->id, ['locale' => $data['locale']], $actor->id);
             DB::afterCommit(fn () => $this->site->invalidateAllPublicConfigCaches());

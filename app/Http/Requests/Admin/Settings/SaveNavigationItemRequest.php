@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin\Settings;
 
 use App\Services\AdminWebsiteSettingsService;
+use App\Support\CmsContent;
 use App\Support\PublicSocialProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -48,7 +49,11 @@ class SaveNavigationItemRequest extends FormRequest
             'locale' => ['required', 'string', Rule::exists('locales', 'code')->where(fn ($query) => $query->where('is_active', true))],
             'destination_type' => ['required', Rule::in(['route', 'category', 'external'])],
             'route_key' => ['nullable', 'required_if:destination_type,route', 'string', 'max:100'],
-            'category_slug' => ['nullable', 'required_if:destination_type,category', 'string', 'max:200', 'regex:/^[A-Za-z0-9\-]+$/'],
+            'category_slug' => ['bail', 'nullable', 'required_if:destination_type,category', 'string', function ($attribute, $value, $fail): void {
+                if (! CmsContent::isValidSlug($value)) {
+                    $fail('Select a valid category.');
+                }
+            }],
             'external_url' => ['nullable', 'required_if:destination_type,external', 'string', 'max:500'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:9999'],
             'is_enabled' => ['required', 'boolean'],

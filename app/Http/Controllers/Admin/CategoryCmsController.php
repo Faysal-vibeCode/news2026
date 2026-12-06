@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Cms\SaveCategoryRequest;
 use App\Models\Category;
 use App\Services\CategoryCmsService;
+use App\Services\ReferenceCategoryCatalog;
 use App\Support\CmsContent;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -41,6 +43,15 @@ class CategoryCmsController extends Controller
         $category = $cms->save(null, $request->validated(), $request->user());
 
         return to_route('admin.categories.edit', ['category' => $category, 'locale' => $request->validated('locale')])->with('status', 'Category saved.');
+    }
+
+    public function addReferenceCatalog(Request $request, ReferenceCategoryCatalog $catalog): RedirectResponse
+    {
+        $counts = $catalog->add($request->user());
+
+        return to_route('admin.categories.index')->with('status', array_sum($counts) === 0
+            ? 'Reference categories and header are already configured.'
+            : trans('Added :categories categories, :translations translations and :links header links.', $counts));
     }
 
     public function update(SaveCategoryRequest $request, Category $category, CategoryCmsService $cms)

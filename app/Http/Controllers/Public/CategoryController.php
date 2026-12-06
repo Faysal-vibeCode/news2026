@@ -17,6 +17,22 @@ use Illuminate\Http\RedirectResponse;
  */
 class CategoryController extends Controller
 {
+    public function index(PublicContentResolverService $content): View
+    {
+        $title = __('interface.categories');
+
+        return view('frontend.categories.index', [
+            'title' => $title,
+            'categories' => $content->activeCategories(app()->getLocale()),
+            'meta' => PublicSitePresenter::document(
+                $title,
+                __('categories.description'),
+                PublicUrl::route('categories.index'),
+                PublicSitePresenter::robots(null, null, false),
+            ),
+        ]);
+    }
+
     public function show(string $slug, PublicContentResolverService $content): View|RedirectResponse
     {
         $locale = app()->getLocale();

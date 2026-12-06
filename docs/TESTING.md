@@ -1,5 +1,11 @@
 # Quality Assurance, Validation & Debugging
 
+## Category catalog verification
+
+The isolated MySQL regression passed with **277 tests and 4,721 assertions**. The migration lifecycle test was excluded because the catalog change introduces no migrations. The catalog tests cover protected provisioning, retries, localized listings, invalid category and navigation submissions, slug updates and visibility across public surfaces.
+
+Loopback Chromium 159 verified owner provisioning and retry, accessible duplicate-slug feedback, both catalog languages, all five category links and all six homepage sections. Four routes at five viewport widths (320, 375, 768, 1024 and 1440 px) passed horizontal overflow and heading checks. The mobile menu was verified with click navigation, Escape dismissal and focus restoration.
+
 ## Phase 22.2 editor and Follow Us reference alignment
 
 The owner supplied screenshots for the dark AI News Editor and standalone Follow Us block. The editor follows the shown generation, writing, metadata and publication order. Secondary controls open only when needed. Disabled provider notices describe the actual development prerequisites. The independent footer uses configured destinations and the enabled RSS entry for the active locale. The remaining footer columns and copyright still use the existing site settings.

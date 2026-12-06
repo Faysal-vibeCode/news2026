@@ -29,6 +29,7 @@ final class ReservedRoutes
         'news',
         'blog',
         'category',
+        'categories',
         'stories',
         'latest-news',
         'all-news',

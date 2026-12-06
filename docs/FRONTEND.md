@@ -1,5 +1,11 @@
 # Public Frontend & Editable Page Contract
 
+## Category catalog and primary navigation
+
+The public category catalog at `/categories` lists active categories in CMS display order with their localized names, descriptions and listing links. Category visibility applies to the catalog, homepage pills and header links. English and Bengali requests use the category's active localized slug. Listings continue to show only articles eligible for public reading.
+
+In **Categories**, **Add reference categories and menu** provisions AI News, Technology, Business, Sports and Entertainment and the localized header links for the active English and Bengali locales. The action requires both category and website settings permissions. It adds missing entries for the reference slugs and preserves existing matching links, including disabled links. Site owners manage category text, slugs and visibility in **Categories** and link labels, order and visibility in **Website Settings → Navigation**.
+
 The reference Follow Us block is a standalone, localized footer section. It renders configured HTTPS profiles as 50 px icon tiles in their saved order. The RSS tile follows the existing enabled footer feed entry for the current language. The reference's outline marks include GitHub. Footer link groups and publishing-account settings keep their existing contracts.
 
 Phase 22.2 adds local platform icons and localized accessible labels to the existing footer, retaining its two link columns, contact and branding settings, copyright, and conditional advertisement preferences. The approved design's About, Editorial Policy, Privacy, Blog, RSS, Contact, Corrections, Terms and FAQ destinations continue to come from the existing route and CMS configuration. Unpublished destinations stay hidden. Follow Us works independently of social publishing configuration and uses the saved HTTPS profile URL. [Acceptance](TESTING.md#phase-222-ai-news-editor-and-site-controls)

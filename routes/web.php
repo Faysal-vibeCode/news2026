@@ -32,6 +32,7 @@ Route::middleware(['locale.context', 'public.site'])->group(function (): void {
         ->middleware('throttle:search')
         ->name('search.index');
 
+    Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/category/{slug}', [CategoryController::class, 'show'])
         ->where('slug', '[^/]{1,200}')
         ->name('category.show');
