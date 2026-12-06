@@ -1,0 +1,124 @@
+.ai-connections {
+    background: #fff;
+    border: 1px solid #e3e3e3;
+    border-radius: 12px;
+    color: #242424;
+}
+
+.ai-connection-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .5rem;
+    padding: .25rem 1rem 0;
+    border-bottom: 1px solid #d6d6d6;
+}
+
+.ai-connection-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    padding: .45rem .65rem;
+    color: #515151;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.ai-connection-tabs a[aria-current="page"] {
+    color: #b91c1c;
+    border-bottom-color: #b91c1c;
+}
+
+.ai-connection-tabs svg, .ai-provider-label svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.ai-connection-panel {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1.65rem clamp(.9rem, 4vw, 1.25rem);
+}
+
+.ai-connection-field, .ai-sso-provider {
+    margin-bottom: 1.2rem;
+}
+
+.ai-provider-label, .ai-sso-provider h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0 0 .55rem;
+    font-size: 1.1rem;
+    font-weight: 650;
+}
+
+.ai-connection-input {
+    width: 100%;
+    min-height: 44px;
+    padding: .55rem .85rem;
+    border: 1px solid #818181;
+    border-radius: 10px;
+    background: #fff;
+    color: #242424;
+}
+
+.ai-connection-input::placeholder, .ai-connection-note, .ai-sso-provider p {
+    color: #595959;
+}
+
+.ai-connection-input:focus-visible, .ai-connection-tabs a:focus-visible,
+.ai-connections summary:focus-visible, .ai-connect-button:focus-visible {
+    outline: 2px solid #b91c1c;
+    outline-offset: 2px;
+}
+
+.ai-provider-help {
+    display: block;
+    width: fit-content;
+    padding: .5rem 0 .1rem;
+    color: #595959;
+    font-size: .9rem;
+}
+
+.ai-more-providers summary {
+    width: fit-content;
+    margin: 0 auto;
+    min-height: 24px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.ai-more-providers {
+    margin-top: .65rem;
+}
+
+.ai-more-providers[open] summary {
+    margin-bottom: .75rem;
+}
+
+.ai-connect-button {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+.ai-connection-note, .ai-field-error {
+    margin: .65rem 0 0;
+    font-size: .875rem;
+}
+
+.ai-connection-note {
+    text-align: center;
+}
+
+.ai-field-error {
+    display: block;
+    color: #a51b1b;
+}
+
+.ai-endpoint-label code {
+    overflow-wrap: anywhere;
+}

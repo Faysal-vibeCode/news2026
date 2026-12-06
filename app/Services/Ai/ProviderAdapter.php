@@ -51,6 +51,17 @@ class ProviderAdapter
             if ($structured) {
                 $payload['generationConfig'] += ['responseMimeType' => 'application/json', 'responseJsonSchema' => $schema];
             }
+        } elseif ($definition['protocol'] === 'chat') {
+            $payload = [
+                'model' => $model, 'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $input]],
+                'max_tokens' => $limit, 'stream' => false,
+            ];
+            if ($structured) {
+                $payload['response_format'] = ['type' => 'json_schema', 'json_schema' => ['name' => 'news_result', 'strict' => true, 'schema' => $schema]];
+            }
+            if ($provider->provider_key === 'openrouter') {
+                $payload['provider'] = ['allow_fallbacks' => false, 'require_parameters' => true];
+            }
         } else {
             $payload = ['model' => $model, 'instructions' => $system, 'input' => $input, 'max_output_tokens' => $limit, 'tools' => [], 'tool_choice' => 'none', 'store' => false, 'stream' => false];
             if ($structured && $provider->provider_key === 'perplexity') {
@@ -89,6 +100,18 @@ class ProviderAdapter
                 }
             }
             $usage = $body['usageMetadata'] ?? null;
+        } elseif ($definition['protocol'] === 'chat') {
+            $choice = $body['choices'][0] ?? [];
+            $message = $choice['message'] ?? [];
+            if (! empty($message['refusal'])) {
+                throw new AiOperationException('PROVIDER REFUSAL');
+            }
+            if (! empty($body['error']) || ($choice['finish_reason'] ?? '') !== 'stop' || ($message['role'] ?? '') !== 'assistant'
+                || ! is_string($message['content'] ?? null) || ! empty($message['tool_calls'])) {
+                throw new AiOperationException('INCOMPLETE OR UNSUPPORTED RESPONSE');
+            }
+            $text = $message['content'];
+            $usage = $body['usage'] ?? null;
         } else {
             if (($body['status'] ?? '') !== 'completed' || ! empty($body['error'])) {
                 throw new AiOperationException('INCOMPLETE RESPONSE');

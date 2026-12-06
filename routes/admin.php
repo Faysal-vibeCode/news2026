@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\PasswordRecoveryController;
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\CategoryCmsController;
+use App\Http\Controllers\Admin\ClaudeOAuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EditorialValidationController;
 use App\Http\Controllers\Admin\MediaController;
@@ -140,8 +141,13 @@ Route::prefix('admin')
                 Route::get('/providers', [AiEngineController::class, 'index'])->name('providers.index');
                 Route::get('/providers/create', [AiEngineController::class, 'create'])->name('providers.create');
                 Route::post('/providers/defaults', [AiEngineController::class, 'defaults'])->middleware('throttle:admin-sensitive')->name('providers.defaults');
+                Route::post('/providers/quick-connect', [AiEngineController::class, 'quickConnect'])->middleware('throttle:admin-sensitive')->name('providers.quick-connect');
                 Route::post('/providers', [AiEngineController::class, 'store'])->middleware('throttle:admin-sensitive')->name('providers.store');
                 Route::get('/providers/{provider}/edit', [AiEngineController::class, 'edit'])->name('providers.edit');
+                Route::post('/providers/{provider}/claude-link', [ClaudeOAuthController::class, 'authorizeConnection'])
+                    ->middleware('throttle:admin-sensitive')->block(15, 15)->name('claude.link');
+                Route::get('/connections/claude/callback', [ClaudeOAuthController::class, 'callback'])
+                    ->middleware('throttle:admin-sensitive')->block(15, 15)->name('claude.callback');
                 Route::put('/providers/{provider}', [AiEngineController::class, 'update'])->middleware('throttle:admin-sensitive')->name('providers.update');
                 Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'connect', 'models', 'default', 'disconnect'])->middleware('throttle:admin-sensitive')->name('providers.action');
                 Route::get('/generate', [AiEngineController::class, 'generateForm'])->name('generate');

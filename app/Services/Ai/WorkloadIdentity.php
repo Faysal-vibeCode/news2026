@@ -130,7 +130,11 @@ class WorkloadIdentity
 
     private function tokenPath(string $provider): ?string
     {
-        $configured = config('ai.'.$provider.'_workload.subject_token_file');
+        return self::privateTokenPath(config('ai.'.$provider.'_workload.subject_token_file'));
+    }
+
+    public static function privateTokenPath(mixed $configured): ?string
+    {
         if (! is_string($configured) || str_starts_with($configured, '//') || ! preg_match('#^(?:/[^\0]|[A-Za-z]:[\\\\/])#D', $configured)) {
             return null;
         }

@@ -75,31 +75,37 @@ class AiTransport
         if (! preg_match('#^/[A-Za-z0-9_./:-]+$#D', $path) || str_contains($path, '..')) {
             throw new AiOperationException('UNSAFE API PATH');
         }
-        $workload = $provider->settings_json['auth_method'] ?? 'api_key';
+        $auth = $provider->settings_json['auth_method'] ?? 'api_key';
         try {
-            $key = $workload === 'workload_identity'
-                ? app(WorkloadIdentity::class)->accessToken($provider, $this)
-                : ($provider->encrypted_credentials['api_key'] ?? null);
+            $key = match ($auth) {
+                'workload_identity' => app(WorkloadIdentity::class)->accessToken($provider, $this),
+                ClaudeOAuth::METHOD => app(ClaudeOAuth::class)->accessToken($provider),
+                default => $provider->encrypted_credentials['api_key'] ?? null,
+            };
         } catch (AiOperationException $error) {
             throw $error;
         } catch (DecryptException) {
             throw new AiOperationException('CREDENTIAL DECRYPTION FAILED');
         }
-        if (! is_string($key) || $key === '') {
+        $local = $provider->provider_key === 'local';
+        if (! $local && (! is_string($key) || $key === '')) {
             throw new AiOperationException('NOT CONFIGURED');
         }
         $limit = $path === '/images/generations' && $this->testOnly() ? 8388608 : config('ai.max_response_bytes');
+        if ($path === '/models' && $provider->provider_key === 'openrouter') {
+            $limit = 2 * 1024 * 1024;
+        }
         $headers = ['Accept' => 'application/json'];
         if ($provider->provider_key === 'gemini') {
             $headers['x-goog-api-key'] = $key;
-        } else {
+        } elseif (! $local) {
             $headers['Authorization'] = 'Bearer '.$key;
         }
         if ($provider->provider_key === 'anthropic') {
             $headers['anthropic-version'] = '2026-10-21';
         }
 
-        return $this->requestJson($method, $definition['endpoint'].$path, $headers, $payload, $limit, $provider->timeout_seconds);
+        return $this->requestJson($method, $definition['endpoint'].$path, $headers, $payload, $limit, $provider->timeout_seconds, $local);
     }
 
     public function exchangeWorkloadToken(string $provider, array $payload): array
@@ -126,7 +132,20 @@ class AiTransport
         return $response['body'];
     }
 
-    private function requestJson(string $method, string $url, array $headers, array $payload, int $limit, int $timeout): array
+    public function claudeOAuth(string $operation, array $payload): array
+    {
+        $this->enabled();
+        $url = match ($operation) {
+            'par' => 'https://auth.claude.com/v1/oauth/par',
+            'token' => 'https://auth.claude.com/v1/oauth/token',
+            'revoke' => 'https://auth.claude.com/v1/oauth/revoke',
+            default => throw new AiOperationException('UNSUPPORTED OAUTH OPERATION'),
+        };
+
+        return $this->requestJson('POST', $url, ['Accept' => 'application/json'], $payload, 32768, 10)['body'];
+    }
+
+    private function requestJson(string $method, string $url, array $headers, array $payload, int $limit, int $timeout, bool $local = false): array
     {
         $options = ['allow_redirects' => false, 'verify' => true, 'connect_timeout' => 5, 'timeout' => $timeout, 'on_headers' => function ($response) use ($limit): void {
             $length = $response->getHeaderLine('Content-Length');
@@ -138,7 +157,9 @@ class AiTransport
                 throw new AiOperationException('RESPONSE TOO LARGE');
             }
         }];
-        if (! $this->testOnly()) {
+        if ($local) {
+            $options['curl'] = [CURLOPT_PROXY => ''];
+        } elseif (! $this->testOnly()) {
             $host = parse_url($url, PHP_URL_HOST);
             $ips = $this->publicIps($host);
             // Pin a validated address for this TLS request; do not resolve the host a second time.

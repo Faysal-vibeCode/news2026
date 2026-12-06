@@ -13,6 +13,8 @@
     @case('rewrite') <path d="m4 17 11-11 4 4L8 21H4zM12 9l4 4M5 4v4M3 6h4M19 15v5m-2.5-2.5h5"/> @break
     @case('translate') <path d="M3 5h12M9 2v3m3 0c-1 5-4 8-9 10m3-7c1 3 3 5 6 6m1 7 4-10 4 10m-6.5-3h5"/> @break
     @case('shield') <path d="M12 2c2 2 4.5 3.2 8 4v5c0 5-2.8 8.3-8 11-5.2-2.7-8-6-8-11V6c3.5-.8 6-2 8-4Z"/><path d="m8.5 12 2.2 2.4 4.8-5"/> @break
+    @case('key') <path d="M14 11a5 5 0 1 0-3.2-9l-8 8V14h4v-2h2v-2h2l1 1"/><circle cx="16" cy="6" r="1"/> @break
+    @case('server') <rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/> @break
     @case('image') <rect x="3" y="5" width="18" height="16" rx="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="8" cy="9" r=".7"/> @break
     @case('image-ai') <path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M3 17l5-5 4 4 4-4 4 4m-2-14c.4 2 1.4 3 3.6 3.5-2.2.5-3.2 1.5-3.6 3.5-.5-2-1.5-3-3.5-3.5C16.5 5 17.5 4 18 2Z"/> @break
     @case('search') <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/> @break

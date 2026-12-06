@@ -14,8 +14,11 @@
         @if (! $provider->exists || in_array($provider->provider_key, \App\Services\Ai\WorkloadIdentity::PROVIDERS, true))
             <option value="workload_identity" @selected(old('auth_method', $provider->settings_json['auth_method'] ?? '') === 'workload_identity')>Workload identity federation (OpenAI or Claude)</option>
         @endif
+        @if (! $provider->exists || $provider->provider_key === 'anthropic')
+            <option value="claude_oauth" @selected(old('auth_method', $provider->settings_json['auth_method'] ?? '') === 'claude_oauth')>Claude organization sign-in</option>
+        @endif
     </select>
-    <div id="ai-auth-help" class="form-text">Administrator sign-in is separate. Workload federation uses a server-managed identity file and short-lived OAuth credentials. @if ($provider->exists && in_array($provider->provider_key, \App\Services\Ai\WorkloadIdentity::PROVIDERS, true)) Host workload configuration is {{ app(\App\Services\Ai\WorkloadIdentity::class)->available($provider->provider_key) ? 'available' : 'unavailable' }}. @endif Consumer sign-in is unavailable.</div>
+    <div id="ai-auth-help" class="form-text">Workload federation uses the host identity. Claude organization sign-in uses linked billing. @if ($provider->exists && in_array($provider->provider_key, \App\Services\Ai\WorkloadIdentity::PROVIDERS, true)) Host workload configuration is {{ app(\App\Services\Ai\WorkloadIdentity::class)->available($provider->provider_key) ? 'available' : 'unavailable' }}. @endif</div>
 </div>
 <label for="ai-api-key" class="form-label">{{ $provider->getRawOriginal('encrypted_credentials') ? 'Replace API key (leave empty to keep existing)' : 'API key' }}</label><input id="ai-api-key" type="password" name="api_key" class="form-control mb-3" autocomplete="new-password" maxlength="512"><p class="small">Credential: {{ $provider->getRawOriginal('encrypted_credentials') ? 'Configured, encrypted; never returned to the browser.' : 'Not configured' }}</p>
 <label for="ai-model" class="form-label">Text model identifier</label><input id="ai-model" name="model_identifier" class="form-control mb-3" list="discovered-ai-models" value="{{ old('model_identifier',$provider->model_identifier) }}" maxlength="120"><datalist id="discovered-ai-models">@foreach($provider->settings_json['discovered_models'] ?? [] as $model)<option value="{{ $model }}">@endforeach</datalist>
@@ -31,7 +34,7 @@
 <p class="small">UTC today: {{ $usage->attempts }} / {{ $provider->daily_quota_limit }} requests reserved ? {{ $usage->reserved }} / {{ $provider->settings_json['daily_token_limit'] ?? 0 }} input/output units reserved. Actual reported usage is in Generation History.</p>
 <p class="small">Explicit external actions require the environment live-request gate. Connection testing can incur a small API charge when enabled. Actual model capabilities remain unverified until that test succeeds; test transport is labeled separately.</p>
 @foreach(['models'=>'Refresh Models','test'=>'Test Connection','default'=>'Set Default Text Provider','disconnect'=>'Disconnect'] as $action=>$label)<form class="mb-3" method="POST" action="{{ route('admin.ai.providers.action',['provider'=>$provider,'action'=>$action]) }}" data-single-submit>@csrf<input type="hidden" name="request_token" value="{{ (string)\Illuminate\Support\Str::uuid() }}"><input type="hidden" name="version" value="{{ $provider->lock_version }}"><label class="form-check admin-check"><input class="form-check-input" name="confirm" type="checkbox" value="yes" required><span>Confirm {{ strtolower($label) }}</span></label><button class="btn btn-outline-dark" type="submit">{{ $label }}</button>
-@if($action === 'test' && $provider->is_active && ($provider->getRawOriginal('encrypted_credentials') || ($provider->settings_json['auth_method'] ?? '') === 'workload_identity'))
+@if($action === 'test' && $provider->is_active && ($provider->getRawOriginal('encrypted_credentials') || ($provider->settings_json['auth_method'] ?? '') === 'workload_identity' || $provider->provider_key === 'local'))
     <button class="btn btn-admin-red" type="submit" formaction="{{ route('admin.ai.providers.action', ['provider' => $provider, 'action' => 'connect']) }}">{{ app(\App\Services\Ai\ProviderConfiguration::class)->ready($provider) ? 'Reconnect' : 'Connect' }}</button>
 @endif
 </form>@endforeach

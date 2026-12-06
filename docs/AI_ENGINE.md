@@ -1,5 +1,11 @@
 # AI News Generation Engine
 
+## AI connection setup
+
+**AI Providers & Connections** has five setup tabs. **API Key** accepts keys for OpenAI, Claude, Gemini, Grok and Perplexity. **OpenRouter** uses its official Chat Completions endpoint and an OpenRouter key. **Local** uses Ollama on the application's loopback interface, once enabled on the host. **URLs and API** uses the operator's approved public HTTPS Chat Completions endpoint. The endpoint comes from server configuration. The HTTP client pins a public IP for cloud endpoints and disables redirects. Saving credentials encrypts them at rest. With the live gate enabled, an explicit Connect submission verifies models selected on that submission. Verified providers can be used in the editor.
+
+**SSO Login** includes Claude Platform organization approval through linked billing. The backend sends a pushed authorization request, validates the callback issuer and session-bound PKCE state, encrypts the credential, and rotates one-use refresh tokens under a provider lock. Linking an organization does not verify the selected model. OpenAI project authentication can use approved workload identity. ChatGPT plan usage in a hosted app requires the OpenAI partner path. Grok, Gemini and Perplexity use their configured API-key adapters. [Claude Platform OAuth](https://platform.claude.com/docs/en/manage-claude/oauth-apps/overview) · [ChatGPT plan usage](https://developers.openai.com/siwc/token-sharing-open-source) · [Grok inference API](https://docs.grok.com/developers/rest-api-reference/inference)
+
 ## Phase 22.2 editor operations
 
 OpenAI, Claude, Gemini, xAI and Perplexity use the existing registered text protocols and encrypted API keys. The editor accepts the one tested text model currently configured on a provider record. Changing its model or key requires a new connection test. Perplexity uses locally validated JSON output. Fixture connection results are distinguished from live verification. Configure defaults for draft, rewrite, translation, claim advisory, image and SEO, with local UTC reservation and provider-reported usage displayed separately.

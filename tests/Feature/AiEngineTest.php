@@ -15,6 +15,7 @@ use App\Services\Ai\AiEngine;
 use App\Services\Ai\AiTransport;
 use App\Services\Ai\EditorialOutput;
 use App\Services\Ai\ProviderConfiguration;
+use App\Services\Ai\ProviderRegistry;
 use Database\Seeders\FoundationReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
@@ -83,6 +84,7 @@ class AiEngineTest extends TestCase
         return match ($key) {
             'anthropic' => ['model' => 'synthetic-text-model', 'stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => $text]], 'usage' => $usage],
             'gemini' => ['modelVersion' => 'synthetic-text-model', 'candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => $text]]]]], 'usageMetadata' => $usage],
+            'openrouter' => ['model' => 'synthetic-text-model', 'choices' => [['finish_reason' => 'stop', 'message' => ['role' => 'assistant', 'content' => $text]]], 'usage' => $usage],
             default => ['model' => 'synthetic-text-model', 'status' => 'completed', 'output' => [['type' => 'message', 'role' => 'assistant', 'content' => [['type' => 'output_text', 'text' => $text]]]], 'usage' => $usage],
         };
     }
@@ -139,9 +141,9 @@ class AiEngineTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_all_five_provider_protocols_connection_discovery_generation_and_draft_persistence(): void
+    public function test_configured_provider_protocols_connection_discovery_generation_and_draft_persistence(): void
     {
-        foreach (array_keys(config('ai.providers')) as $key) {
+        foreach (array_keys(app(ProviderRegistry::class)->configuredDefinitions()) as $key) {
             $p = $this->verified($this->provider($key));
             $this->fake($key, json_encode($this->expectedOutput()));
             $run = app(AiEngine::class)->reserve($p, $this->input(), $this->owner);

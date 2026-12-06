@@ -17,6 +17,13 @@ return [
         'service_account_id' => env('AI_ANTHROPIC_SERVICE_ACCOUNT_ID'),
         'subject_token_file' => env('AI_ANTHROPIC_SUBJECT_TOKEN_FILE'),
     ],
+    'claude_oauth' => [
+        'enabled' => env('AI_CLAUDE_OAUTH_ENABLED', false),
+        'client_id' => env('AI_CLAUDE_OAUTH_CLIENT_ID'),
+        'user_profile_id' => env('AI_CLAUDE_OAUTH_USER_PROFILE_ID'),
+        'assertion_file' => env('AI_CLAUDE_OAUTH_ASSERTION_FILE'),
+    ],
+    'local_enabled' => env('AI_LOCAL_OLLAMA_ENABLED', false),
     'image_model' => 'gpt-image-1',
     'queue_connection' => env('AI_QUEUE_CONNECTION', 'sync'),
     'max_response_bytes' => 262144,
@@ -27,5 +34,8 @@ return [
         'gemini' => ['name' => 'Google Gemini', 'endpoint' => 'https://generativelanguage.googleapis.com/v1beta', 'protocol' => 'gemini', 'documentation' => 'https://ai.google.dev/gemini-api/docs'],
         'xai' => ['name' => 'xAI Grok', 'endpoint' => 'https://api.x.ai/v1', 'protocol' => 'responses', 'path' => '/responses', 'documentation' => 'https://docs.grok.com/developers/'],
         'perplexity' => ['name' => 'Perplexity', 'endpoint' => 'https://api.perplexity.ai/v1', 'protocol' => 'responses', 'path' => '/agent', 'documentation' => 'https://docs.perplexity.ai/'],
+        'openrouter' => ['name' => 'OpenRouter', 'endpoint' => 'https://openrouter.ai/api/v1', 'protocol' => 'chat', 'path' => '/chat/completions', 'documentation' => 'https://openrouter.ai/docs/'],
+        'local' => ['name' => 'Ollama', 'endpoint' => 'http://127.0.0.1:11434/v1', 'protocol' => 'chat', 'path' => '/chat/completions', 'documentation' => 'https://docs.ollama.com/api/openai-compatibility'],
+        'custom' => ['name' => 'Custom API', 'endpoint' => env('AI_APPROVED_CUSTOM_ENDPOINT'), 'protocol' => 'chat', 'path' => '/chat/completions'],
     ],
 ];
