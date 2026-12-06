@@ -251,7 +251,7 @@ final class AdvertisingTest extends TestCase
         $this->get('/news/'.$short)->assertOk()->assertDontSee('data-ad-slot', false);
         $this->get('/news/absent')->assertNotFound()->assertDontSee('data-ad-slot', false);
         $this->get('/search?q=unknown')->assertOk()->assertDontSee('data-ad-slot', false);
-        $this->get("/admin/articles/{$article->id}/preview")->assertOk()->assertDontSee('data-ad-slot', false);
+        $this->get("/admin/news-posts/{$article->id}/preview")->assertOk()->assertDontSee('data-ad-slot', false);
         $fingerprint = app(AdEditorialReview::class)->fingerprint($article);
         $this->get("/admin/ads/review?article_id={$article->id}")->assertOk()->assertSee('On hold');
         $this->post("/admin/ads/review/{$article->id}", ['choice' => 'allow', 'fingerprint' => $fingerprint])->assertRedirect();

@@ -13,7 +13,7 @@ const base = 'http://127.0.0.1:8009';
     await page.getByRole('button',{name:'Sign In',exact:true}).click();
     const rows=[];
     for (const width of [320,360,375,390,414,430,768,820,1024,1280,1366,1440,1920]) {
-      await page.setViewportSize({width,height:900}); await page.goto(base+'/admin/media'); await page.waitForLoadState('networkidle');
+      await page.setViewportSize({width,height:900}); await page.goto(base+'/admin/editor-images/select?picker=featured_media_id'); await page.waitForLoadState('networkidle');
       const metrics=await page.evaluate(()=>{const r=document.querySelector('.admin-table-wrap');const t=r.querySelector('table');r.scrollLeft=r.scrollWidth;return {documentWidth:document.documentElement.clientWidth,documentScroll:document.documentElement.scrollWidth,regionWidth:r.clientWidth,regionScroll:r.scrollWidth,tableWidth:t.getBoundingClientRect().width,actionsReachable:Math.abs(r.scrollWidth-r.clientWidth-r.scrollLeft)<2,keyboardReachable:r.tabIndex===0};});
       assert(metrics.documentScroll<=metrics.documentWidth); assert(metrics.actionsReachable); assert(metrics.keyboardReachable); assert(metrics.tableWidth>=740); rows.push({width,...metrics});
       if ([375,1440].includes(width)) {

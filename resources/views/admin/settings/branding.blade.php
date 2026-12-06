@@ -6,11 +6,11 @@
 <div class="admin-card p-4">
     <h1 class="h4 fw-bold mb-2">Branding</h1>
     <p class="small text-secondary mb-4">
-        Empty name falls back to the application name on the public site. Logo and favicon uploads are scheduled for the media phase.
+        Empty name falls back to the application name on the public site.
     </p>
 
     @if ($logoChoices === [] && $faviconChoices === [])
-    <p>No eligible public image is available. Upload and explicitly release an image in the Media Library first.</p>
+    <p>No eligible public image is available. Upload and explicitly release an image to use it here.</p>
     @endif
     @if ($logoHidden)
     <p class="mb-2">The saved logo is not a public image with cleared rights, so the site hides it.</p>

@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+**News Post Library** at `/admin/news-posts` lists saved news posts across draft and publication states. The existing headline, category, author, language, date and workflow filters apply to news posts. New manual posts and AI News Editor drafts use the news content type. The former News & Blog and Media Library screens are retired. Existing public Blog URLs and stored content retain their original lifecycle. Image selection, upload, private preview and rights review are available through the editor and settings tools.
+
 The dashboard displays up to five category names in CMS order under the category count. Users with category management access can open each editor or the complete category list from Overview.
 
 Phase 22.2 mounts AI News Editor over the existing article form and revision service. Local checks use the editorial fact analyzer and duplicate index. Provider operations use the existing queue, fixed endpoints, request reservations, encrypted payload and actor authorization. Saving a proposal creates a working revision, while publishing and scheduling still require editorial approval. Follow Us writes to the existing localized navigation records with settings authorization, audit and public-cache invalidation. [Implementation and test matrix](TESTING.md#phase-222-ai-news-editor-and-site-controls)

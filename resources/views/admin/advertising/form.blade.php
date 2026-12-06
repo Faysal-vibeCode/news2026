@@ -49,11 +49,11 @@
                 <div class="row g-2">
                     <label class="col-12 col-lg-6">Sponsor name<input class="form-control" name="sponsor" maxlength="100" value="{{ old('sponsor', $config['sponsor'] ?? '') }}"></label>
                     <label class="col-12 col-lg-6">Public HTTPS destination<input class="form-control" type="url" name="destination" maxlength="1000" value="{{ old('destination', $config['destination'] ?? '') }}"></label>
-                    <label class="col-12 col-lg-6">Media Library ID
+                    <label class="col-12 col-lg-6">Image ID
                         <input class="form-control" type="number" name="creative_media_id" min="1" value="{{ old('creative_media_id', $ad->creative_media_id) }}" aria-describedby="ad-creative-help">
                     </label>
                     <p class="small mb-0" id="ad-creative-help">{{ $creative ? $creative->original_filename.'. ' : '' }}Use a public, rights-cleared JPEG, PNG or WebP with alt text.
-                        @can('media.manage')<a href="{{ route('admin.media.index') }}">Open Media Library</a>@endcan
+                        @can('media.manage')<a href="{{ route('admin.media.create') }}" target="_blank" rel="noopener">Upload image</a>@endcan
                     </p>
                 </div>
             </fieldset>

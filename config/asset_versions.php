@@ -7,5 +7,5 @@ return [
     'css/app.css' => '50f22a55e61e361b',
     'js/app.js' => 'cff16b21ba2a185d',
     'css/news-editor.css' => '7818c49fefe5bdf1',
-    'js/news-editor.js' => '8f98f0b1c4f34e85',
+    'js/news-editor.js' => '9e085b071de9b2a3',
 ];

@@ -17,8 +17,7 @@
         <div>
             <label for="content-type">Content Type</label>
             <div class="news-editor-choice">
-                <input id="content-type" form="news-editor-form" name="content_type" class="form-control" list="content-types" value="{{ is_string(old('content_type')) ? old('content_type') : ($article->exists ? $fields['content_type'] : '') }}" placeholder="News / Blog / Approved type" maxlength="12" autocomplete="off">
-                <datalist id="content-types"><option value="news">News</option><option value="blog">Blog</option></datalist>
+                <input id="content-type" form="news-editor-form" name="content_type" class="form-control" value="{{ $article->exists ? $fields['content_type'] : 'news' }}" readonly>
             </div>
         </div>
         <div>

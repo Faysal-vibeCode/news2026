@@ -213,11 +213,11 @@ class Phase20SecurityTest extends TestCase
     public function test_redirect_target_and_adsense_transport_enforce_strict_authority_and_bounds(): void
     {
         config(['app.url' => 'http://127.0.0.1:8000']);
-        $this->assertSame('/admin/articles?page=2', RedirectTarget::safeAdminPath('/admin/articles?page=2'));
-        $this->assertSame('/admin', RedirectTarget::safeAdminPath('http://evil@127.0.0.1:8000/admin/articles'));
-        $this->assertSame('/admin', RedirectTarget::safeAdminPath('https://127.0.0.1:8000/admin/articles'));
-        $this->assertSame('/admin', RedirectTarget::safeAdminPath('http://127.0.0.1:9999/admin/articles'));
-        $this->assertSame('/admin', RedirectTarget::safeAdminPath('//127.0.0.1:8000/admin/articles'));
+        $this->assertSame('/admin/news-posts?page=2', RedirectTarget::safeAdminPath('/admin/news-posts?page=2'));
+        $this->assertSame('/admin', RedirectTarget::safeAdminPath('http://evil@127.0.0.1:8000/admin/news-posts'));
+        $this->assertSame('/admin', RedirectTarget::safeAdminPath('https://127.0.0.1:8000/admin/news-posts'));
+        $this->assertSame('/admin', RedirectTarget::safeAdminPath('http://127.0.0.1:9999/admin/news-posts'));
+        $this->assertSame('/admin', RedirectTarget::safeAdminPath('//127.0.0.1:8000/admin/news-posts'));
 
         // AdSense transport enforces bounded responses and disables redirects
         config([
@@ -340,7 +340,7 @@ class Phase20SecurityTest extends TestCase
         $this->assertGreaterThan(100, $protectedCount);
 
         // Unauthorized user probing nonexistent resource IDs must receive 403, not 404 existence oracle
-        foreach (['/admin/ai/providers/999999/edit', '/admin/pages/999999/edit', '/admin/ads/999999/edit', '/admin/media/999999/edit'] as $probe) {
+        foreach (['/admin/ai/providers/999999/edit', '/admin/pages/999999/edit', '/admin/ads/999999/edit', '/admin/editor-images/999999/edit'] as $probe) {
             $this->actingAs($articlesOnly)->get($probe)->assertForbidden();
         }
     }

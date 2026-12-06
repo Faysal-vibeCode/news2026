@@ -2,10 +2,9 @@
 $groups = [
     'Content Management' => [
         ['AI News Editor', 'admin.news-editor.create', 'admin.news-editor.*', 'articles.manage'],
-        ['News & Blog', 'admin.articles.index', 'admin.articles.*', 'viewAny', \App\Models\Article::class],
+        ['News Post Library', 'admin.articles.index', 'admin.articles.*', 'viewAny', \App\Models\Article::class],
         ['Categories', 'admin.categories.index', 'admin.categories.*', 'categories.manage'],
         ['Pages & Legal', 'admin.pages.index', 'admin.pages.*', 'pages.manage'],
-        ['Media Library', 'admin.media.index', 'admin.media.*', 'media.manage'],
     ],
     'Automation' => [
         ['Research', 'admin.research.index', 'admin.research.*', 'ai.manage'],

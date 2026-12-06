@@ -21,17 +21,24 @@ use Illuminate\Validation\Rule;
 
 class MediaController extends Controller
 {
-    public function index(Request $request, R2ConnectionService $connection)
+    public function picker(Request $request)
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:120'], 'mime' => ['nullable', Rule::in(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])], 'visibility' => ['nullable', Rule::in(['public', 'private'])], 'page' => ['nullable', 'integer', 'between:1,10000'], 'picker' => ['nullable', Rule::in(['featured_media_id', 'og_image_media_id', 'logo_media_id', 'favicon_media_id'])]]);
-        $picker = $filters['picker'] ?? null;
-        $media = Media::query()->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q->where('original_filename', 'like', '%'.addcslashes($term, '\\%_').'%')->orWhere('alt_text', 'like', '%'.addcslashes($term, '\\%_').'%')))
+        $formats = array_keys(MediaImageProcessor::FORMATS);
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'mime' => ['nullable', Rule::in($formats)],
+            'visibility' => ['nullable', Rule::in(['public', 'private'])],
+            'page' => ['nullable', 'integer', 'between:1,10000'],
+            'picker' => ['required', Rule::in(['featured_media_id', 'og_image_media_id', 'logo_media_id', 'favicon_media_id'])],
+        ]);
+        $picker = $filters['picker'];
+        $media = Media::query()->where('processing_status', 'ready')->whereIn('mime_type', $formats)
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($q) => $q->where('original_filename', 'like', '%'.addcslashes($term, '\\%_').'%')->orWhere('alt_text', 'like', '%'.addcslashes($term, '\\%_').'%')))
             ->when($filters['mime'] ?? null, fn ($q, $v) => $q->where('mime_type', $v))->when($filters['visibility'] ?? null, fn ($q, $v) => $q->where('visibility', $v))
-            ->when($picker, fn ($q) => $q->where('processing_status', 'ready'))
             ->when(in_array($picker, ['logo_media_id', 'favicon_media_id']), fn ($q) => $q->where('visibility', 'public')->where('rights_status', 'cleared'))
             ->orderByDesc('id')->paginate(15)->withQueryString();
 
-        return view('admin.media.index', compact('media', 'filters', 'picker') + ['storageStatus' => $connection->status()]);
+        return view('admin.media.picker', compact('media', 'filters', 'picker'));
     }
 
     public function create(MediaImageProcessor $images)
@@ -86,7 +93,7 @@ class MediaController extends Controller
             return back()->withErrors(['storage' => $error->category.': '.$error->getMessage()]);
         }
 
-        return $action === 'release' ? to_route('admin.media.edit', $media)->with('status', 'Media released to public delivery.') : to_route('admin.media.index')->with('status', 'Unused media objects and metadata deleted.');
+        return $action === 'release' ? to_route('admin.media.edit', $media)->with('status', 'Media released to public delivery.') : to_route('admin.dashboard')->with('status', 'Unused media objects and metadata deleted.');
     }
 
     public function preview(Media $media, MediaObjectStorage $objects)

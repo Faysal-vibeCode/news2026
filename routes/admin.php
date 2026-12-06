@@ -152,13 +152,19 @@ Route::prefix('admin')
                 Route::post('/runs/{run}/cancel', [AiEngineController::class, 'cancel'])->middleware('throttle:admin-sensitive')->name('runs.cancel');
             });
             Route::middleware('can:media.manage')->group(function (): void {
-                Route::get('/media/storage', [MediaController::class, 'storage'])->name('media.storage');
-                Route::post('/media/storage/verify', [MediaController::class, 'verify'])->middleware('throttle:admin-sensitive')->name('media.verify');
-                Route::post('/media/reconcile', [MediaController::class, 'reconcile'])->middleware('throttle:admin-sensitive')->name('media.reconcile');
-                Route::resource('media', MediaController::class)->parameters(['media' => 'media'])->only(['index', 'create', 'store', 'edit', 'update'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
-                Route::post('/media/{media}/replace', [MediaController::class, 'replace'])->middleware('throttle:cms-writes')->name('media.replace');
-                Route::post('/media/{media}/actions/{action}', [MediaController::class, 'action'])->whereIn('action', ['release', 'delete'])->middleware('throttle:admin-sensitive')->name('media.action');
-                Route::get('/media/{media}/preview', [MediaController::class, 'preview'])->name('media.preview');
+                Route::prefix('editor-images')->name('media.')->controller(MediaController::class)->group(function (): void {
+                    Route::get('/select', 'picker')->name('picker');
+                    Route::get('/create', 'create')->name('create');
+                    Route::post('/', 'store')->middleware('throttle:cms-writes')->name('store');
+                    Route::get('/storage', 'storage')->name('storage');
+                    Route::post('/storage/verify', 'verify')->middleware('throttle:admin-sensitive')->name('verify');
+                    Route::post('/reconcile', 'reconcile')->middleware('throttle:admin-sensitive')->name('reconcile');
+                    Route::get('/{media}/edit', 'edit')->name('edit');
+                    Route::match(['put', 'patch'], '/{media}', 'update')->middleware('throttle:cms-writes')->name('update');
+                    Route::post('/{media}/replace', 'replace')->middleware('throttle:cms-writes')->name('replace');
+                    Route::post('/{media}/actions/{action}', 'action')->whereIn('action', ['release', 'delete'])->middleware('throttle:admin-sensitive')->name('action');
+                    Route::get('/{media}/preview', 'preview')->name('preview');
+                });
             });
             Route::prefix('news-editor')->name('news-editor.')->group(function (): void {
                 Route::get('/', [ArticleCmsController::class, 'create'])->name('create');
@@ -172,11 +178,12 @@ Route::prefix('admin')
                     Route::post('/runs/{run}/cancel', [NewsEditorController::class, 'cancel'])->middleware('throttle:cms-writes')->name('runs.cancel');
                 });
             });
-            Route::resource('articles', ArticleCmsController::class)->except(['show', 'destroy'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
-            Route::get('/articles/{article}/preview', [ArticleCmsController::class, 'preview'])->name('articles.preview');
-            Route::get('/articles/{article}/validation', [EditorialValidationController::class, 'show'])->name('articles.validation');
-            Route::post('/articles/{article}/validation/{action}', [EditorialValidationController::class, 'action'])->whereIn('action', ['analyze', 'assess', 'risk', 'advisory'])->middleware('throttle:admin-sensitive')->name('articles.validation.action');
-            Route::post('/articles/{article}/actions/{action}', [ArticleCmsController::class, 'action'])
+            Route::resource('news-posts', ArticleCmsController::class)->names('articles')->parameters(['news-posts' => 'article'])
+                ->except(['show', 'destroy'])->middlewareFor(['store', 'update'], 'throttle:cms-writes');
+            Route::get('/news-posts/{article}/preview', [ArticleCmsController::class, 'preview'])->name('articles.preview');
+            Route::get('/news-posts/{article}/validation', [EditorialValidationController::class, 'show'])->name('articles.validation');
+            Route::post('/news-posts/{article}/validation/{action}', [EditorialValidationController::class, 'action'])->whereIn('action', ['analyze', 'assess', 'risk', 'advisory'])->middleware('throttle:admin-sensitive')->name('articles.validation.action');
+            Route::post('/news-posts/{article}/actions/{action}', [ArticleCmsController::class, 'action'])
                 ->whereIn('action', ArticleCmsService::ACTIONS)->middleware('throttle:admin-sensitive')->name('articles.action');
             Route::middleware('can:categories.manage')->group(function (): void {
                 Route::post('/categories/reference-catalog', [CategoryCmsController::class, 'addReferenceCatalog'])

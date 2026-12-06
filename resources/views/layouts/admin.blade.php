@@ -76,8 +76,8 @@
         </div>
     </div>
     @can('media.manage')
-    <div class="modal fade" id="media-picker-modal" tabindex="-1" aria-labelledby="media-picker-title" aria-hidden="true" data-picker-url="{{ route('admin.media.index') }}">
-        <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="media-picker-title">Select Media</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel media selection"></button></div><div class="modal-body p-0"><iframe title="Media library selection" class="admin-picker-frame" src="about:blank"></iframe></div></div></div>
+    <div class="modal fade" id="media-picker-modal" tabindex="-1" aria-labelledby="media-picker-title" aria-hidden="true" data-picker-url="{{ route('admin.media.picker') }}">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="media-picker-title">Select Image</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancel image selection"></button></div><div class="modal-body p-0"><iframe title="Image selection" class="admin-picker-frame" src="about:blank"></iframe></div></div></div>
     </div>
     @endcan
 </body>

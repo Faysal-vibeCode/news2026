@@ -14,7 +14,7 @@
     @forelse ($pages as $row)<tr><td>{{ collect($row->currentRevision?->config_snapshot_json['translations'] ?? [])->first()['title'] ?? ($row->translations->first()?->title ?: $row->route_key) }}<br><small>{{ $row->route_key }}{{ $row->is_system_mandatory ? ' · Mandatory' : '' }}</small></td><td>{{ $row->page_group }}</td><td>{{ $row->status->value }} / {{ $row->currentRevision?->config_snapshot_json['status'] ?? $row->status->value }}</td><td>
         @if ($row->page_group !== 'system_template' || in_array($row->route_key, \App\Services\PageCmsService::EDITABLE_SYSTEM))<a class="btn btn-sm btn-outline-dark" href="{{ route('admin.pages.edit', $row) }}">Edit</a>
         @elseif ($row->route_key === 'category') @can('categories.manage')<a href="{{ route('admin.categories.index') }}">Category editor</a>@endcan
-        @elseif (in_array($row->route_key, ['news.detail', 'blog.detail'])) @can('viewAny', \App\Models\Article::class)<a href="{{ route('admin.articles.index') }}">Article editor</a>@endcan
+        @elseif ($row->route_key === 'news.detail') @can('viewAny', \App\Models\Article::class)<a href="{{ route('admin.articles.index') }}">News Post Library</a>@endcan
         @elseif ($row->route_key === 'rss')<a href="{{ route('seo.feed') }}">View generated RSS feed</a>@endif
     </td></tr>@empty<tr><td colspan="4">No pages match these filters.</td></tr>@endforelse
     </tbody></table></div>{{ $pages->links('pagination::bootstrap-5') }}

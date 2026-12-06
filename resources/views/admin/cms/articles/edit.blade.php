@@ -36,10 +36,6 @@ if ($article->exists && ! $article->published_at) $available[] = 'delete';
             @else
                 <div class="col-12 col-lg-6"><label for="article-locale" class="form-label">Language</label><select id="article-locale" name="locale" class="form-select">@foreach ($locales as $language)<option value="{{ $language->code }}" @selected(old('locale', $locale) === $language->code)>{{ $language->native_name }}</option>@endforeach</select></div>
             @endif
-            <div class="col-12 col-lg-6">
-                <label for="content-type" class="form-label">Content type</label>
-                    <select id="content-type" name="content_type" class="form-select">@foreach (['news' => 'News', 'blog' => 'Blog'] as $value => $label)<option value="{{ $value }}" @selected(old('content_type', $fields['content_type'] ?? 'news') === $value)>{{ $label }}</option>@endforeach</select>
-            </div>
         </div>
         <x-cms.field name="headline" label="Headline" :value="$fields['headline'] ?? ''" :required="true" max="255" />
         <x-cms.field name="slug" label="URL slug" :value="$fields['slug'] ?? ''" max="180" help="Leave blank to generate from the headline. Published URLs stay fixed." />

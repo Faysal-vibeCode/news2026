@@ -89,8 +89,8 @@ class MediaLibraryTest extends TestCase
         $this->assertSame('LOCAL TEST ONLY', app(R2ConnectionService::class)->status()['status']);
         config(['media.allow_local_test_storage' => false]);
         $this->assertSame('NOT CONFIGURED', app(R2ConnectionService::class)->status()['status']);
-        $this->post('/admin/media/storage/verify', ['confirm' => 'yes'])->assertSessionHasErrors('storage');
-        $this->get('/admin/media/storage')->assertOk()->assertSee('NOT CONFIGURED');
+        $this->post('/admin/editor-images/storage/verify', ['confirm' => 'yes'])->assertSessionHasErrors('storage');
+        $this->get('/admin/editor-images/storage')->assertOk()->assertSee('NOT CONFIGURED');
         $this->assertSame(0, Media::count());
     }
 
@@ -98,7 +98,7 @@ class MediaLibraryTest extends TestCase
     {
         $file = $this->image();
         $data = $this->data();
-        $this->post('/admin/media', $data + ['file' => $file])->assertSessionHasNoErrors()->assertRedirect();
+        $this->post('/admin/editor-images', $data + ['file' => $file])->assertSessionHasNoErrors()->assertRedirect();
         $media = Media::firstOrFail();
         $this->assertSame('private', $media->visibility->value);
         $this->assertNull(PublicMediaPresenter::publicUrl($media));
@@ -109,10 +109,10 @@ class MediaLibraryTest extends TestCase
             $this->assertSame($variant['checksum'], hash('sha256', $bytes));
             $this->assertSame([$variant['width'], $variant['height']], array_slice(getimagesizefromstring($bytes), 0, 2));
         }
-        $this->post('/admin/media', $data + ['file' => $file])->assertSessionHasNoErrors();
+        $this->post('/admin/editor-images', $data + ['file' => $file])->assertSessionHasNoErrors();
         $this->assertSame(1, Media::count());
         $this->assertSame(0, count(Storage::disk('r2_public')->allFiles()));
-        $this->get('/admin/media/'.$media->id.'/preview')->assertOk()->assertHeader('Content-Type', 'image/jpeg')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get('/admin/editor-images/'.$media->id.'/preview')->assertOk()->assertHeader('Content-Type', 'image/jpeg')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
     public function test_actual_jpeg_png_webp_avif_roundtrips_preserve_aspect_and_transparency(): void
@@ -155,11 +155,11 @@ class MediaLibraryTest extends TestCase
         $image = $this->image();
         $jpeg = file_get_contents($image->getRealPath());
         foreach ([['attack.php.jpg', $jpeg], ['fake.png', $jpeg], ['malicious.svg', '<svg onload="evil()"/>'], ['bad.jpg', 'not an image']] as [$name,$bytes]) {
-            $this->post('/admin/media', $this->data() + ['file' => UploadedFile::fake()->createWithContent($name, $bytes)])->assertSessionHasErrors('file');
+            $this->post('/admin/editor-images', $this->data() + ['file' => UploadedFile::fake()->createWithContent($name, $bytes)])->assertSessionHasErrors('file');
         }
-        $this->post('/admin/media', $this->data() + ['file' => UploadedFile::fake()->create('huge.jpg', 3000, 'image/jpeg')])->assertSessionHasErrors('file');
+        $this->post('/admin/editor-images', $this->data() + ['file' => UploadedFile::fake()->create('huge.jpg', 3000, 'image/jpeg')])->assertSessionHasErrors('file');
         config(['media.max_pixels' => 100]);
-        $this->post('/admin/media', $this->data() + ['file' => $this->image('jpg', 20, 20)])->assertSessionHasErrors('file');
+        $this->post('/admin/editor-images', $this->data() + ['file' => $this->image('jpg', 20, 20)])->assertSessionHasErrors('file');
         $this->assertSame(0, Media::count());
         $this->assertSame([], Storage::disk('r2')->allFiles());
     }
@@ -167,10 +167,10 @@ class MediaLibraryTest extends TestCase
     public function test_public_release_requires_rights_and_uses_public_derivatives_only(): void
     {
         $media = app(MediaLibraryService::class)->upload($this->image(), $this->data(['rights_status' => 'pending']), $this->owner);
-        $this->post('/admin/media/'.$media->id.'/actions/release', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('rights_status');
-        $this->put('/admin/media/'.$media->id, $this->data(['version' => $media->lock_version]))->assertSessionHasNoErrors();
+        $this->post('/admin/editor-images/'.$media->id.'/actions/release', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('rights_status');
+        $this->put('/admin/editor-images/'.$media->id, $this->data(['version' => $media->lock_version]))->assertSessionHasNoErrors();
         $media->refresh();
-        $this->post('/admin/media/'.$media->id.'/actions/release', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasNoErrors();
+        $this->post('/admin/editor-images/'.$media->id.'/actions/release', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasNoErrors();
         $media->refresh();
         $set = PublicMediaPresenter::imageSet($media);
         $this->assertStringContainsString('/storage/qa-public/media/', $set['url']);
@@ -181,7 +181,7 @@ class MediaLibraryTest extends TestCase
             $this->assertSame('r2_public', $variant['disk']);
             Storage::disk('r2_public')->assertExists($variant['key']);
         }
-        $this->put('/admin/media/'.$media->id, ['version' => $media->lock_version, 'rights_status' => 'restricted', 'alt_text' => ''])->assertSessionHasErrors('rights_status');
+        $this->put('/admin/editor-images/'.$media->id, ['version' => $media->lock_version, 'rights_status' => 'restricted', 'alt_text' => ''])->assertSessionHasErrors('rights_status');
     }
 
     public function test_replacement_versions_urls_preserves_old_objects_and_rejects_stale_edits(): void
@@ -190,12 +190,12 @@ class MediaLibraryTest extends TestCase
         $oldUrl = PublicMediaPresenter::publicUrl($media);
         $oldKey = $media->storage_key;
         $oldVersion = $media->lock_version;
-        $this->post('/admin/media/'.$media->id.'/replace', ['file' => $this->image('png', 500, 300), 'version' => $oldVersion, 'rights_status' => 'cleared'])->assertSessionHasNoErrors();
+        $this->post('/admin/editor-images/'.$media->id.'/replace', ['file' => $this->image('png', 500, 300), 'version' => $oldVersion, 'rights_status' => 'cleared'])->assertSessionHasNoErrors();
         $media->refresh();
         $this->assertNotSame($oldUrl, PublicMediaPresenter::publicUrl($media));
         Storage::disk('r2')->assertExists($oldKey);
         $this->assertNotEmpty($media->retired_objects_json);
-        $this->putJson('/admin/media/'.$media->id, ['version' => $oldVersion, 'rights_status' => 'cleared', 'alt_text' => 'Stale'])->assertConflict();
+        $this->putJson('/admin/editor-images/'.$media->id, ['version' => $oldVersion, 'rights_status' => 'cleared', 'alt_text' => 'Stale'])->assertConflict();
     }
 
     public function test_database_failure_compensates_known_new_objects(): void
@@ -240,7 +240,7 @@ class MediaLibraryTest extends TestCase
         $storage = \Mockery::mock(MediaObjectStorage::class)->makePartial();
         $storage->shouldReceive('write')->andThrow(new MediaStorageException('UPLOAD FAILED'));
         $this->app->instance(MediaObjectStorage::class, $storage);
-        $this->post('/admin/media/'.$media->id.'/replace', ['file' => $this->image(), 'version' => $media->lock_version, 'rights_status' => 'cleared'])->assertSessionHasErrors('storage');
+        $this->post('/admin/editor-images/'.$media->id.'/replace', ['file' => $this->image(), 'version' => $media->lock_version, 'rights_status' => 'cleared'])->assertSessionHasErrors('storage');
         $this->assertSame($old, $media->refresh()->storage_key);
         Storage::disk('r2')->assertExists($old);
     }
@@ -249,12 +249,12 @@ class MediaLibraryTest extends TestCase
     {
         $media = $this->publicMedia();
         Setting::create(['key' => 'site.logo_media_id', 'group' => 'content', 'value_type' => 'media_id', 'value' => (string) $media->id, 'scope_key' => 'global']);
-        $this->post('/admin/media/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('media');
+        $this->post('/admin/editor-images/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('media');
         Setting::where('key', 'site.logo_media_id')->delete();
         $article = Article::factory()->create();
         ArticleRevision::factory()->create(['article_id' => $article->id, 'snapshot_json' => ['article' => ['featured_media_id' => (string) $media->id]]]);
         $this->assertNotEmpty(app(MediaUsageService::class)->references($media));
-        $this->post('/admin/media/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('media');
+        $this->post('/admin/editor-images/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('media');
         Storage::disk('r2')->assertExists($media->storage_key);
     }
 
@@ -265,10 +265,10 @@ class MediaLibraryTest extends TestCase
         $storage = \Mockery::mock(MediaObjectStorage::class)->makePartial();
         $storage->shouldReceive('delete')->once()->andThrow(new MediaStorageException('DELETE FAILED'));
         $this->app->instance(MediaObjectStorage::class, $storage);
-        $this->post('/admin/media/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('storage');
+        $this->post('/admin/editor-images/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('storage');
         $this->assertSame('delete_failed', $media->refresh()->processing_status);
         $this->app->instance(MediaObjectStorage::class, new MediaObjectStorage);
-        $this->post('/admin/media/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasNoErrors();
+        $this->post('/admin/editor-images/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasNoErrors();
         $this->assertNull($media->fresh());
         foreach ($objects as $object) {
             Storage::disk($object['disk'])->assertMissing($object['key']);
@@ -278,21 +278,25 @@ class MediaLibraryTest extends TestCase
     public function test_private_preview_permissions_input_allowlists_and_picker_markup(): void
     {
         $media = $this->upload();
-        foreach (['/admin/media', '/admin/media/create', '/admin/media/'.$media->id.'/edit', '/admin/media?picker=featured_media_id', '/admin/media/storage'] as $url) {
+        foreach (['/admin/editor-images/create', '/admin/editor-images/'.$media->id.'/edit', '/admin/editor-images/select?picker=featured_media_id', '/admin/editor-images/storage'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('href="#"', false);
         }
-        $this->get('/admin/media?picker=featured_media_id')->assertSee('data-media-select="'.$media->id.'"', false);
-        $this->put('/admin/media/'.$media->id, ['version' => $media->lock_version, 'alt_text' => '<script>evil()</script>', 'rights_status' => 'cleared', 'storage_key' => '../../secret'])->assertSessionHasErrors(['alt_text', 'storage_key']);
-        $this->getJson('/admin/media?mime=executable')->assertUnprocessable();
+        $this->get('/admin/media/create')->assertNotFound();
+        $this->get('/admin/media/'.$media->id.'/preview')->assertNotFound();
+        $this->get('/admin/editor-images')->assertMethodNotAllowed();
+        $this->get('/admin/editor-images/select?picker=featured_media_id')->assertSee('data-media-select="'.$media->id.'"', false);
+        $this->put('/admin/editor-images/'.$media->id, ['version' => $media->lock_version, 'alt_text' => '<script>evil()</script>', 'rights_status' => 'cleared', 'storage_key' => '../../secret'])->assertSessionHasErrors(['alt_text', 'storage_key']);
+        $this->getJson('/admin/editor-images/select')->assertUnprocessable()->assertJsonValidationErrors('picker');
+        $this->getJson('/admin/editor-images/select?picker=featured_media_id&mime=executable')->assertUnprocessable();
         $other = User::factory()->create();
         $editor = Role::where('key', 'editor')->firstOrFail();
         $editor->permissions()->attach(Permission::where('key', 'articles.manage')->firstOrFail());
         $other->roles()->attach($editor);
         $this->flushSession();
         $this->actingAs($other)->withSession(['password_hash_web' => $other->getAuthPassword()]);
-        $this->getJson('/admin/media/'.$media->id.'/preview')->assertForbidden();
-        $this->getJson('/admin/media')->assertForbidden();
-        $this->postJson('/admin/media', [])->assertForbidden();
+        $this->getJson('/admin/editor-images/'.$media->id.'/preview')->assertForbidden();
+        $this->getJson('/admin/editor-images/select?picker=featured_media_id')->assertForbidden();
+        $this->postJson('/admin/editor-images', [])->assertForbidden();
         $this->assertFalse(app(MediaObjectStorage::class)->safeKey('../../private.php'));
         $this->assertFalse(app(MediaObjectStorage::class)->safeKey('media/a/evil.svg'));
     }
@@ -301,7 +305,7 @@ class MediaLibraryTest extends TestCase
     {
         $media = $this->upload();
         Storage::disk('r2')->delete($media->storage_key);
-        $this->post('/admin/media/reconcile', ['after' => 0])->assertSessionHas('reconciliation')->assertRedirect();
+        $this->post('/admin/editor-images/reconcile', ['after' => 0])->assertSessionHas('reconciliation')->assertRedirect();
         $this->assertNotNull($media->fresh());
         $this->assertNotEmpty(session('reconciliation'));
     }
@@ -333,7 +337,7 @@ class MediaLibraryTest extends TestCase
         $types = array_column(app(MediaUsageService::class)->references($media), 'type');
         $this->assertContains('PageRevision', $types);
         $this->assertContains('PageSection', $types);
-        $this->post('/admin/media/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('media');
+        $this->post('/admin/editor-images/'.$media->id.'/actions/delete', ['version' => $media->lock_version, 'confirm' => 'yes'])->assertSessionHasErrors('media');
         $file = collect($media->variants_json['files'])->first(fn ($file) => $file['width'] === $media->width && $file['format'] === $media->variants_json['fallback']);
         Storage::disk($file['disk'])->delete($file['key']);
         $this->put('/admin/settings/branding', ['logo_media_id' => $media->id])->assertSessionHasErrors('featured_media_id');

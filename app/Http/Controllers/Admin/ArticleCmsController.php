@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ArticleContentType;
 use App\Enums\ArticleStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
@@ -38,7 +39,6 @@ class ArticleCmsController extends Controller
             'q' => ['nullable', 'string', 'max:120'],
             'status' => ['nullable', Rule::enum(ArticleStatus::class)],
             'verification' => ['nullable', Rule::enum(VerificationStatus::class)],
-            'type' => ['nullable', Rule::in(['news', 'blog'])],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'author_id' => ['nullable', 'integer', 'exists:users,id'],
             'locale' => ['nullable', 'string', CmsContent::localeRule()],
@@ -48,6 +48,7 @@ class ArticleCmsController extends Controller
         ]);
         $locales = CmsContent::locales();
         $articles = Article::with(['translations', 'category', 'author', 'currentRevision'])
+            ->where('content_type', ArticleContentType::News)
             ->when($filters['q'] ?? null, function ($q, $term) use ($locales): void {
                 $pattern = '%'.addcslashes($term, '\\%_').'%';
                 $q->where(function ($match) use ($pattern, $locales): void {
@@ -63,14 +64,15 @@ class ArticleCmsController extends Controller
             })
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where(fn ($q) => $q->where('status', $v)->orWhereHas('currentRevision', fn ($r) => $r->where('snapshot_json->status', $v))))
             ->when($filters['verification'] ?? null, fn ($q, $v) => $q->where(fn ($q) => $q->where('verification_status', $v)->orWhereHas('currentRevision', fn ($r) => $r->where('snapshot_json->verification_status', $v))))
-            ->when($filters['type'] ?? null, fn ($q, $v) => $q->where('content_type', $v))
             ->when($filters['category_id'] ?? null, fn ($q, $v) => $q->where('category_id', $v))
             ->when($filters['author_id'] ?? null, fn ($q, $v) => $q->where('author_id', $v))
-            ->when($filters['locale'] ?? null, fn ($q, $v) => $q->whereHas('translations', fn ($t) => $t->where('locale', $v)))
+            ->when($filters['locale'] ?? null, fn ($q, $locale) => $q->where(fn ($match) => $match
+                ->whereHas('translations', fn ($translation) => $translation->where('locale', $locale))
+                ->orWhereHas('currentRevision', fn ($revision) => $revision->whereNotNull('snapshot_json->translations->'.$locale.'->headline'))))
             ->when($filters['date'] ?? null, fn ($q, $v) => $q->whereDate('published_at', $v))
             ->orderByDesc($filters['sort'] ?? 'updated_at')->orderByDesc('id')->paginate(15)->withQueryString();
 
-        return view('admin.cms.articles.index', compact('articles', 'filters', 'locales') + ['categories' => Category::orderBy('sort_order')->get()]);
+        return view('admin.cms.articles.library', compact('articles', 'filters', 'locales') + ['categories' => Category::orderBy('sort_order')->get()]);
     }
 
     public function create(Request $request, ArticleCmsService $cms)

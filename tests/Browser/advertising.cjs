@@ -103,7 +103,7 @@ async function create(page, placement, slot, provider = 'direct') {
     if (provider === 'direct') {
         await page.getByLabel('Sponsor name', {exact: true}).fill('Synthetic sponsor ' + slot);
         await page.getByLabel('Public HTTPS destination', {exact: true}).fill('https://example.com/qa-sponsor');
-        await page.getByLabel('Media Library ID', {exact: true}).fill(String(state.creatives[slot]));
+        await page.getByLabel('Image ID', {exact: true}).fill(String(state.creatives[slot]));
     } else {
         await page.getByLabel('AdSense unit ID', {exact: true}).fill(slot === 'google-bottom' ? '2345678901' : '1234567890');
         await page.getByLabel('Priority', {exact: true}).fill('20');

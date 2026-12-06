@@ -87,7 +87,7 @@ class NewsCmsTest extends TestCase
     {
         $article = $this->draft();
         $page = app(PageCmsService::class)->save(null, $this->pagePayload(), $this->owner);
-        foreach (['/admin/articles', '/admin/articles/create', '/admin/articles/'.$article->id.'/edit', '/admin/categories', '/admin/categories/create', '/admin/categories/'.$this->category->id.'/edit', '/admin/pages', '/admin/pages/create', '/admin/pages/'.$page->id.'/edit'] as $url) {
+        foreach (['/admin/news-posts', '/admin/news-posts/create', '/admin/news-posts/'.$article->id.'/edit', '/admin/categories', '/admin/categories/create', '/admin/categories/'.$this->category->id.'/edit', '/admin/pages', '/admin/pages/create', '/admin/pages/'.$page->id.'/edit'] as $url) {
             $response = $this->get($url)->assertOk()->assertDontSee('href="#"', false);
             $this->assertSame(1, substr_count($response->getContent(), '<h1'));
             $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
@@ -96,21 +96,21 @@ class NewsCmsTest extends TestCase
 
     public function test_draft_save_allows_incomplete_body_but_never_exposes_it_publicly(): void
     {
-        $this->post('/admin/articles', $this->payload(['body' => '', 'sources' => [], 'featured_media_id' => null]))->assertSessionHasNoErrors()->assertRedirect();
+        $this->post('/admin/news-posts', $this->payload(['body' => '', 'sources' => [], 'featured_media_id' => null]))->assertSessionHasNoErrors()->assertRedirect();
         $article = Article::firstOrFail();
         $this->assertSame(ArticleStatus::Draft, $article->status);
         $this->get('/news/synthetic-cms-editorial-fixture')->assertNotFound();
         foreach (['/', '/all-news', '/latest-news', '/stories', '/search?q=Editorial'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('[SYNTHETIC CMS] Editorial fixture');
         }
-        $this->post('/admin/articles/'.$article->id.'/actions/submit', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('body');
+        $this->post('/admin/news-posts/'.$article->id.'/actions/submit', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('body');
     }
 
     public function test_real_manual_workflow_persists_outbox_sources_metadata_and_public_sections(): void
     {
         $article = $this->draft(['seo_title' => 'Synthetic SEO title', 'seo_description' => 'Synthetic description', 'og_title' => 'Synthetic share title', 'og_description' => 'Synthetic share description', 'canonical_url' => config('app.url').'/news/synthetic-cms-editorial-fixture']);
         foreach (['submit', 'verify', 'approve', 'publish'] as $action) {
-            $this->post('/admin/articles/'.$article->id.'/actions/'.$action, ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes', 'notes' => 'Synthetic review fixture.'])->assertSessionHasNoErrors()->assertRedirect();
+            $this->post('/admin/news-posts/'.$article->id.'/actions/'.$action, ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes', 'notes' => 'Synthetic review fixture.'])->assertSessionHasNoErrors()->assertRedirect();
         }
         $article->refresh();
         $this->assertSame(ArticleStatus::Published, $article->status);
@@ -126,8 +126,8 @@ class NewsCmsTest extends TestCase
     public function test_unapproved_publication_invalid_transitions_and_privileged_fields_are_rejected(): void
     {
         $article = $this->draft();
-        $this->post('/admin/articles/'.$article->id.'/actions/publish', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('status');
-        $this->post('/admin/articles', $this->payload(['status' => 'published', 'verification_status' => 'verified', 'published_at' => now()->toAtomString()]))->assertSessionHasErrors(['status', 'verification_status', 'published_at']);
+        $this->post('/admin/news-posts/'.$article->id.'/actions/publish', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('status');
+        $this->post('/admin/news-posts', $this->payload(['status' => 'published', 'verification_status' => 'verified', 'published_at' => now()->toAtomString()]))->assertSessionHasErrors(['status', 'verification_status', 'published_at']);
         $this->assertSame(1, Article::count());
         $this->assertSame(0, PublicationEvent::count());
         $this->assertSame(ArticleStatus::Draft, $article->refresh()->status);
@@ -141,14 +141,14 @@ class NewsCmsTest extends TestCase
         $drafter = User::factory()->create();
         $drafter->roles()->attach($role);
         $this->flushSession();
-        $this->actingAs($drafter)->get('/admin/articles')->assertOk();
+        $this->actingAs($drafter)->get('/admin/news-posts')->assertOk();
         $this->get('/admin/categories')->assertOk();
         $this->get('/admin/pages')->assertForbidden();
-        $this->post('/admin/articles/'.$article->id.'/actions/publish', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertForbidden();
-        $this->get('/admin/articles/'.$article->id.'/preview')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->post('/admin/news-posts/'.$article->id.'/actions/publish', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertForbidden();
+        $this->get('/admin/news-posts/'.$article->id.'/preview')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $role->permissions()->detach();
-        $this->get('/admin/articles')->assertRedirect('/admin/login');
-        $this->get('/admin/articles/'.$article->id.'/preview')->assertRedirect('/admin/login');
+        $this->get('/admin/news-posts')->assertRedirect('/admin/login');
+        $this->get('/admin/news-posts/'.$article->id.'/preview')->assertRedirect('/admin/login');
     }
 
     public function test_verification_requires_evidence_notes_and_cleared_media(): void
@@ -157,9 +157,9 @@ class NewsCmsTest extends TestCase
         $payload['sources'][0]['evidence_excerpt'] = '';
         $article = $this->draft($payload);
         $this->act($article, 'submit');
-        $this->post('/admin/articles/'.$article->id.'/actions/verify', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes', 'notes' => 'Synthetic'])->assertSessionHasErrors('sources');
+        $this->post('/admin/news-posts/'.$article->id.'/actions/verify', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes', 'notes' => 'Synthetic'])->assertSessionHasErrors('sources');
         $this->image->update(['rights_status' => 'pending']);
-        $this->post('/admin/articles', $this->payload(['slug' => 'other']))->assertSessionHasErrors('featured_media_id');
+        $this->post('/admin/news-posts', $this->payload(['slug' => 'other']))->assertSessionHasErrors('featured_media_id');
         $this->assertSame(0, PublicationEvent::count());
     }
 
@@ -177,7 +177,7 @@ class NewsCmsTest extends TestCase
         $this->assertStringContainsString('href="https://example.test/path?a=1&amp;b=2"', $safe);
         $article = $this->draft(['body' => '<p onclick=evil()>Synthetic safe text</p><script>alert(1)</script>']);
         $this->assertSame('<p>Synthetic safe text</p>', $article->translations->first()->body);
-        $this->get('/admin/articles/'.$article->id.'/preview')->assertOk()->assertSee('<p>Synthetic safe text</p>', false)->assertDontSee('onclick=evil', false)->assertDontSee('application/ld+json', false);
+        $this->get('/admin/news-posts/'.$article->id.'/preview')->assertOk()->assertSee('<p>Synthetic safe text</p>', false)->assertDontSee('onclick=evil', false)->assertDontSee('application/ld+json', false);
     }
 
     public function test_stale_revisions_duplicate_slugs_and_editing_approved_copy_are_safe(): void
@@ -185,12 +185,12 @@ class NewsCmsTest extends TestCase
         $article = $this->draft();
         $original = $article->current_revision_id;
         $this->act($article, 'submit');
-        $this->putJson('/admin/articles/'.$article->id, $this->payload(['revision_id' => $original]))->assertConflict();
+        $this->putJson('/admin/news-posts/'.$article->id, $this->payload(['revision_id' => $original]))->assertConflict();
         $this->act($article, 'verify');
         $this->act($article, 'approve');
-        $this->put('/admin/articles/'.$article->id, $this->payload(['revision_id' => $article->refresh()->current_revision_id, 'headline' => 'Synthetic revised headline']))->assertSessionHasNoErrors();
+        $this->put('/admin/news-posts/'.$article->id, $this->payload(['revision_id' => $article->refresh()->current_revision_id, 'headline' => 'Synthetic revised headline']))->assertSessionHasNoErrors();
         $this->assertSame('draft', app(ArticleCmsService::class)->workingCopy($article->refresh())['status']);
-        $this->post('/admin/articles', $this->payload())->assertSessionHasErrors('slug');
+        $this->post('/admin/news-posts', $this->payload())->assertSessionHasErrors('slug');
         $this->assertSame(1, Article::count());
     }
 
@@ -205,9 +205,9 @@ class NewsCmsTest extends TestCase
         $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('synthetic-cms-editorial-fixture', false)
             ->assertSee('<news:publication_date>'.$newsDate.'</news:publication_date>', false);
         $payload = $this->payload(['revision_id' => $article->current_revision_id, 'headline' => '[SYNTHETIC CMS] Corrected fixture', 'correction_reason' => 'Synthetic significant correction test.']);
-        $this->put('/admin/articles/'.$article->id, $payload)->assertSessionHasNoErrors();
+        $this->put('/admin/news-posts/'.$article->id, $payload)->assertSessionHasNoErrors();
         $this->get('/news/synthetic-cms-editorial-fixture')->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
-        $this->get('/admin/articles/'.$article->id.'/preview')->assertSee('[SYNTHETIC CMS] Corrected fixture');
+        $this->get('/admin/news-posts/'.$article->id.'/preview')->assertSee('[SYNTHETIC CMS] Corrected fixture');
         $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('[SYNTHETIC CMS] Editorial fixture')->assertDontSee('[SYNTHETIC CMS] Corrected fixture');
         $article = $this->publish($article->refresh());
         $this->assertSame($publishedAt, $article->published_at->toISOString());
@@ -216,7 +216,7 @@ class NewsCmsTest extends TestCase
         $this->get('/news/synthetic-cms-editorial-fixture')->assertSee('[SYNTHETIC CMS] Corrected fixture')->assertSee('Synthetic significant correction test.');
         $this->get('/news-sitemap-1.xml')->assertOk()->assertSee('[SYNTHETIC CMS] Corrected fixture')
             ->assertSee('<news:publication_date>'.$newsDate.'</news:publication_date>', false);
-        $this->put('/admin/articles/'.$article->id, array_replace($payload, ['revision_id' => $article->current_revision_id, 'slug' => 'changed-url']))->assertSessionHasErrors('slug');
+        $this->put('/admin/news-posts/'.$article->id, array_replace($payload, ['revision_id' => $article->current_revision_id, 'slug' => 'changed-url']))->assertSessionHasErrors('slug');
         $this->assertGreaterThan(8, $article->revisions()->count());
         $this->act($article, 'withdraw');
         $this->get('/news-sitemap-1.xml')->assertOk()->assertDontSee('synthetic-cms-editorial-fixture', false);
@@ -231,7 +231,7 @@ class NewsCmsTest extends TestCase
         foreach (['/', '/all-news', '/stories', '/search?q=Editorial'] as $url) {
             $this->get($url)->assertDontSee('[SYNTHETIC CMS] Editorial fixture');
         }
-        $this->post('/admin/articles/'.$article->id.'/actions/delete', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes'])->assertForbidden();
+        $this->post('/admin/news-posts/'.$article->id.'/actions/delete', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes'])->assertForbidden();
         $this->assertSame(1, PublicationEvent::count());
         $this->assertGreaterThan(0, $article->revisions()->count());
     }
@@ -244,7 +244,7 @@ class NewsCmsTest extends TestCase
         }
         $this->act($article, 'schedule', ['scheduled_at' => now()->addHour()->toAtomString()]);
         $this->get('/news/synthetic-cms-editorial-fixture')->assertNotFound();
-        $this->post('/admin/articles/'.$article->id.'/actions/publish', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('scheduled_at');
+        $this->post('/admin/news-posts/'.$article->id.'/actions/publish', ['revision_id' => $article->refresh()->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('scheduled_at');
         $this->act($article, 'cancel-schedule');
         $this->assertNull($article->refresh()->scheduled_at);
         $this->act($article, 'publish');
@@ -357,13 +357,22 @@ class NewsCmsTest extends TestCase
     public function test_admin_search_filters_pagination_and_input_bounds_are_real(): void
     {
         for ($i = 0; $i < 16; $i++) {
-            $this->draft(['slug' => 'synthetic-item-'.$i, 'headline' => 'Synthetic item '.$i, 'content_type' => $i % 2 ? 'blog' : 'news']);
+            $this->draft(['slug' => 'synthetic-item-'.$i, 'headline' => 'Synthetic item '.$i]);
         }
-        $this->get('/admin/articles?type=blog')->assertOk()->assertSee('Synthetic item 15')->assertDontSee('Synthetic item 14');
-        $this->get('/admin/articles?page=2')->assertOk()->assertSee('Synthetic item 0');
-        $this->get('/admin/articles?q=%25')->assertOk()->assertSee('No articles match');
-        $this->getJson('/admin/articles?sort=SQL%20INJECTION')->assertUnprocessable();
-        $this->getJson('/admin/articles?locale=zz')->assertUnprocessable();
+        $blog = $this->draft(['slug' => 'synthetic-legacy-blog', 'headline' => 'Synthetic legacy blog', 'content_type' => 'blog']);
+        $this->get('/admin/news-posts?type=blog')->assertOk()->assertSee('News Post Library')
+            ->assertSee('Synthetic item 15')->assertDontSee('Synthetic legacy blog');
+        $this->get('/admin/news-posts?page=2')->assertOk()->assertSee('Synthetic item 0');
+        $this->get('/admin/news-posts?locale=en&q=Synthetic+item+15')->assertOk()->assertSee('Synthetic item 15');
+        $this->get('/admin/news-posts?q=%25')->assertOk()->assertSee('No news posts match');
+        $this->getJson('/admin/news-posts?sort=SQL%20INJECTION')->assertUnprocessable();
+        $this->getJson('/admin/news-posts?locale=zz')->assertUnprocessable();
+        $this->postJson('/admin/news-posts', $this->payload(['content_type' => 'blog']))->assertUnprocessable()
+            ->assertJsonValidationErrors('content_type');
+        $this->assertDatabaseHas('articles', ['id' => $blog->id, 'content_type' => 'blog']);
+        $this->get('/admin/articles')->assertNotFound();
+        $this->get('/admin/articles/create')->assertNotFound();
+        $this->get('/admin/media')->assertNotFound();
         $this->getJson('/admin/categories?page=-1')->assertUnprocessable();
         $this->getJson('/admin/pages?status=invalid')->assertUnprocessable();
     }
@@ -388,13 +397,13 @@ class NewsCmsTest extends TestCase
 
     public function test_duplicate_generated_slugs_and_malformed_old_input_are_handled_safely(): void
     {
-        $this->post('/admin/articles', $this->payload(['slug' => '']))->assertSessionHasNoErrors();
-        $this->post('/admin/articles', $this->payload(['slug' => '']))->assertSessionHasNoErrors();
+        $this->post('/admin/news-posts', $this->payload(['slug' => '']))->assertSessionHasNoErrors();
+        $this->post('/admin/news-posts', $this->payload(['slug' => '']))->assertSessionHasNoErrors();
         $slugs = ArticleTranslation::pluck('slug')->all();
         $this->assertCount(2, array_unique($slugs));
-        $this->from('/admin/articles/create')->post('/admin/articles', $this->payload(['headline' => ['malformed'], 'locale' => ['malformed'], 'sources' => [['retrieved_at' => 'invalid-date']]]))->assertSessionHasErrors(['headline', 'locale']);
+        $this->from('/admin/news-posts/create')->post('/admin/news-posts', $this->payload(['headline' => ['malformed'], 'locale' => ['malformed'], 'sources' => [['retrieved_at' => 'invalid-date']]]))->assertSessionHasErrors(['headline', 'locale']);
         $this->withCookie(config('session.cookie'), session()->getId());
-        $rendered = $this->get('/admin/articles/create')->assertOk();
+        $rendered = $this->get('/admin/news-posts/create')->assertOk();
         $rendered->assertSee('The form could not be saved.');
         $this->from('/admin/pages/create')->post('/admin/pages', $this->pagePayload(['title' => ['invalid'], 'faq_items' => 'invalid']))->assertSessionHasErrors(['title', 'faq_items']);
         $this->get('/admin/pages/create')->assertOk();
@@ -407,7 +416,7 @@ class NewsCmsTest extends TestCase
         $article = $this->draft($payload);
         $this->assertSame('2026-01-02 12:00:00', $article->event_occurred_at->toDateTimeString());
         $this->assertSame('2026-01-02 11:00:00', $article->sources->first()->retrieved_at->toDateTimeString());
-        $this->post('/admin/articles/'.$article->id.'/actions/submit', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('body');
+        $this->post('/admin/news-posts/'.$article->id.'/actions/submit', ['revision_id' => $article->current_revision_id, 'confirm' => 'yes'])->assertSessionHasErrors('body');
         $this->assertSame(0, PublicationEvent::count());
     }
 }

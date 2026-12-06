@@ -347,8 +347,8 @@ class CoreBackendFoundationTest extends TestCase
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $this->getJson('/admin')->assertStatus(401);
         $this->get('/admin/pages')->assertRedirect('/admin/login');
-        $this->post('/admin/articles')->assertRedirect('/admin/login');
-        $this->getJson('/admin/articles')->assertUnauthorized();
+        $this->post('/admin/news-posts')->assertRedirect('/admin/login');
+        $this->getJson('/admin/news-posts')->assertUnauthorized();
         $this->getJson('/api/v1/admin/settings')
             ->assertStatus(404)
             ->assertHeader('X-Content-Type-Options', 'nosniff');

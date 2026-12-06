@@ -26,7 +26,7 @@ class EditorialLocaleAndDisclosureTest extends TestCase
         $page = Page::where('route_key', 'faq')->sole();
         $this->actingAs($owner);
 
-        foreach (['articles' => $article->id, 'categories' => $article->category_id, 'pages' => $page->id] as $section => $id) {
+        foreach (['news-posts' => $article->id, 'categories' => $article->category_id, 'pages' => $page->id] as $section => $id) {
             $this->get("/admin/{$section}/{$id}/edit?locale=bn")
                 ->assertOk()
                 ->assertSee('type="hidden" name="locale" value="bn"', false)

@@ -68,13 +68,13 @@ class NewsEditorWorkspaceTest extends TestCase
         });
     }
 
-    public function test_generates_a_blog_draft_once_and_rejects_invalid_evidence_model_and_token_reuse(): void
+    public function test_generates_a_news_draft_once_and_rejects_invalid_type_evidence_model_and_token_reuse(): void
     {
         $provider = $this->verified();
         $this->get(route('admin.news-editor.create'))->assertOk()->assertSee('Generate News');
         $data = $this->base($provider) + [
             'topic' => 'Harbor meeting',
-            'content_type' => 'blog',
+            'content_type' => 'news',
             'length' => 'brief',
             'custom_prompt' => 'Use a neutral opening.',
             'category_id' => (string) $this->category->id,
@@ -87,6 +87,7 @@ class NewsEditorWorkspaceTest extends TestCase
             'unresolved_claims' => [], 'meta_title' => 'Harbor meeting', 'meta_description' => 'The harbor board met.', 'editorial_notes' => ['Review the source.'],
         ];
         $url = route('admin.news-editor.operate', 'draft');
+        $this->postJson($url, array_replace($data, ['content_type' => 'blog']))->assertUnprocessable()->assertJsonValidationErrors('content_type');
         $this->postJson($url, array_replace($data, ['model' => 'unverified-model']))->assertUnprocessable()->assertJsonValidationErrors('model');
         $this->postJson($url, array_replace($data, ['sources' => [array_replace($this->source(), ['url' => 'https://127.0.0.1/wiki'])]]))->assertUnprocessable()->assertJsonValidationErrors('sources.0.url');
         $run = $this->postJson($url, $data)->assertOk()->assertJsonPath('status', 'completed')->json();
@@ -97,9 +98,10 @@ class NewsEditorWorkspaceTest extends TestCase
         $this->postJson($run['save_url'], [])->assertOk();
         $article = Article::where('author_id', $this->owner->id)->sole();
         $this->assertSame('draft', $article->status->value);
-        $this->assertSame('blog', $article->content_type->value);
+        $this->assertSame('news', $article->content_type->value);
         $this->assertTrue($article->is_ai_assisted);
-        $this->get(route('blog.show', $article->translations->first()->slug))->assertNotFound();
+        $this->get(route('news.show', $article->translations->first()->slug))->assertNotFound();
+        $this->get(route('admin.articles.index'))->assertOk()->assertSee('Harbor meeting');
 
         $previous = $this->owner;
         $this->owner = User::factory()->create();

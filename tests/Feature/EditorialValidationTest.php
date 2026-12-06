@@ -179,8 +179,8 @@ class EditorialValidationTest extends TestCase
         $this->assertContains('seo_description', array_column($check->report_json['claims'], 'field'));
         $this->rejects(fn () => $this->validation->guard($a, app(ArticleCmsService::class)->workingCopy($a)));
         $this->rejects(fn () => $this->validation->assess($a, $check->lock_version, [], [], 'Incomplete.', $this->owner));
-        $this->get('/admin/articles/'.$a->id.'/validation')->assertOk()->assertSee('Exact Revision Validation');
-        $this->post('/admin/articles/'.$a->id.'/validation/assess', ['revision_id' => $a->current_revision_id, 'version' => $check->lock_version, 'claims' => $this->assessments($check), 'notes' => 'Human inspected every segment.', 'confirm' => 'yes'])->assertSessionHasNoErrors()->assertRedirect();
+        $this->get('/admin/news-posts/'.$a->id.'/validation')->assertOk()->assertSee('Exact Revision Validation');
+        $this->post('/admin/news-posts/'.$a->id.'/validation/assess', ['revision_id' => $a->current_revision_id, 'version' => $check->lock_version, 'claims' => $this->assessments($check), 'notes' => 'Human inspected every segment.', 'confirm' => 'yes'])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame('reviewed', $check->refresh()->status);
         $this->validation->guard($a, app(ArticleCmsService::class)->workingCopy($a));
         $copy = app(ArticleCmsService::class)->workingCopy($a);
@@ -290,16 +290,16 @@ class EditorialValidationTest extends TestCase
     {
         $a = $this->article();
         $check = $this->validation->record($a, $this->owner);
-        $this->postJson('/admin/articles/'.$a->id.'/validation/analyze', ['revision_id' => $a->current_revision_id])->assertUnprocessable();
-        $this->postJson('/admin/articles/'.$a->id.'/validation/analyze', ['revision_id' => $a->current_revision_id + 1, 'confirm' => 'yes'])->assertConflict();
+        $this->postJson('/admin/news-posts/'.$a->id.'/validation/analyze', ['revision_id' => $a->current_revision_id])->assertUnprocessable();
+        $this->postJson('/admin/news-posts/'.$a->id.'/validation/analyze', ['revision_id' => $a->current_revision_id + 1, 'confirm' => 'yes'])->assertConflict();
         $other = User::factory()->create();
         $role = Role::create(['key' => 'editorial-denied', 'name' => 'No verification permission']);
         $role->permissions()->attach(Permission::where('key', 'media.manage')->first());
         $other->roles()->attach($role);
         $this->flushSession();
         $this->actingAs($other)->withSession(['password_hash_web' => $other->getAuthPassword()]);
-        $this->get('/admin/articles/'.$a->id.'/validation')->assertForbidden();
-        $this->postJson('/admin/articles/'.$a->id.'/validation/assess', ['revision_id' => $a->current_revision_id, 'version' => $check->lock_version, 'confirm' => 'yes'])->assertForbidden();
+        $this->get('/admin/news-posts/'.$a->id.'/validation')->assertForbidden();
+        $this->postJson('/admin/news-posts/'.$a->id.'/validation/assess', ['revision_id' => $a->current_revision_id, 'version' => $check->lock_version, 'confirm' => 'yes'])->assertForbidden();
     }
 
     public function test_controlled_evaluation_records_expected_observed_errors_and_unresolved_limits(): void

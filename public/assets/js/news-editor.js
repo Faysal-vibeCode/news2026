@@ -492,7 +492,7 @@
             image.src = data.result.preview_url;
             add(target, 'p', data.result.caption);
             const media = add(target, 'p');
-            link(media, 'View in Media Library', data.result.media_url);
+            link(media, 'Review image', data.result.media_url);
             button(target, 'Apply as Featured Image', () => {
                 const select = field('featured_media_id');
                 const id = String(data.result.media_id);

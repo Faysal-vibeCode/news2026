@@ -24,7 +24,7 @@
 <h2 class="h5">Advisory exact revision fact review</h2><p>No automatic factual approval. Revision #{{ $run->article_revision_id }}.</p>@foreach($run->result_json['reviews'] as $item)<p>{{ $item['claim_key'] }} · {{ $item['verdict'] }} · {{ $item['notes'] }}</p>@endforeach<a href="{{ route('admin.articles.validation',$run->article_id) }}">Human claim-level assessment</a>
 @elseif($run->task === 'models')<h2 class="h5">Returned model identifiers</h2><ul>@foreach($run->result_json['models'] as $model)<li>{{ $model }}</li>@endforeach</ul><p class="small">Availability listing does not verify text, structured-output or image capabilities.</p>
 @elseif ($run->task === 'image')
-<h2 class="h5">Private illustration</h2><a href="{{ route('admin.media.edit', $run->result_json['media_id']) }}">Open illustration in Media Library</a>
+<h2 class="h5">Private illustration</h2><a href="{{ route('admin.media.edit', $run->result_json['media_id']) }}">Review illustration</a>
 @elseif (isset($run->result_json['proposal']))
 <h2 class="h5">Editorial proposal</h2><dl>@foreach ($run->result_json['proposal'] as $field => $value)<dt>{{ str_replace('_', ' ', ucfirst($field)) }}</dt><dd class="text-break">{{ $value }}</dd>@endforeach</dl>
 @else<p>The selected model returned the required minimal JSON response. No news was generated.</p>

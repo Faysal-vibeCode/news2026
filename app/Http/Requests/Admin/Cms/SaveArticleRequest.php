@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Cms;
 
+use App\Enums\ArticleContentType;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Support\CmsContent;
@@ -21,8 +22,8 @@ class SaveArticleRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->boolean('workspace') && ! $this->filled('content_type')) {
-            $this->merge(['content_type' => 'news']);
+        if (! $this->filled('content_type')) {
+            $this->merge(['content_type' => $this->route('article')?->content_type->value ?? ArticleContentType::News->value]);
         } elseif (is_string($this->input('content_type'))) {
             $this->merge(['content_type' => strtolower($this->input('content_type'))]);
         }
@@ -55,7 +56,7 @@ class SaveArticleRequest extends FormRequest
             'body' => ['nullable', 'string', 'max:200000'],
             'author_id' => ['required', 'integer', Rule::exists('users', 'id')->where('status', 'active')],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
-            'content_type' => ['required', Rule::in(['news', 'blog'])],
+            'content_type' => ['required', Rule::in([$this->route('article')?->content_type->value ?? ArticleContentType::News->value])],
             'featured_media_id' => ['nullable', 'integer', 'exists:media,id'],
             'og_image_media_id' => ['nullable', 'integer', 'exists:media,id'],
             'is_featured' => ['required', 'boolean'],

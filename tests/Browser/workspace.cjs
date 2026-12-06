@@ -457,7 +457,7 @@ const record = (name) => { evidence.checks.push(name); process.stdout.write(name
         evidence.screenshots.push('08-reference-footer.png');
         record('Reference layout: editor section order, toolbar undo/redo and eight outlined Follow Us tiles');
 
-        const modules = ['AI News Editor', 'News & Blog', 'Categories', 'Pages & Legal', 'Media Library', 'Research', 'Publishing Automation',
+        const modules = ['AI News Editor', 'News Post Library', 'Categories', 'Pages & Legal', 'Research', 'Publishing Automation',
             'Social Distribution', 'Branding', 'Navigation', 'Homepage', 'Footer', 'SEO', 'Advertising', 'AI Providers & Connections', 'Password Security', 'Access & Permissions'];
         await goto('/admin');
         const nav = page.getByRole('navigation', { name: 'Administrative sections' });

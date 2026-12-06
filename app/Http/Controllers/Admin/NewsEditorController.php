@@ -228,7 +228,7 @@ class NewsEditorController extends Controller
         $data = $request->validate([
             'topic' => CmsContent::plainRules(500, true),
             'custom_prompt' => CmsContent::plainRules(2000),
-            'content_type' => ['required', Rule::in(['news', 'blog'])],
+            'content_type' => ['required', Rule::in(['news'])],
             'length' => ['nullable', Rule::in(['brief', 'standard', 'extended'])],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
             'research_id' => ['nullable', 'integer', 'required_with:evidence_ids'],
