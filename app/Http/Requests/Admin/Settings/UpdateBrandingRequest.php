@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin\Settings;
 use App\Models\Media;
 use App\Support\PublicMediaPresenter;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 
 class UpdateBrandingRequest extends FormRequest
 {
@@ -15,13 +16,23 @@ class UpdateBrandingRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'brand_name' => $this->blankToNull('brand_name'),
-            'tagline' => $this->blankToNull('tagline'),
-            'copyright_text' => $this->blankToNull('copyright_text'),
-            'logo_media_id' => $this->blankMedia('logo_media_id'),
-            'favicon_media_id' => $this->blankMedia('favicon_media_id'),
-        ]);
+        $values = [];
+        foreach ($this->fields() as $key) {
+            $value = $this->input($key);
+            $values[$key] = in_array($key, ['logo_media_id', 'favicon_media_id'], true) && in_array($value, [0, '0'], true)
+                ? null
+                : (is_string($value) ? (trim($value) !== '' ? trim($value) : null) : $value);
+        }
+        $this->merge($values);
+    }
+
+    public function section(): string
+    {
+        return match (true) {
+            $this->routeIs('admin.settings.company.update') => 'company',
+            $this->routeIs('admin.settings.logo.update') => 'logo',
+            default => 'branding',
+        };
     }
 
     /**
@@ -29,21 +40,24 @@ class UpdateBrandingRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return Arr::only([
             'brand_name' => ['nullable', 'string', 'max:80', 'not_regex:/[<>]/'],
             'tagline' => ['nullable', 'string', 'max:240', 'not_regex:/[<>]/'],
             'copyright_text' => ['nullable', 'string', 'max:180', 'not_regex:/[<>]/'],
             'logo_media_id' => ['nullable', 'integer', 'exists:media,id'],
             'favicon_media_id' => ['nullable', 'integer', 'exists:media,id'],
-        ];
+        ], $this->fields());
     }
 
     public function withValidator($validator): void
     {
+        if ($this->section() === 'company') {
+            return;
+        }
         $validator->after(function ($validator): void {
-            foreach (['logo_media_id' => 'logo', 'favicon_media_id' => 'favicon'] as $field => $label) {
+            foreach (['logo_media_id', 'favicon_media_id'] as $field) {
                 $id = $this->input($field);
-                if ($id === null) {
+                if ($id === null || $validator->errors()->has($field)) {
                     continue;
                 }
 
@@ -55,23 +69,15 @@ class UpdateBrandingRequest extends FormRequest
         });
     }
 
-    private function blankToNull(string $key): ?string
+    private function fields(): array
     {
-        $value = $this->input($key);
-        if (! is_string($value) || trim($value) === '') {
-            return null;
-        }
+        $company = ['brand_name', 'tagline', 'copyright_text'];
+        $logo = ['logo_media_id', 'favicon_media_id'];
 
-        return trim($value);
-    }
-
-    private function blankMedia(string $key): ?int
-    {
-        $value = $this->input($key);
-        if ($value === null || $value === '' || $value === '0' || $value === 0) {
-            return null;
-        }
-
-        return is_numeric($value) ? (int) $value : null;
+        return match ($this->section()) {
+            'company' => $company,
+            'logo' => $logo,
+            default => [...$company, ...$logo],
+        };
     }
 }

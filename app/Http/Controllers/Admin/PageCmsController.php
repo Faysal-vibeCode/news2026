@@ -19,6 +19,17 @@ class PageCmsController extends Controller
 {
     private const POLICY_DRAFTS = ['cookie-policy', 'copyright-takedown', 'disclaimer', 'advertising-policy', 'ai-content-disclosure'];
 
+    private const LEGAL_LINKS = [
+        'about' => 'About', 'terms' => 'Terms and Conditions', 'privacy-policy' => 'Privacy Policy', 'contact' => 'Contact Us',
+    ];
+
+    public function legal()
+    {
+        $pages = Page::whereIn('route_key', array_keys(self::LEGAL_LINKS))->get(['id', 'route_key', 'status'])->keyBy('route_key');
+
+        return view('admin.settings.legal', ['labels' => self::LEGAL_LINKS, 'pages' => $pages]);
+    }
+
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Page::class);

@@ -1,5 +1,7 @@
 # Public Frontend & Editable Page Contract
 
+**Settings → Footer → Social Media Links** controls the clickable icons in the public Follow Us block. Each of the 14 supported platforms has a corresponding icon. The footer renders enabled profiles in the reader's language and saved display order, using their configured destinations and accessible labels.
+
 ## Category catalog and primary navigation
 
 The public category catalog at `/categories` lists active categories in CMS display order with their localized names, descriptions and listing links. Category visibility applies to the catalog, homepage pills and header links. English and Bengali requests use the category's active localized slug. Listings continue to show only articles eligible for public reading.

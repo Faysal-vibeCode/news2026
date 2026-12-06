@@ -1,14 +1,21 @@
 @extends('layouts.admin')
 
-@section('title', 'Branding — ' . config('app.name', 'News Web Application'))
+@php
+    $heading = ['company' => 'Company Name', 'logo' => 'Logo', 'branding' => 'Branding'][$section];
+@endphp
+
+@section('title', $heading.' — '.config('app.name', 'News Web Application'))
 
 @section('content')
 <div class="admin-card p-4">
-    <h1 class="h4 fw-bold mb-2">Branding</h1>
+    <h1 class="h4 fw-bold mb-2">{{ $heading }}</h1>
+    @if ($showCompany)
     <p class="small text-secondary mb-4">
         Empty name falls back to the application name on the public site.
     </p>
+    @endif
 
+    @if ($showLogo)
     @if ($logoChoices === [] && $faviconChoices === [])
     <p>No eligible public image is available. Upload and explicitly release an image to use it here.</p>
     @endif
@@ -18,13 +25,15 @@
     @if ($faviconHidden)
     <p class="mb-2">The saved favicon is not a public image with cleared rights, so the site hides it.</p>
     @endif
+    @endif
 
-    <form method="POST" action="{{ route('admin.settings.branding.update') }}" novalidate data-single-submit>
+    <form method="POST" action="{{ route('admin.settings.'.$section.'.update') }}" novalidate data-single-submit>
         @csrf
         @method('PUT')
 
+        @if ($showCompany)
         <div class="mb-3">
-            <label for="brand_name" class="form-label fw-semibold">Website name</label>
+            <label for="brand_name" class="form-label fw-semibold">{{ $section === 'company' ? 'Company name' : 'Website name' }}</label>
             <input id="brand_name" name="brand_name" type="text" maxlength="80" class="form-control @error('brand_name') is-invalid @enderror" value="{{ old('brand_name', $brandName) }}">
             @error('brand_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
@@ -40,7 +49,9 @@
             <input id="copyright_text" name="copyright_text" type="text" maxlength="180" class="form-control @error('copyright_text') is-invalid @enderror" value="{{ old('copyright_text', $copyright) }}">
             @error('copyright_text')<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
+        @endif
 
+        @if ($showLogo)
         <div class="mb-3">
             <label for="logo_media_id" class="form-label fw-semibold">Logo</label>
             <select id="logo_media_id" name="logo_media_id" class="form-select @error('logo_media_id') is-invalid @enderror">
@@ -68,9 +79,10 @@
             @error('favicon_media_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
             <x-cms.media-picker name="favicon_media_id" :value="$faviconId" />
         </div>
+        @endif
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-admin-red px-4" data-loading-text="Saving...">Save branding</button>
+            <button type="submit" class="btn btn-admin-red px-4" data-loading-text="Saving...">Save {{ strtolower($heading) }}</button>
             <a class="btn btn-outline-dark" href="{{ route('admin.dashboard') }}">Cancel</a>
         </div>
     </form>

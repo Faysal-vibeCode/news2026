@@ -7,7 +7,6 @@ $groups = [
 ];
 $socialLinks = $publicSite['social_links'] ?? [];
 $feed = $publicSite['footer_feed'] ?? null;
-$outlineIcons = ['facebook', 'instagram', 'x', 'youtube', 'linkedin', 'telegram', 'github'];
 $preferences = app(\App\Services\Advertising\AdDelivery::class)->preferencesAvailable(request()) || request()->routeIs('ads.preferences');
 @endphp
 <footer class="site-footer">
@@ -54,11 +53,7 @@ $preferences = app(\App\Services\Advertising\AdDelivery::class)->preferencesAvai
             @php($platform = \App\Support\PublicSocialProfile::platform($link['href']))
             @if ($platform)
             <a href="{{ $link['href'] }}" aria-label="{{ $link['label'] }}" title="{{ $link['label'] }}" rel="noopener noreferrer" @if($link['new_tab']) target="_blank" @endif>
-                @if (in_array($platform, $outlineIcons, true))
                 <x-interface-icon :name="$platform" />
-                @else
-                <span class="social-platform-icon" aria-hidden="true">{{ \App\Support\PublicSocialProfile::PLATFORMS[$platform][1] }}</span>
-                @endif
             </a>
             @endif
             @endforeach

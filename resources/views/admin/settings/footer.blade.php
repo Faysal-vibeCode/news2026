@@ -7,10 +7,10 @@
     <h1 class="h4 fw-bold mb-2">Footer</h1>
     <p class="small text-secondary mb-3">Leave contact fields empty to hide them. A blank description uses the site tagline.</p>
     <div class="d-flex flex-wrap gap-3 small mb-3">
-        <a href="{{ route('admin.settings.branding') }}">Edit site branding</a>
+        <a href="{{ route('admin.settings.company') }}">Edit company name</a>
         <a href="{{ route('admin.settings.navigation', ['group' => 'footer']) }}">Manage footer links</a>
         <a href="{{ route('admin.settings.navigation', ['group' => 'legal']) }}">Manage legal and information links</a>
-        <a href="{{ route('admin.settings.footer.follow-us') }}">Follow Us</a>
+        <a href="#footer-social-links">Social media links</a>
     </div>
     <form method="POST" action="{{ route('admin.settings.footer.reference-links') }}" data-single-submit class="mb-4">
         @csrf
@@ -55,4 +55,5 @@
         </div>
     </form>
 </div>
+@include('admin.settings.social-links')
 @endsection

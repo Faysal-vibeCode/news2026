@@ -68,19 +68,24 @@ class AdminWebsiteSettingsService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function saveBranding(array $data, ?int $actorId): void
+    public function saveBranding(array $data, ?int $actorId, string $section = 'branding'): void
     {
-        DB::transaction(function () use ($data, $actorId): void {
-            foreach (['logo_media_id', 'favicon_media_id'] as $field) {
-                CmsContent::checkMedia($data[$field] ?? null);
+        DB::transaction(function () use ($data, $actorId, $section): void {
+            $fields = [];
+            if ($section !== 'logo') {
+                $fields += [
+                    'site.brand_name' => ['value' => $this->plain($data['brand_name'] ?? null, 'brand_name'), 'group' => 'content'],
+                    'site.tagline' => ['value' => $this->plain($data['tagline'] ?? null, 'tagline'), 'group' => 'content'],
+                    'site.copyright_text' => ['value' => $this->plain($data['copyright_text'] ?? null, 'copyright_text'), 'group' => 'content'],
+                ];
             }
-            $this->syncPublicTexts([
-                'site.brand_name' => ['value' => $this->plain($data['brand_name'] ?? null, 'brand_name'), 'group' => 'content'],
-                'site.tagline' => ['value' => $this->plain($data['tagline'] ?? null, 'tagline'), 'group' => 'content'],
-                'site.copyright_text' => ['value' => $this->plain($data['copyright_text'] ?? null, 'copyright_text'), 'group' => 'content'],
-                'site.logo_media_id' => ['value' => $this->mediaValue($data['logo_media_id'] ?? null), 'group' => 'content', 'value_type' => 'media_id'],
-                'site.favicon_media_id' => ['value' => $this->mediaValue($data['favicon_media_id'] ?? null), 'group' => 'content', 'value_type' => 'media_id'],
-            ], $actorId);
+            if ($section !== 'company') {
+                foreach (['logo_media_id', 'favicon_media_id'] as $field) {
+                    CmsContent::checkMedia($data[$field] ?? null);
+                    $fields['site.'.$field] = ['value' => $this->mediaValue($data[$field] ?? null), 'group' => 'content', 'value_type' => 'media_id'];
+                }
+            }
+            $this->syncPublicTexts($fields, $actorId);
         });
     }
 

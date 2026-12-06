@@ -7,8 +7,6 @@
 @endpush
 
 @section('content')
-@include('admin.ai.nav')
-
 <section class="ai-connections" aria-labelledby="ai-connections-heading">
     <h1 id="ai-connections-heading" class="visually-hidden">AI Providers &amp; Connections</h1>
     <nav class="ai-connection-tabs" aria-label="Connection methods">

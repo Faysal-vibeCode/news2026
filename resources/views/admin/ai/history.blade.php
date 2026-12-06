@@ -1,7 +1,0 @@
-@extends('layouts.admin')
-@section('title','AI Generation History — '.config('app.name'))
-@section('content')
-@include('admin.ai.nav')
-<section class="admin-card p-3 p-lg-4"><h1 class="h4">Generation History</h1><form method="GET" class="d-flex flex-wrap gap-2 mb-3"><label for="run-status" class="visually-hidden">Status</label><select id="run-status" name="status" class="form-select w-auto"><option value="">All statuses</option>@foreach(['queued','processing','completed','failed','cancelled'] as $status)<option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ ucfirst($status) }}</option>@endforeach</select><button class="btn btn-outline-dark" type="submit">Filter</button></form>
-<div class="admin-table-wrap" tabindex="0" role="region" aria-label="AI generation history"><table class="table admin-ai-table"><thead><tr><th scope="col">Request</th><th scope="col">Provider / Model</th><th scope="col">Status</th><th scope="col">Created (UTC)</th><th scope="col">Action</th></tr></thead><tbody>@forelse($runs as $run)<tr><td>#{{ $run->id }} · {{ $run->task }}</td><td>{{ $run->provider->display_name }}<br><small>{{ $run->model_identifier }}</small></td><td>{{ $run->status }}<br>{{ $run->error_category }}</td><td>{{ $run->created_at->format('Y-m-d H:i') }}</td><td><a class="btn btn-outline-dark" href="{{ route('admin.ai.runs.show',$run) }}">View Result</a></td></tr>@empty<tr><td colspan="5">No generation operations recorded.</td></tr>@endforelse</tbody></table></div>{{ $runs->links('pagination::bootstrap-5') }}</section>
-@endsection

@@ -1,5 +1,7 @@
 # Admin Backend & CMS
 
+The **User** group contains Access & Permissions and Password Security. **Settings** contains Company Name, Legal Pages, Logo and Footer. Company Name and Logo update separate subsets of the existing branding settings. Legal Pages links directly to the About, Terms and Conditions, Privacy Policy and Contact Us editors, with the existing draft and publication workflow. Footer embeds Social Media Links management for localized public profiles.
+
 **News Post Library** at `/admin/news-posts` lists saved news posts across draft and publication states. The existing headline, category, author, language, date and workflow filters apply to news posts. New manual posts and AI News Editor drafts use the news content type. The former News & Blog and Media Library screens are retired. Existing public Blog URLs and stored content retain their original lifecycle. Image selection, upload, private preview and rights review are available through the editor and settings tools.
 
 The dashboard displays up to five category names in CMS order under the category count. Users with category management access can open each editor or the complete category list from Overview.

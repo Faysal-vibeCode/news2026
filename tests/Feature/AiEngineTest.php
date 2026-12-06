@@ -269,10 +269,13 @@ class AiEngineTest extends TestCase
 
     public function test_permissions_forms_and_request_integrity(): void
     {
-        foreach (['/admin/ai/providers', '/admin/ai/providers/create', '/admin/ai/generate', '/admin/ai/runs'] as $url) {
-            $this->get($url)->assertOk()->assertDontSee('href="#"', false);
+        foreach (['/admin/ai/providers', '/admin/ai/providers/create'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('href="#"', false)
+                ->assertDontSee('Generate Draft')->assertDontSee('Generation History');
         }
-        $this->post('/admin/ai/generate', ['status' => 'published'])->assertSessionHasErrors(['provider_id', 'topic', 'status']);
+        $this->get('/admin/ai/generate')->assertNotFound();
+        $this->post('/admin/ai/generate', ['status' => 'published'])->assertNotFound();
+        $this->get('/admin/ai/runs')->assertNotFound();
         $other = User::factory()->create();
         $role = Role::where('key', 'editor')->first();
         $role->permissions()->attach(Permission::where('key', 'articles.manage')->first());
@@ -280,7 +283,7 @@ class AiEngineTest extends TestCase
         $this->flushSession();
         $this->actingAs($other)->withSession(['password_hash_web' => $other->getAuthPassword()]);
         $this->getJson('/admin/ai/providers')->assertForbidden();
-        $this->postJson('/admin/ai/generate', [])->assertForbidden();
+        $this->postJson('/admin/ai/providers/quick-connect', [])->assertForbidden();
     }
 
     public function test_native_schema_mapping_is_provider_specific_and_perplexity_remains_plain_json(): void
@@ -326,16 +329,14 @@ class AiEngineTest extends TestCase
         $this->assertSame(0, Article::count());
     }
 
-    public function test_form_string_ids_unicode_and_body_url_validation(): void
+    public function test_bengali_draft_and_body_url_validation(): void
     {
         $p = $this->verified($this->provider());
         $output = $this->expectedOutput(['headline' => 'কৃত্রিম পরীক্ষার খসড়া', 'article_body' => 'সরবরাহ করা তথ্যের পরীক্ষামূলক বাংলা খসড়া।', 'language' => 'bn']);
         $this->fake('openai', json_encode($output));
-        $input = $this->input(['locale' => 'bn']);
-        unset($input['sources'][0]['reference']);
-        $this->post('/admin/ai/generate', $input + ['provider_id' => (string) $p->id, 'confirm' => 'yes'])->assertSessionHasNoErrors();
-        $run = AiRun::where('task', 'draft')->firstOrFail();
-        $this->assertSame('completed', $run->status, $run->error_category ?? '');
+        $run = app(AiEngine::class)->reserve($p, $this->input(['locale' => 'bn']), $this->owner);
+        app(AiEngine::class)->execute($run->id);
+        $this->assertSame('completed', $run->refresh()->status, $run->error_category ?? '');
         $article = app(AiEngine::class)->saveDraft($run, $this->owner);
         $this->assertSame('কৃত্রিম পরীক্ষার খসড়া', $article->translations()->where('locale', 'bn')->value('headline'));
         $this->fake('openai', json_encode($this->expectedOutput(['article_body' => 'Source https://fabricated.example.test invented by the model.'])));

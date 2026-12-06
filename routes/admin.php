@@ -150,9 +150,6 @@ Route::prefix('admin')
                     ->middleware('throttle:admin-sensitive')->block(15, 15)->name('claude.callback');
                 Route::put('/providers/{provider}', [AiEngineController::class, 'update'])->middleware('throttle:admin-sensitive')->name('providers.update');
                 Route::post('/providers/{provider}/{action}', [AiEngineController::class, 'action'])->whereIn('action', ['test', 'connect', 'models', 'default', 'disconnect'])->middleware('throttle:admin-sensitive')->name('providers.action');
-                Route::get('/generate', [AiEngineController::class, 'generateForm'])->name('generate');
-                Route::post('/generate', [AiEngineController::class, 'generate'])->middleware('throttle:admin-sensitive')->name('generate.store');
-                Route::get('/runs', [AiEngineController::class, 'history'])->name('runs.index');
                 Route::get('/runs/{run}', [AiEngineController::class, 'show'])->name('runs.show');
                 Route::post('/runs/{run}/draft', [AiEngineController::class, 'saveDraft'])->middleware('throttle:admin-sensitive')->name('runs.draft');
                 Route::post('/runs/{run}/cancel', [AiEngineController::class, 'cancel'])->middleware('throttle:admin-sensitive')->name('runs.cancel');
@@ -211,7 +208,15 @@ Route::prefix('admin')
                 ->middleware('can:settings.manage')
                 ->name('security.permissions');
 
+            Route::get('/settings/legal', [PageCmsController::class, 'legal'])->middleware('can:pages.manage')->name('settings.legal');
+
             Route::middleware('can:settings.manage')->group(function (): void {
+                Route::get('/settings/company', [WebsiteSettingsController::class, 'branding'])->name('settings.company');
+                Route::put('/settings/company', [WebsiteSettingsController::class, 'updateBranding'])
+                    ->middleware('throttle:admin-sensitive')->name('settings.company.update');
+                Route::get('/settings/logo', [WebsiteSettingsController::class, 'branding'])->name('settings.logo');
+                Route::put('/settings/logo', [WebsiteSettingsController::class, 'updateBranding'])
+                    ->middleware('throttle:admin-sensitive')->name('settings.logo.update');
                 Route::get('/settings/branding', [WebsiteSettingsController::class, 'branding'])->name('settings.branding');
                 Route::put('/settings/branding', [WebsiteSettingsController::class, 'updateBranding'])
                     ->middleware('throttle:admin-sensitive')

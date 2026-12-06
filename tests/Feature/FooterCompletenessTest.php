@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\PageStatus;
+use App\Models\Media;
 use App\Models\NavigationItem;
 use App\Models\Page;
 use App\Models\PageTranslation;
@@ -10,13 +11,109 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\SiteConfigurationService;
+use App\Support\PublicSocialProfile;
 use Database\Seeders\FoundationReferenceSeeder;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FooterCompletenessTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_user_and_settings_groups_link_the_requested_pages(): void
+    {
+        $owner = $this->owner();
+        $response = $this->actingAs($owner)->get('/admin')->assertOk();
+        $html = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
+        $groups = [];
+        foreach ($html->querySelectorAll('details.admin-nav-group') as $group) {
+            $title = trim($group->querySelector('summary')->textContent);
+            $groups[$title] = [];
+            foreach ($group->querySelectorAll('a') as $link) {
+                $groups[$title][] = trim($link->textContent);
+            }
+        }
+        $this->assertSame(['Access & Permissions', 'Password Security'], $groups['User']);
+        $this->assertSame(['Company Name', 'Legal Pages', 'Logo', 'Footer'], $groups['Settings']);
+        $legal = $this->get('/admin/settings/legal')->assertOk()->assertSeeInOrder(['About', 'Terms and Conditions', 'Privacy Policy', 'Contact Us']);
+        foreach (Page::whereIn('route_key', ['about', 'terms', 'privacy-policy', 'contact'])->get() as $page) {
+            $legal->assertSee(route('admin.pages.edit', $page));
+            $this->get(route('admin.pages.edit', $page))->assertOk();
+        }
+        $editor = User::factory()->create();
+        $role = Role::where('key', 'editor')->sole();
+        $role->permissions()->attach(Permission::where('key', 'articles.manage')->sole());
+        $editor->roles()->attach($role);
+        $this->flushSession();
+        $this->actingAs($editor)->get('/admin/settings/legal')->assertForbidden();
+        $this->get('/admin/settings/company')->assertForbidden();
+        $this->get('/admin/settings/logo')->assertForbidden();
+        $this->get('/admin/settings/footer')->assertForbidden();
+    }
+
+    public function test_company_and_logo_forms_save_independently_and_update_the_public_header(): void
+    {
+        $this->actingAs($this->owner());
+        Storage::fake('public');
+        Storage::disk('public')->put('tests/company-logo.webp', 'fixture');
+        $logo = Media::factory()->create([
+            'disk' => 'public', 'storage_key' => 'tests/company-logo.webp', 'mime_type' => 'image/webp',
+            'visibility' => 'public', 'rights_status' => 'cleared', 'alt_text' => 'Company logo',
+        ]);
+
+        $this->get('/admin/settings/company')->assertOk()->assertSee('name="brand_name"', false)->assertDontSee('name="logo_media_id"', false);
+        $this->get('/admin/settings/logo')->assertOk()->assertSee('name="logo_media_id"', false)->assertDontSee('name="brand_name"', false);
+        $this->put('/admin/settings/company', ['brand_name' => 'Harbor Company'])->assertSessionHasNoErrors();
+        $this->put('/admin/settings/logo', ['logo_media_id' => $logo->id, 'brand_name' => 'Ignored name'])->assertSessionHasNoErrors();
+        $this->put('/admin/settings/company', ['brand_name' => 'Harbor News Company', 'logo_media_id' => null])->assertSessionHasNoErrors();
+        $this->put('/admin/settings/logo', ['logo_media_id' => 'invalid'])->assertSessionHasErrors('logo_media_id');
+        $this->put('/admin/settings/company', ['brand_name' => ['invalid']])->assertSessionHasErrors('brand_name');
+        $this->get('/')->assertOk()->assertSee('Harbor News Company')->assertSee('tests/company-logo.webp', false);
+    }
+
+    public function test_footer_settings_render_an_icon_link_for_each_supported_platform(): void
+    {
+        $this->actingAs($this->owner())->get('/admin/settings/footer')->assertOk()
+            ->assertSee('Social Media Links')->assertSee('Platform and icon')->assertSee('Add Profile');
+        $urls = [
+            'facebook' => 'https://facebook.com/harbor-test',
+            'instagram' => 'https://instagram.com/harbor-test',
+            'x' => 'https://x.com/harbor-test',
+            'pinterest' => 'https://pinterest.com/harbor-test',
+            'telegram' => 'https://t.me/harbor_test',
+            'threads' => 'https://threads.com/@harbor-test',
+            'tiktok' => 'https://tiktok.com/@harbor-test',
+            'youtube' => 'https://youtube.com/@harbor-test',
+            'linkedin' => 'https://linkedin.com/company/harbor-test',
+            'github' => 'https://github.com/harbor-test',
+            'bluesky' => 'https://bsky.app/profile/harbor-test.example',
+            'reddit' => 'https://reddit.com/r/harbor-test',
+            'discord' => 'https://discord.com/channels/12345/67890',
+            'whatsapp' => 'https://whatsapp.com/channel/12345ABC',
+        ];
+        $this->assertSame(array_keys(PublicSocialProfile::PLATFORMS), array_keys($urls));
+        $endpoint = route('admin.settings.footer.follow-us.store');
+        $payload = ['locale' => 'en', 'is_enabled' => 1, 'open_in_new_tab' => 1];
+        foreach ($urls as $key => $url) {
+            $this->post($endpoint, $payload + ['platform' => $key, 'label' => ucfirst($key).' profile', 'external_url' => $url])
+                ->assertSessionHasNoErrors();
+        }
+        $this->post($endpoint, $payload + ['platform' => 'youtube', 'label' => 'Invalid destination', 'external_url' => $urls['facebook']])
+            ->assertSessionHasErrors('platform');
+        $response = $this->get('/')->assertOk()->assertDontSee('Invalid destination');
+        $html = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
+        $this->assertCount(14, $html->querySelectorAll('nav.footer-social-profiles a'));
+        foreach ($urls as $key => $url) {
+            $link = $html->querySelector('nav.footer-social-profiles a[aria-label="'.ucfirst($key).' profile"]');
+            $this->assertNotNull($link);
+            $this->assertSame($url, $link->getAttribute('href'));
+            $this->assertSame('_blank', $link->getAttribute('target'));
+            $this->assertNotNull($link->querySelector('svg path'));
+        }
+        $this->get('/?locale=bn')->assertOk()->assertDontSee($urls['whatsapp']);
+    }
 
     public function test_reference_links_are_localized_and_existing_disabled_items_are_preserved(): void
     {

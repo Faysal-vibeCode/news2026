@@ -124,7 +124,8 @@ class AdminDashboardTest extends TestCase
 
         $ownerPage = $this->actingAs($owner)->get('/admin');
         $ownerPage->assertOk();
-        $ownerPage->assertSee('Branding', false);
+        $ownerPage->assertSee('Company Name', false);
+        $ownerPage->assertSee(route('admin.settings.company'), false);
         $ownerPage->assertSee(route('admin.settings.seo'), false);
         $ownerPage->assertSee('Password Security', false);
         $ownerPage->assertSee('Access &amp; Permissions', false);
@@ -450,7 +451,7 @@ class AdminDashboardTest extends TestCase
         $form = $this->actingAs($owner)->get('/admin/settings/footer');
         $form->assertOk();
         $form->assertSee(route('admin.settings.footer.follow-us'), false);
-        $form->assertSee('Follow Us', false);
+        $form->assertSee('Social Media Links', false);
 
         $public = $this->get('/');
         $public->assertOk();

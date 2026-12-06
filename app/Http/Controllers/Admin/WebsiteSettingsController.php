@@ -38,19 +38,29 @@ class WebsiteSettingsController extends Controller
         private readonly PublicContentResolverService $content
     ) {}
 
-    public function branding(): View
+    public function branding(Request $request): View
     {
-        $logoId = $this->settings->mediaId('site.logo_media_id');
-        $faviconId = $this->settings->mediaId('site.favicon_media_id');
+        $section = match (true) {
+            $request->routeIs('admin.settings.company') => 'company',
+            $request->routeIs('admin.settings.logo') => 'logo',
+            default => 'branding',
+        };
+        $showCompany = $section !== 'logo';
+        $showLogo = $section !== 'company';
+        $logoId = $showLogo ? $this->settings->mediaId('site.logo_media_id') : null;
+        $faviconId = $showLogo ? $this->settings->mediaId('site.favicon_media_id') : null;
 
         return view('admin.settings.branding', [
-            'brandName' => $this->settings->text('site.brand_name'),
-            'tagline' => $this->settings->text('site.tagline'),
-            'copyright' => $this->settings->text('site.copyright_text'),
+            'section' => $section,
+            'showCompany' => $showCompany,
+            'showLogo' => $showLogo,
+            'brandName' => $showCompany ? $this->settings->text('site.brand_name') : null,
+            'tagline' => $showCompany ? $this->settings->text('site.tagline') : null,
+            'copyright' => $showCompany ? $this->settings->text('site.copyright_text') : null,
             'logoId' => $logoId,
             'faviconId' => $faviconId,
-            'logoChoices' => $this->settings->mediaChoices($logoId),
-            'faviconChoices' => $this->settings->mediaChoices($faviconId),
+            'logoChoices' => $showLogo ? $this->settings->mediaChoices($logoId) : [],
+            'faviconChoices' => $showLogo ? $this->settings->mediaChoices($faviconId) : [],
             'logoHidden' => $logoId !== null && ! $this->settings->mediaIsEligible($logoId),
             'faviconHidden' => $faviconId !== null && ! $this->settings->mediaIsEligible($faviconId),
         ]);
@@ -58,11 +68,15 @@ class WebsiteSettingsController extends Controller
 
     public function updateBranding(UpdateBrandingRequest $request): RedirectResponse
     {
-        $this->settings->saveBranding($request->validated(), $request->user()?->id);
+        $section = $request->section();
+        $this->settings->saveBranding($request->validated(), $request->user()?->id, $section);
+        $message = match ($section) {
+            'company' => 'Company settings saved.',
+            'logo' => 'Logo settings saved.',
+            default => 'Branding settings saved.',
+        };
 
-        return redirect()
-            ->route('admin.settings.branding')
-            ->with('status', 'Branding settings saved.');
+        return to_route('admin.settings.'.$section)->with('status', $message);
     }
 
     public function navigation(Request $request): View
@@ -165,11 +179,16 @@ class WebsiteSettingsController extends Controller
     {
         abort_if($navigationItem?->exists && $navigationItem->menu_group !== 'social', 404);
 
-        return view('admin.settings.follow-us', [
+        return view('admin.settings.follow-us', $this->socialLinksView($navigationItem));
+    }
+
+    private function socialLinksView(?NavigationItem $navigationItem = null): array
+    {
+        return [
             'editing' => $navigationItem?->exists ? $navigationItem : null,
             'items' => NavigationItem::where('menu_group', 'social')->orderBy('sort_order')->orderBy('id')->paginate(20),
             'locales' => Locale::where('is_active', true)->orderBy('sort_order')->get(),
-        ]);
+        ];
     }
 
     public function footer(): View
@@ -180,7 +199,7 @@ class WebsiteSettingsController extends Controller
             'phone' => $this->settings->text('site.public_phone'),
             'address' => $this->settings->text('site.public_address'),
             'copyright' => $this->settings->text('site.copyright_text'),
-        ]);
+        ] + $this->socialLinksView());
     }
 
     public function updateFooter(UpdateFooterRequest $request): RedirectResponse

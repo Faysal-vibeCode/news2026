@@ -4,19 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\AiOperationException;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\Ai\GenerateDraftRequest;
 use App\Http\Requests\Admin\Ai\SaveProviderRequest;
 use App\Jobs\GenerateAiRun;
 use App\Models\AiProvider;
 use App\Models\AiRun;
-use App\Models\Category;
 use App\Services\Ai\AiEngine;
 use App\Services\Ai\AiTransport;
 use App\Services\Ai\ClaudeOAuth;
 use App\Services\Ai\ProviderConfiguration;
 use App\Services\Ai\ProviderRegistry;
 use App\Services\SiteConfigurationService;
-use App\Support\CmsContent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -219,34 +216,6 @@ class AiEngineController extends Controller
         }
 
         return to_route('admin.ai.runs.show', $run);
-    }
-
-    public function generateForm()
-    {
-        return view('admin.ai.generate', ['providers' => AiProvider::where('is_active', true)->orderBy('provider_key')->get(), 'categories' => Category::where('is_active', true)->orderBy('default_name')->get(['id', 'default_name']), 'locales' => CmsContent::locales(), 'token' => (string) Str::uuid(), 'defaultId' => app(SiteConfigurationService::class)->getOperationalSetting('ai.default_provider_id')]);
-    }
-
-    public function generate(GenerateDraftRequest $request, AiEngine $engine)
-    {
-        $data = $request->validated();
-        $data['category_id'] = (int) $data['category_id'];
-        $data['sources'] = array_map(fn ($source, $index) => array_replace($source, ['reference' => 'S'.($index + 1), 'retrieved_at' => CmsContent::utcDate($source['retrieved_at'])]), array_values($data['sources'] ?? []), array_keys(array_values($data['sources'] ?? [])));
-        if (strlen(json_encode($data, JSON_THROW_ON_ERROR)) > 32000) {
-            throw new AiOperationException('INPUT TOO LARGE');
-        }
-        $run = $engine->reserve(AiProvider::findOrFail($data['provider_id']), $data, $request->user());
-        if ($run->status === 'queued') {
-            GenerateAiRun::dispatch($run->id);
-        }
-
-        return to_route('admin.ai.runs.show', $run);
-    }
-
-    public function history(Request $request)
-    {
-        $filters = $request->validate(['status' => ['nullable', Rule::in(['queued', 'processing', 'completed', 'failed', 'cancelled'])], 'page' => ['nullable', 'integer', 'between:1,10000']]);
-
-        return view('admin.ai.history', ['runs' => AiRun::with('provider:id,display_name')->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))->orderByDesc('id')->paginate(20)->withQueryString(), 'filters' => $filters]);
     }
 
     public function show(Request $request, AiRun $run, AiEngine $engine)

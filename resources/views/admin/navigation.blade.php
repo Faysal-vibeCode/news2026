@@ -4,26 +4,30 @@ $groups = [
         ['AI News Editor', 'admin.news-editor.create', 'admin.news-editor.*', 'articles.manage'],
         ['News Post Library', 'admin.articles.index', 'admin.articles.*', 'viewAny', \App\Models\Article::class],
         ['Categories', 'admin.categories.index', 'admin.categories.*', 'categories.manage'],
-        ['Pages & Legal', 'admin.pages.index', 'admin.pages.*', 'pages.manage'],
+        ['Pages', 'admin.pages.index', 'admin.pages.*', 'pages.manage'],
     ],
     'Automation' => [
         ['Research', 'admin.research.index', 'admin.research.*', 'ai.manage'],
         ['Publishing Automation', 'admin.automation.index', 'admin.automation.*', 'ai.manage'],
         ['Social Distribution', 'admin.social.index', 'admin.social.*', 'social.manage'],
+        ['AI Providers & Connections', 'admin.ai.providers.index', 'admin.ai.*', 'ai.manage'],
     ],
     'Website Management' => [
-        ['Branding', 'admin.settings.branding', 'admin.settings.branding', 'settings.manage'],
         ['Navigation', 'admin.settings.navigation', 'admin.settings.navigation*', 'settings.manage'],
         ['Homepage', 'admin.settings.homepage', 'admin.settings.homepage*', 'settings.manage'],
-        ['Footer', 'admin.settings.footer', 'admin.settings.footer*', 'settings.manage'],
         ['SEO', 'admin.settings.seo', 'admin.settings.seo*', 'settings.manage'],
         ['Advertising', 'admin.ads.index', 'admin.ads.*', 'ads.manage'],
         ['Public Homepage', 'home', 'home', null],
     ],
     'Settings' => [
-        ['AI Providers & Connections', 'admin.ai.providers.index', 'admin.ai.*', 'ai.manage'],
-        ['Password Security', 'admin.password.edit', 'admin.password.*', null],
+        ['Company Name', 'admin.settings.company', 'admin.settings.company*', 'settings.manage'],
+        ['Legal Pages', 'admin.settings.legal', 'admin.settings.legal', 'pages.manage'],
+        ['Logo', 'admin.settings.logo', 'admin.settings.logo*', 'settings.manage'],
+        ['Footer', 'admin.settings.footer', 'admin.settings.footer*', 'settings.manage'],
+    ],
+    'User' => [
         ['Access & Permissions', 'admin.security.permissions', 'admin.security.permissions', 'settings.manage'],
+        ['Password Security', 'admin.password.edit', 'admin.password.*', null],
     ],
 ];
 @endphp
