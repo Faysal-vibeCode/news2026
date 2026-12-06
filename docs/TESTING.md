@@ -2,13 +2,15 @@
 
 ## Newsroom dashboard and settings verification
 
-The isolated MySQL regression passed **286 tests and 5,153 assertions**. The dedicated migration lifecycle test was outside this UI and settings regression. The fixture schema measured 24 migrations, 52 tables and 76 foreign keys, with zero orphaned current article revisions. The browser fixtures were removed after the run.
+The full regression at `b46f8de` passed **287 tests and 5,170 assertions** on disposable MySQL, including the migration rollback and reapply test. The browser fixture schema measured 24 migrations, 52 tables and 76 foreign keys, with zero orphaned current article revisions. The browser fixtures were removed after the run.
 
-Chromium 159 completed **18 workflow checkpoints** and **30 responsive measurements** from 320 to 2560 CSS pixels with no horizontal overflow or page errors. The dashboard navigation was additionally exercised at 320, 390, 768 and 1280 px. Three axe-core scans found zero automated violations. Two pages returned indeterminate contrast checks that still require manual review.
+Laravel registered **193 routes**, including **163 admin routes**. The cached and uncached manifests matched after normalizing Laravel's generated names for unnamed routes. No duplicate names or HTTP-method and path registrations were found. The same **26 method and path checks** passed in both modes, including research schedule precedence, route defaults, invalid route parameters, and unsupported methods. The PHPUnit suite covered guest redirects and JSON authentication, scoped authorization, CSRF enforcement, and invalid settings submissions.
+
+Chromium 159 with cached routes completed **18 workflow checkpoints** and **30 responsive measurements** from 320 to 2560 CSS pixels with no horizontal overflow or page errors. The dashboard navigation was additionally exercised at 320, 390, 768 and 1280 px. Three axe-core scans found zero automated violations. Computed text contrast at 320 px measured **15.26:1** for the two flagged editor selects and **15.43:1** for the two flagged Follow Us selects.
 
 The browser saved and restored the default public language, pasted and rendered a Font Awesome icon, confirmed tomorrow's date in the research form, and read back AEO JSON-LD and a banner on the matching public locale. It also exercised draft creation, editorial approval, scheduled post cancellation, rescheduling through Research Room, one isolated publication event, and footer profile independence from the social API account. The MySQL feature suite covered all four SEO modes and OmniRouter's documented chat shape using HTTP fixtures. Live provider accounts, production deployment and ranking changes remain unverified.
 
-Private browser screenshots, workflow results and JUnit output are under `storage/app/phase22-2/dashboard-workspace-continuation/`.
+Private route manifests, browser screenshots, contrast measurements and JUnit output are under `storage/app/phase22-2/route-validation-b46f8de/`. The previous verification remains in `storage/app/phase22-2/dashboard-workspace-continuation/`.
 
 ## Category catalog verification
 
